@@ -42,16 +42,17 @@ jobs:
             refs/heads/gh-pages:refs/remotes/origin/gh-pages \
             "refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
           git show refs/remotes/origin/gh-pages:index.html > index.html
-          git show "refs/tags/$RELEASE_TAG:发行/羊羊运动会/玩法说明.txt" > 玩法说明.txt
+          git show "refs/tags/$RELEASE_TAG:docs/controls.txt" > controls.txt
       - name: Verify both files and check the archive after compression
         env:
           HTML_DIGEST: ${{ inputs.html_sha256 }}
           GUIDE_DIGEST: ${{ inputs.guide_sha256 }}
+          TZ: UTC
           ZIP_TIMES: ${{ inputs.timestamps }}
         shell: python
         run: |
           import datetime, hashlib, os, pathlib, zipfile
-          names = ['index.html', '玩法说明.txt']
+          names = ['index.html', 'controls.txt']
           keys = ['HTML_DIGEST', 'GUIDE_DIGEST']
           times = os.environ['ZIP_TIMES'].split(',') if os.environ['ZIP_TIMES'] else []
           if times:
@@ -60,7 +61,7 @@ jobs:
                   dt = datetime.datetime.strptime(raw, '%Y%m%d%H%M%S').replace(tzinfo=datetime.timezone.utc)
                   os.utime(name, (dt.timestamp(), dt.timestamp()))
           archive = pathlib.Path('SheepGames-50.zip')
-          prefix = '羊羊运动会-50人试玩/'
+          prefix = 'SheepGames/'
           with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
               for name, key in zip(names, keys):
                   data = pathlib.Path(name).read_bytes()
@@ -79,4 +80,4 @@ jobs:
         run: |
           set -euo pipefail
           test "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" = true
-          gh release upload "$RELEASE_TAG" 'SheepGames-50.zip#羊羊运动会 · 50 人离线试玩包'
+          gh release upload "$RELEASE_TAG" SheepGames-50.zip

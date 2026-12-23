@@ -4,9 +4,9 @@ import {strict as assert} from 'node:assert'
 import {fileURLToPath} from 'node:url'
 import fs from 'node:fs'
 import {athletes} from '../src/games/athletes.js'
-const dir=fileURLToPath(new URL('../checks/选手/',import.meta.url))
+const dir=fileURLToPath(new URL('../checks/profiles/',import.meta.url))
 fs.mkdirSync(dir,{recursive:true})
-const url=new URL('../发行/羊羊运动会/index.html?stats&player=0',import.meta.url)
+const url=new URL('../dist/SheepGames/index.html?stats&player=0',import.meta.url)
 const browser=await chromium.launch({args:['--enable-gpu','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=metal']})
 try{
  const page=await browser.newPage({offline:true,viewport:{width:1440,height:900},deviceScaleFactor:1,locale:'zh-CN'})
@@ -39,10 +39,10 @@ try{
  const names=Object.values(athletes).map(a=>a.name)
  for(const [width,height] of [[1152,720],[582,610],[390,844],[320,568],[844,390]]){
   await page.setViewportSize({width,height});await advance(90)
-  await snap('体型-'+width)
+  await snap('size-'+width)
   assert(await page.evaluate(()=>[...document.querySelectorAll('#lineup button')].every(b=>b.getBoundingClientRect().left>=0&&b.getBoundingClientRect().right<=innerWidth)))
   await click('#compare')
-  await snap('对比-'+width)
+  await snap('compare-'+width)
   const values=await page.locator('#ratings b').allTextContents()
   assert.equal(values.length,10)
   assert.equal(values.reduce((sum,v)=>sum+Number(v),0),72)
@@ -60,13 +60,13 @@ try{
  assert(!(await page.isVisible('#skills')))
  await open('sprint');await page.keyboard.down('KeyS');await advance(3040);await page.keyboard.up('KeyS');await advance(113)
  assert.equal(await page.locator('.teamLine b').first().innerText(),'飞驰起跑')
- await snap('起跑');await home()
+ await snap('start');await home()
  await pick(1);await open('boxer');await advance(2700);await page.keyboard.press('KeyD');await advance(230)
  assert.equal(await page.locator('.teamLine b').first().innerText(),'重拳连发')
- await snap('重拳');await home()
+ await snap('punch');await home()
  await pick(3);await open('bird');await advance(3940);await page.keyboard.press('KeyA');await advance(65)
  assert.equal(await page.locator('.teamLine b').first().innerText(),'精准锁定')
- await snap('精准');await home()
+ await snap('precision');await home()
  assert.deepEqual(errors,[])
  console.log('PASS 50 athletes, 5 viewports, compare, swap, keyboard and skill badges')
 }finally{await browser.close()}

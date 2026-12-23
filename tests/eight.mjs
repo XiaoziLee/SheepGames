@@ -3,7 +3,7 @@ import {chromium} from 'playwright'
 import {strict as assert} from 'node:assert'
 import {fileURLToPath} from 'node:url'
 import fs from 'node:fs'
-const dir=fileURLToPath(new URL('../checks/同屏/',import.meta.url))
+const dir=fileURLToPath(new URL('../checks/matches/',import.meta.url))
 fs.mkdirSync(dir,{recursive:true})
 const b=await chromium.launch({args:['--enable-gpu','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=metal']})
 const flag=k=>process.argv.includes('--'+k)
@@ -17,7 +17,7 @@ try{
  p.setDefaultTimeout(10000)
  const startDate=new Date('2026-01-01T00:00:00Z')
  if(!flag('live'))await p.clock.install({time:startDate})
- const url=new URL('../发行/羊羊运动会/index.html?stats',import.meta.url)
+ const url=new URL('../dist/SheepGames/index.html?stats',import.meta.url)
  if(!flag('tie'))url.searchParams.set('player',0)
  if(flag('pads'))await p.addInitScript(()=>{
   window.pads=[0,1].map(index=>({mapping:'standard',index,axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false}))}))
@@ -65,14 +65,14 @@ try{
   await hit(0,9);assert(await p.isVisible('#box'))
   await hit(0,1);assert.equal((await info()).view,'home')
   await click('#duo');await hit(1,5);assert.equal((await info()).players[1][0],'机械羊')
-  await shot('手柄选人')
+  await shot('pad-selection')
   await click('#play');await next(3070)
   for(let j=0;j<14;j++){
    await hold(0,j%2?14:15,true)
    if(j%3===0)await hit(1,j%2?2:1)
    await hold(0,j%2?14:15,false);await next(52)
   }
-  await shot('手柄双人')
+  await shot('pad-duo')
   assert((await info()).score[0]>(await info()).score[1])
   await p.evaluate(()=>{window.first=window.pads[0];window.pads[0]=null});await next(75);assert(await p.isVisible('#box'))
   await hit(1,9);assert.equal((await info()).mode,'running')
@@ -92,31 +92,31 @@ try{
    if(k==='bird'){await next(3850);await p.keyboard.press('KeyA')}
    await next(95000);assert(await p.isVisible('#box'));console.log(k,await p.innerText('#label'));await click('#again')
   }
-  await next(1500);await shot('双人平局');assert.equal(await p.innerText('#champion'),'双方平手！')
+  await next(1500);await shot('duo-tie');assert.equal(await p.innerText('#champion'),'双方平手！')
   await click('#leave');assert.equal((await info()).view,'home')
  }else if(flag('duo')){
   await resize({width:582,height:610})
-  await click('#duo');await pick(4);await click('#cpu');await pick(6);await shot('同屏选人')
-  await open('bird');await next(3720);await shot('同屏羽球')
-  await p.keyboard.press('KeyA');await next(430);await next(930);await shot('同屏跳杀')
+  await click('#duo');await pick(4);await click('#cpu');await pick(6);await shot('duo-selection')
+  await open('bird');await next(3720);await shot('duo-badminton')
+  await p.keyboard.press('KeyA');await next(430);await next(930);await shot('duo-jump-smash')
   assert((await info()).high&&(await info()).side===1)
-  await p.keyboard.press('ArrowDown');await next(475);await shot('同屏杀球')
+  await p.keyboard.press('ArrowDown');await next(475);await shot('duo-smash')
   await home()
   await resize(wide)
   await open('volley');await next(3960);await p.keyboard.press('KeyA')
-  await next(1110);await shot('二传')
-  await next(1460);await shot('扣球');assert.equal((await info()).state,'spike')
+  await next(1110);await shot('set')
+  await next(1460);await shot('spike');assert.equal((await info()).state,'spike')
   await p.keyboard.press('KeyA');await p.keyboard.press('ArrowLeft')
-  await next(504);await shot('拦网')
-  await next(630);await shot('拦网得分')
+  await next(504);await shot('block')
+  await next(630);await shot('block-point')
   assert.deepEqual((await info()).score,[0,1]);await home()
   await open('boxer');await next(2860)
-  await p.keyboard.press('ArrowRight');await next(316);await p.keyboard.press('KeyS');await next(218);await shot('侧闪')
-  await p.keyboard.press('KeyD');await next(272);await shot('反击')
+  await p.keyboard.press('ArrowRight');await next(316);await p.keyboard.press('KeyS');await next(218);await shot('dodge')
+  await p.keyboard.press('KeyD');await next(272);await shot('counter')
   assert.deepEqual((await info()).score,[12,8]);await home()
-  await resize(land);await open('lap');await next(5520);await shot('同屏环跑');await home()
-  await resize({width:320,height:568});await shot('同屏小屏')
-  await open('sprint');await next(600);await shot('同屏起跑')
+  await resize(land);await open('lap');await next(5520);await shot('duo-lap');await home()
+  await resize({width:320,height:568});await shot('duo-small')
+  await open('sprint');await next(600);await shot('duo-start')
   await home();await click('#solo');await resize(wide)
   await open('bird');await next(3900)
   await p.mouse.move(300,390);await p.mouse.down();await p.mouse.move(470,390);await p.mouse.up()
@@ -157,7 +157,7 @@ try{
   console.log('PASS real time',last.view)
  }else if(flag('matrix')){
   const events=['sprint','lap','bird','volley','boxer']
-  await click('#timeOfDay');await shot('晚霞');await click('#timeOfDay')
+  await click('#timeOfDay');await shot('dusk');await click('#timeOfDay')
   for(let i=0;i<8;i++){
    await pick(i)
    for(const k of events){
@@ -179,21 +179,21 @@ try{
    }
    console.log('5 events x '+(i+1)+' passed')
   }
-  await resize(phone);await click('#sports');await shot('手机项目');await click('#exit')
+  await resize(phone);await click('#sports');await shot('phone-menu');await click('#exit')
   await click('#play');await next(3030)
   for(let j=0;j<=63;j++){
    await p.tap(j%2?'#left':'#right');await next(160)
-   if([0,16,37,59].includes(j))await shot('手机跑步'+j)
+   if([0,16,37,59].includes(j))await shot('phone-run-'+j)
   }
   await next(1800);assert.ok(await p.isVisible('#box'))
   assert.match(await p.innerText('#label'),/获胜/)
   await click('#again');await next(4600);await home()
-  await resize(land);await open('boxer');await next(4180);await shot('横屏拳击')
+  await resize(land);await open('boxer');await next(4180);await shot('landscape-boxing')
   await home()
-  await open('volley');await next(3930);await shot('横屏排球')
+  await open('volley');await next(3930);await shot('landscape-volleyball')
   await home()
-  await resize({width:320,height:568});await shot('小屏');assert(await p.evaluate(()=>[...document.querySelectorAll('#lineup button')].every(b=>b.getBoundingClientRect().right<=innerWidth&&b.getBoundingClientRect().left>=0)))
-  await click('#drill');await cat('田径');await shot('小屏练习')
+  await resize({width:320,height:568});await shot('small');assert(await p.evaluate(()=>[...document.querySelectorAll('#lineup button')].every(b=>b.getBoundingClientRect().right<=innerWidth&&b.getBoundingClientRect().left>=0)))
+  await click('#drill');await cat('田径');await shot('small-practice')
  }else if(flag('tour')){
   await click('#sports');await click('#series')
   for(const [i,name] of ['sprint','bird','swim','volley','dive','lap','boxer','gym'].entries()){
@@ -206,7 +206,7 @@ try{
      await next(Math.round(1000*(c.at-now.time)))
      await p.keyboard.press(['KeyA','KeyS','KeyD'][c.k])
      await next(28)
-     if(c.n===1&&c.round===0&&c.at<2.7)await shot('挑战-'+name)
+     if(c.n===1&&c.round===0&&c.at<2.7)await shot('tour-'+name)
     }
     await next(30000)
    }else if(name==='sprint'||name==='lap'){
@@ -214,7 +214,7 @@ try{
     for(let k=0;k<160&&!await p.isVisible('#box');k++){
      const extra=await p.innerText('#center span');if(['爆发','压线'].includes(extra))await p.keyboard.press('KeyS')
      await p.keyboard.press(k%2?'KeyA':'KeyD');await next(i?380:165)
-     if(k===14||k===53)await shot('挑战-'+name+(k===14?'':'后半程'))
+     if(k===14||k===53)await shot('tour-'+name+(k===14?'':'-second-half'))
     }
    }else{
     for(let k=0;k<520&&!await p.isVisible('#box');k++){
@@ -228,7 +228,7 @@ try{
       if(m.state==='dig')await p.keyboard.press('KeyA')
       if(m.state==='spike')await p.keyboard.press(m.power?'KeyS':'KeyD')
      }
-     if(k===24||k===31||k===33||k===26)await shot('挑战-'+name+k)
+     if(k===24||k===31||k===33||k===26)await shot('tour-'+name+k)
     }
    }
    assert.ok(await p.isVisible('#box'))
@@ -237,8 +237,8 @@ try{
   }
   await next(320)
   assert.match(await p.innerText('#champion'),/全胜|喜羊羊夺冠/)
-  await shot('领奖台')
-  await resize(phone);await shot('竖屏领奖')
+  await shot('podium')
+  await resize(phone);await shot('portrait-podium')
   await click('#replay');assert.equal((await info()).kind,'sprint')
   await home();await click('#sports');await click('#series')
   for(let i=0;i<8;i++){await next(95000);assert.ok(await p.isVisible('#box'));await click('#again')}
@@ -253,7 +253,7 @@ try{
    await click('#cpu');await pick((index+2)%8)
    await open(k);await next(3510)
    assert.deepEqual((await info()).players.map(x=>x[0]),[names[index],names[(index+2)%8]])
-   await shot('选手-'+names[index])
+   await shot('athlete-'+index)
    await p.keyboard.press('Space');await next(100)
    assert.equal((await info()).mode,'paused')
    await p.keyboard.press('Space');await next(48)
@@ -275,20 +275,20 @@ try{
    console.log(name,'33 poses passed')
   }
  }else{
-  await shot('选人')
+  await shot('selection')
   if(!flag('fast')){
-   await click('#sports');await shot('项目');await click('#exit')
-   await pick(1);await click('#cpu');await pick(3);await shot('选手')
-   await click('#drill');await cat('羽毛球');await clip('Smash');await click('#beat');await shot('练习')
-   await click('#back');await click('#play');await shot('起跑');await next(3612);await shot('跑步');await home()
+   await click('#sports');await shot('events');await click('#exit')
+   await pick(1);await click('#cpu');await pick(3);await shot('athletes')
+   await click('#drill');await cat('羽毛球');await clip('Smash');await click('#beat');await shot('practice')
+   await click('#back');await click('#play');await shot('start');await next(3612);await shot('running');await home()
    for(const id of ['bird','volley','boxer','lap']){
     await open(id);await next(3820);await shot(id);await home()
    }
-   await click('#browse');await shot('场馆');await click('#back')
+   await click('#browse');await shot('stadium');await click('#back')
   }
-  await resize(phone);await shot('手机');await click('#drill');await cat('排球');await clip('Spike');await click('#beat');await shot('手机练习')
-  await click('#back');await open('volley');await next(3890);await shot('手机排球');await home()
-  await resize(land);await shot('横屏')
+  await resize(phone);await shot('phone');await click('#drill');await cat('排球');await clip('Spike');await click('#beat');await shot('phone-practice')
+  await click('#back');await open('volley');await next(3890);await shot('phone-volleyball');await home()
+  await resize(land);await shot('landscape')
  }
  assert.deepEqual(errors,[])
  console.log('PASS offline')

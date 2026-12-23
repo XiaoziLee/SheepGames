@@ -90,7 +90,7 @@ Choose **比赛项目** and **八项挑战赛**. Keep the same two athletes thro
   <a href="https://xiaozilee.github.io/SheepGames/?event=boxer"><img src="docs/screens/boxing.jpg" width="49%" alt="Boxing counterattack"></a>
 </p>
 
-[Full controls in Chinese](发行/羊羊运动会/玩法说明.txt) · [Visit at sunset](https://xiaozilee.github.io/SheepGames/#dusk) · [Releases](https://github.com/XiaoziLee/SheepGames/releases)
+[Full controls in Chinese](docs/controls.txt) · [Visit at sunset](https://xiaozilee.github.io/SheepGames/#dusk) · [Releases](https://github.com/XiaoziLee/SheepGames/releases)
 
 ## Development
 
@@ -105,7 +105,7 @@ npm test
 npm run dev
 ```
 
-Open [127.0.0.1:5188](http://127.0.0.1:5188/). The build embeds the stadium, all 50 lightweight GLBs, motion data, font and code in `发行/羊羊运动会/index.html`. With Python 3 installed, `npm run pack:game` verifies the models and creates the offline ZIP.
+Open [127.0.0.1:5188](http://127.0.0.1:5188/). The build embeds the stadium, all 50 lightweight GLBs, motion data, font and code in `dist/SheepGames/index.html`. With Python 3 installed, `npm run pack:game` verifies the models and creates `dist/SheepGames-50.zip`. The extracted `SheepGames` folder contains the game in `index.html` and the Chinese instructions in `controls.txt`.
 
 <details>
 <summary><strong>Browser tests and source map</strong></summary>

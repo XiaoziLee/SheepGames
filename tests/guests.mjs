@@ -3,7 +3,7 @@ import {strict as assert} from 'node:assert'
 import {fileURLToPath} from 'node:url'
 import {athletes} from '../src/games/athletes.js'
 import fs from 'node:fs'
-const dir=fileURLToPath(new URL('../checks/新选手/',import.meta.url))
+const dir=fileURLToPath(new URL('../checks/guests/',import.meta.url))
 fs.mkdirSync(dir,{recursive:true})
 const b=await chromium.launch({args:['--enable-gpu','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=metal']})
 try{
@@ -14,7 +14,7 @@ try{
  p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,180))})
  p.on('request',r=>{if(/^http/.test(r.url()))errors.push(r.url())})
  p.setDefaultTimeout(12500)
- const url=new URL('../发行/羊羊运动会/index.html?stats',import.meta.url)
+ const url=new URL('../dist/SheepGames/index.html?stats',import.meta.url)
  const before=Date.now()
  await p.goto(url.href,{timeout:50000})
  await p.waitForSelector('#loading',{state:'hidden',timeout:50000})
@@ -22,7 +22,7 @@ try{
  console.log('Ready in',Date.now()-before,'ms')
  const pics=await p.locator('#roster button img').evaluateAll(els=>els.map(el=>el.src))
  assert(pics.length===Object.keys(athletes).length&&pics.every(pic=>pic.startsWith('data:image/')))
- fs.writeFileSync(dir+'头像.json',JSON.stringify(pics))
+ fs.writeFileSync(dir+'portraits.json',JSON.stringify(pics))
  const info=()=>p.evaluate(()=>window.sceneCost)
  const shot=async n=>{await p.waitForTimeout(250);await p.screenshot({path:dir+n+'.jpg',quality:95});console.log(n,JSON.stringify(await info()).slice(0,230))}
  const click=async s=>{await p.click(s);await p.waitForTimeout(100)}
@@ -31,11 +31,11 @@ try{
  const resize=async size=>{await p.setViewportSize(size);await p.waitForTimeout(150)}
  const pick=async i=>{const btn='[data-id="'+i+'"]';if(!await p.isVisible(btn))await click('[data-group="'+Object.values(athletes)[i].group+'"]');await click(btn)}
  const cat=t=>click('[data-category="'+t+'"]')
- await shot('首屏')
- await click('#compare');await shot('特长对比');await click('#closeSkills')
- await pick(10);await shot('羚羊组')
- await resize(phone);await shot('手机')
- await resize(land);await shot('横屏')
+ await shot('lobby')
+ await click('#compare');await shot('abilities');await click('#closeSkills')
+ await pick(10);await shot('antelopes')
+ await resize(phone);await shot('phone')
+ await resize(land);await shot('landscape')
  await resize(wide)
  if(process.argv.includes('--ui'))process.exitCode=0
  else{
@@ -59,11 +59,11 @@ try{
  await click('[data-group="山羊与羚羊"]');await pick(8)
  await click('#cpu');await pick(10);await click('#human')
  await click('#drill')
- await cat('日常');await click('[data-clip="$"]');await shot('划水')
- await p.selectOption('#actor','49');await click('[data-clip="$"]');await click('#beat');await shot('蛙跃')
+ await cat('日常');await click('[data-clip="$"]');await shot('stroke')
+ await p.selectOption('#actor','49');await click('[data-clip="$"]');await click('#beat');await shot('leap')
  assert.equal((await info()).players[0][1],'PondLeap')
- await p.selectOption('#actor','9');await cat('羽毛球');await click('[data-clip="Smash"]');await click('#beat');await shot('练习跳杀')
- await p.selectOption('#actor','10');await cat('排球');await click('[data-clip="Dig"]');await click('#beat');await shot('练习垫球')
+ await p.selectOption('#actor','9');await cat('羽毛球');await click('[data-clip="Smash"]');await click('#beat');await shot('practice-smash')
+ await p.selectOption('#actor','10');await cat('排球');await click('[data-clip="Dig"]');await click('#beat');await shot('practice-dig')
  await click('#back');await click('#human');await pick(8)
  for(const k of ['sprint','lap','bird','volley','boxer']){
   if(k==='bird')await pick(9)

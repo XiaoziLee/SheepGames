@@ -5,7 +5,7 @@ import fs from 'node:fs'
 const opt=k=>process.argv.includes('--'+k)
 const b=await chromium.launch({args:['--enable-gpu','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=metal']})
 const base=opt('before')
-const folder=fileURLToPath(new URL('../checks/精修/'+(base?'原版':'新版')+'/',import.meta.url))
+const folder=fileURLToPath(new URL('../checks/sculpt/'+(base?'before':'after')+'/',import.meta.url))
 fs.mkdirSync(folder,{recursive:true})
 try{
  const errors=[]
@@ -13,7 +13,7 @@ try{
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack.slice(0,280))})
  p.on('console',m=>{if(m.type()==='error'){console.log(m.text().slice(0,550));errors.push('WebGL')}})
  p.on('request',r=>{if(/^http/.test(r.url()))errors.push('external')})
- const url=new URL(base?'../checks/精修/原版/index.html?stats':'../发行/羊羊运动会/index.html?stats',import.meta.url)
+ const url=new URL(base?'../checks/sculpt/before/index.html?stats':'../dist/SheepGames/index.html?stats',import.meta.url)
  p.setDefaultTimeout(16000)
  const t=new Date('2026-01-01T00:00:00Z')
  await p.clock.install({time:t})
@@ -34,27 +34,27 @@ try{
  const pick=id=>click('[data-id="'+id+'"]')
  await pick(8)
  for(let i=0;i<8;i++)await step(98)
- await shot('选人')
+ await shot('selection')
  if(!opt('simple')){
   await pick(10)
   for(let i=0;i<12;i++)await step(99)
-  await shot('兄妹')
+  await shot('siblings')
   await click('#drill')
   await click('[data-category="日常"]'); await click('[data-clip="Idle"]')
   await resize(1320,1120)
-  for (const [i,n] of [[8,'山羊'],[9,'羚羊王子'],[10,'羚羊公主'],[0,'喜羊羊']]){
+  for (const [i,n] of [[8,'goat'],[9,'prince'],[10,'princess'],[0,'pleasant']]){
    await p.selectOption('#actor',String(i));await step()
    await shot(n,{x:318,y:54,width:684,height:817})
   }
   await click('#back')
   await pick(4);await click('#cpu');await click('[data-group="经典阵容"]');await pick(2);await click('#human')
-  await resize(1440,900);await shot('经典')
+  await resize(1440,900);await shot('classic')
   await click('[data-group="山羊与羚羊"]');await pick(8);await click('#cpu');await click('[data-group="山羊与羚羊"]');await pick(9);await click('#human')
-  await click('#timeOfDay');await shot('晚霞');await click('#timeOfDay')
+  await click('#timeOfDay');await shot('dusk');await click('#timeOfDay')
  }
  if(!opt('faces')){
   for(const [w,h] of [[1040,710],[390,844],[340,640],[844,390],[320,568],[768,1024],[1920,1080]]){
-   await resize(w,h);await shot('尺寸'+w)
+   await resize(w,h);await shot('width-'+w)
    const missed=await p.locator('#lineup button:not([hidden]),header button:not([hidden])').evaluateAll(els=>els.filter(e=>{
      const r=e.getBoundingClientRect()
      return r.width&&(r.right>innerWidth+.5||r.bottom>innerHeight+.5||r.left<-.5||r.top<-.5)

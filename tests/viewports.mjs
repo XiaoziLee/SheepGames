@@ -2,7 +2,7 @@
 import { chromium } from 'playwright'
 import { strict as assert } from 'node:assert'
 import { mkdirSync, writeFileSync } from 'node:fs'
-const out=new URL('../checks/精修/回归/',import.meta.url)
+const out=new URL('../checks/qa/',import.meta.url)
 mkdirSync(out,{recursive:true})
 const sizes=[[320,568],[340,640],[375,667],[390,844],[430,932],[540,960],[582,610],[568,320],[667,375],[740,360],[844,390],[768,1024],[1040,710],[1440,900],[1920,1080]]
 const sports={sprint:3370,lap:3500,bird:3900,volley:3950,boxer:2900,swim:4400,dive:5540,gym:5260}
@@ -15,7 +15,7 @@ try{
  p.on('request',r=>{if(/^http/.test(r.url()))issues.push('external request')})
  const t=new Date('2026-01-01T00:00:00Z')
  await p.clock.install({time:t})
- const url=process.env.SHEEP_ENTRY?new URL(process.env.SHEEP_ENTRY):new URL('../发行/羊羊运动会/index.html',import.meta.url)
+ const url=process.env.SHEEP_ENTRY?new URL(process.env.SHEEP_ENTRY):new URL('../dist/SheepGames/index.html',import.meta.url)
  url.searchParams.set('stats','')
  await p.goto(url.href,{timeout:60000})
  await p.waitForSelector('#loading',{state:'hidden',timeout:55000})
@@ -109,6 +109,6 @@ try{
  writeFileSync(new URL('layout.json',out),JSON.stringify({report,issues},null,1))
  console.log('Audited',report.length,'scenes,',report.reduce((n,v)=>n+v.targets,0),'interactive elements')
  if(issues.length)console.log('issues',JSON.stringify(issues.slice(0,24)))
- assert.equal(issues.length,0,'see checks/精修/回归/layout.json')
+ assert.equal(issues.length,0,'see checks/qa/layout.json')
  console.log('PASS all eight sports at',sizes.length,'sizes, touch targets and text')
 }finally{await browser.close()}

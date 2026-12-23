@@ -6,7 +6,7 @@ import {ringside} from '../src/games/ringside.js'
 import {sizes,jumpLift} from '../src/games/scale.js'
 const range=a=>[Math.min(...a),Math.max(...a)].map(n=>+n.toFixed(3))
 const results=[]
-fs.mkdirSync(new URL('../checks/新选手/',import.meta.url),{recursive:true})
+fs.mkdirSync(new URL('../checks/guests/',import.meta.url),{recursive:true})
 const field={height:sizes.ringHeight,flash:new T.Group(),ballShadow:{},landing:{}}
 // A punch can translate the root and head without rotating the head mesh.
 // Cache the exact width projected onto world X for each rigid head orientation.
@@ -41,7 +41,7 @@ for(const k of ['gap','spacing','heads']){
  results.sort((a,b)=>a[k]-b[k])
  console.log(k,range(results.map(r=>r[k])),JSON.stringify([results[0],results.at(-1)]))
 }
-fs.writeFileSync(new URL('../checks/新选手/拳台误差.json',import.meta.url),JSON.stringify(results.filter(r=>r.heads<=.045||Math.abs(r.gap-r.padding)>=.012).slice(0,300)))
+fs.writeFileSync(new URL('../checks/guests/boxing-errors.json',import.meta.url),JSON.stringify(results.filter(r=>r.heads<=.045||Math.abs(r.gap-r.padding)>=.012).slice(0,300)))
 assert.equal(results.length,actors.length*(actors.length-1)*32)
 for(const r of results){
  assert(r.heads>.045,'head clearance '+JSON.stringify(r))
@@ -79,5 +79,5 @@ for(const k of new Set(court.map(r=>r.k))){
  const shots=court.filter(r=>r.k===k)
  console.log(k,'x y z',...['x','y','z'].map(axis=>range(shots.map(r=>r[axis]))))
 }
-fs.writeFileSync(new URL('../checks/比例/测量.json',import.meta.url),JSON.stringify({results,track,court},null,1))
+fs.writeFileSync(new URL('../checks/framing/measurements.json',import.meta.url),JSON.stringify({results,track,court},null,1))
 console.log('样本',results.length,track.length,court.length)

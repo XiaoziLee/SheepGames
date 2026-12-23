@@ -11,7 +11,7 @@
     "test": "node tests/skills.mjs && node tests/marks.mjs && node tests/check-eight-rig.mjs && node tests/fit.mjs && node tests/project.mjs",
     "test:ui": "node tests/details.mjs && node tests/viewports.mjs && node tests/guests.mjs && node tests/profiles.mjs && node tests/sculpt.mjs",
     "test:games": "node tests/festival.mjs && node tests/festival.mjs --phone --duo && node tests/eight.mjs --tour && node tests/eight.mjs --tie && node tests/eight.mjs --duo && node tests/eight.mjs --pads && node tests/eight.mjs --all && node tests/eight.mjs --matrix",
-    "pack:game": "python3 src/games/package.py --game-only"
+    "pack:game": "python3 src/games/package.py"
   },
   "dependencies": {
     "playwright": "1.65.1",

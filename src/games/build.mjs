@@ -1,16 +1,19 @@
 import {gzipSync} from 'node:zlib'
 import {bakeContact} from './bake-contact.mjs'
 import {createHash} from 'node:crypto'
-import {readFile,writeFile,mkdir} from 'node:fs/promises'
+import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises'
 import {resolve,dirname} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {build} from 'vite'
 const src=dirname(fileURLToPath(import.meta.url)),root=resolve(src,'../..')
-const dest=resolve(root,'发行/羊羊运动会')
+const dest=resolve(root,'dist/SheepGames')
 await mkdir(dest,{recursive:true})
 const get=p=>readFile(resolve(src,p),'utf8')
 const data=[]
-const cache=resolve(root,'checks/光影/遮蔽缓存')
+const cache=resolve(root,'checks/lighting/contact-cache')
+const models=JSON.parse(await get('../../assets/athletes/manifest.json'))
+const filenames=Object.values(models)
+if(new Set(filenames).size!==50||filenames.length!==50||filenames.some(f=>!/^[a-z][a-z-]*\.glb$/.test(f)))throw Error('Invalid athlete manifest')
 await mkdir(cache,{recursive:true})
 const bakeScript=await get('bake-contact.mjs')
 for(const [key,name,special,label,color] of [
@@ -24,11 +27,11 @@ for(const [key,name,special,label,color] of [
  ['elder','慢羊羊','Think','思考','#a3e8af'],
  ...JSON.parse(await get('../guests/roster.json')).map(p=>[p.key,p.name,p.special,p.label,p.color])
 ]){
- const bytes=await readFile(resolve(root,'角色',data.length>=8?'赛会新选手':data.length<4?'.':'羊村四人组','轻量模型',name+'.glb'))
+ const bytes=await readFile(resolve(root,'assets/athletes',models[key]))
  const gltf=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)))
  if(gltf.animations.length!==33||gltf.buffers.some(b=>b.uri)||gltf.images?.some(i=>i.uri))throw Error('核对模型 '+name)
  const digest=createHash('sha256').update(bakeScript).update(bytes).digest('hex')
- const path=resolve(cache,name+'.json')
+ const path=resolve(cache,key+'.json')
  let contact
  try{const saved=JSON.parse(await readFile(path,'utf8'));if(saved.digest===digest)contact=saved.contact}catch(e){if(e.code!=='ENOENT')throw e}
  if(!contact){contact=bakeContact(bytes,gltf);await writeFile(path,JSON.stringify({digest,contact}))}
@@ -45,4 +48,5 @@ const logo=await readFile(resolve(root,'docs/brand/sheep-games.png'))
 const out=(await get('index.html')).replace('/*TITLE_ART*/',()=>logo.toString('base64')).replace('/*STYLE*/',()=>css).replace('/*MODELS*/',()=>JSON.stringify(data))
  .replace('/*JS*/',()=>output[0].code.replace(/<\/script/gi,'<\\/script'))+'<!--\n'+license+'\n'+await get('../OFL.txt')+'\n-->'
 await writeFile(resolve(dest,'index.html'),out)
+await copyFile(resolve(root,'docs/controls.txt'),resolve(dest,'controls.txt'))
 console.log('羊羊运动会',data.length,'位选手',(Buffer.byteLength(out)/1048576).toFixed(2),'MB')

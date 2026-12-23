@@ -5,7 +5,7 @@ import {chromium} from 'playwright'
 import {strict as assert} from 'node:assert'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const before=process.argv.includes('--before')
-const base=new URL('../checks/精修/回归/',import.meta.url)
+const base=new URL('../checks/qa/',import.meta.url)
 mkdirSync(base,{recursive:true})
 const b=await chromium.launch({args:['--enable-gpu','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=metal']})
 const report=[],errors=[]
@@ -25,7 +25,7 @@ try {
  })
  const t=new Date('2026-01-01T00:00:00Z')
  await p.clock.install({time:t})
- await p.goto(new URL(before?'../checks/精修/原版/index.html?stats':'../发行/羊羊运动会/index.html?stats',import.meta.url).href,{timeout:60000})
+ await p.goto(new URL(before?'../checks/sculpt/before/index.html?stats':'../dist/SheepGames/index.html?stats',import.meta.url).href,{timeout:60000})
  await p.waitForSelector('#loading',{state:'hidden',timeout:50000})
  await p.clock.pauseAt(new Date(+t+90000))
  const tick=()=>p.clock.fastForward(64)

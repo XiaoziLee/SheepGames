@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url'
 import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 const arg=process.argv[2]
-const src=new URL('../发行/羊羊运动会/index.html',import.meta.url)
+const src=new URL('../dist/SheepGames/index.html',import.meta.url)
 const entry=!arg?src:arg.startsWith('https://')?new URL(arg):pathToFileURL(arg)
 const local=entry.protocol==='file:'
 const hash=buf=>createHash('sha256').update(buf).digest('hex')

@@ -91,7 +91,7 @@
   <a href="https://xiaozilee.github.io/SheepGames/?event=boxer"><img src="docs/screens/boxing.jpg" width="49%" alt="同屏拳击，闪避后反击"></a>
 </p>
 
-[完整玩法与特长说明](发行/羊羊运动会/玩法说明.txt) · [切换到晚霞场馆](https://xiaozilee.github.io/SheepGames/#dusk) · [版本记录](https://github.com/XiaoziLee/SheepGames/releases)
+[完整玩法与特长说明](docs/controls.txt) · [切换到晚霞场馆](https://xiaozilee.github.io/SheepGames/#dusk) · [版本记录](https://github.com/XiaoziLee/SheepGames/releases)
 
 ## 本地开发
 
@@ -106,7 +106,7 @@ npm test
 npm run dev
 ```
 
-本地预览地址为 [127.0.0.1:5188](http://127.0.0.1:5188/)。构建脚本将场馆、50 个轻量 GLB、动作、内嵌字体与程序写入 `发行/羊羊运动会/index.html`。有 Python 3 时，运行 `npm run pack:game` 可核对模型并生成离线 ZIP。
+本地预览地址为 [127.0.0.1:5188](http://127.0.0.1:5188/)。构建脚本将场馆、50 个轻量 GLB、动作、字体与程序写入 `dist/SheepGames/index.html`。安装 Python 3 后，运行 `npm run pack:game` 可核对模型并生成 `dist/SheepGames-50.zip`。解压后的 `SheepGames` 目录里有游戏入口 `index.html` 和中文玩法说明 `controls.txt`。
 
 <details>
 <summary><strong>浏览器测试与源码导览</strong></summary>

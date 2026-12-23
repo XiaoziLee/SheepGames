@@ -2,7 +2,7 @@ import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 const album=process.argv.includes('--album')
 const port=album?5189:5188
-const src=new URL(album?'../../角色/运动会登场图册/index.html':'../../发行/羊羊运动会/index.html',import.meta.url)
+const src=new URL(album?'../../角色/运动会登场图册/index.html':'../../dist/SheepGames/index.html',import.meta.url)
 const server=createServer(async(req,res)=>{
  if(!['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)||!['GET','HEAD'].includes(req.method)){
   res.writeHead(403);res.end();return

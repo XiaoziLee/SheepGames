@@ -59,7 +59,7 @@ for(const [w,h] of [[320,568],[390,844],[430,932],[582,610],[744,896],[844,390],
   }
  }
 }
-const file=new URL('../checks/比例/取景.json',import.meta.url)
+const file=new URL('../checks/framing/projections.json',import.meta.url)
 fs.mkdirSync(new URL('.',file),{recursive:true})
 fs.writeFileSync(file,JSON.stringify(report,(_,v)=>typeof v==='number'?+v.toFixed(5):v,1))
 for(const [width,items] of Object.entries(report)){

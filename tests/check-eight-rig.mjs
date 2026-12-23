@@ -8,9 +8,10 @@ import {boxingRig} from '../src/games/ringside.js'
 import {sizes} from '../src/games/scale.js'
 const v=(...a)=>new T.Vector3(...a)
 const rows=JSON.parse(fs.readFileSync(new URL('../src/village/motions.json',import.meta.url)))
+const models=JSON.parse(fs.readFileSync(new URL('../assets/athletes/manifest.json',import.meta.url)))
 const actors=[]
-for(const [i,name] of Object.values(athletes).map(p=>p.name).entries()){
- const b=fs.readFileSync(new URL('../角色/'+(i>=8?'赛会新选手/':i>=4?'羊村四人组/':'')+'轻量模型/'+name+'.glb',import.meta.url))
+for(const [i,{key,name}] of Object.values(athletes).entries()){
+ const b=fs.readFileSync(new URL('../assets/athletes/'+models[key],import.meta.url))
  const {scene:model,animations}=await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')
  const mixer=new T.AnimationMixer(model),info=Object.fromEntries(rows.map(o=>[o.id,o])),root=new T.Group()
  root.add(model);model.rotation.y=Math.PI*.5;const profile=Object.values(athletes)[i]
