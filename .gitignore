@@ -12,6 +12,11 @@
 !/tests/
 !/assets/
 /assets/*
+!/assets/audio/
+/assets/audio/*
+!/assets/audio/stadium.mp3
+!/assets/audio/contact.wav
+!/assets/audio/contact.json
 !/assets/athletes/
 /assets/athletes/*
 !/assets/athletes/*.glb
@@ -42,6 +47,10 @@
 /src/games/package-models.py
 /tests/*
 !/tests/body.mjs
+!/tests/boxing.mjs
+!/tests/boxing-controls.mjs
+!/tests/impact.mjs
+!/tests/sound.mjs
 !/tests/check-eight-rig.mjs
 !/tests/details.mjs
 !/tests/eight.mjs

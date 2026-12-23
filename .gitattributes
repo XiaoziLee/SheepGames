@@ -5,3 +5,5 @@
 *.png binary
 *.webp binary
 *.svg linguist-generated=true
+*.wav binary
+*.mp3 binary

@@ -19,9 +19,13 @@ import {runnerFrame} from './scale.js'
 import {competition} from './sports.js'
 
 import {lobby,unlock,sound,record} from './lobby.js'
+import {initSound,sceneSound,contactSound,cameraMotion,haptics} from './sound.js'
+import {recoil} from './impact.js'
+import {cartoon} from './fabric.js'
 
 const $=id=>document.getElementById(id)
 async function boot(){
+initSound()
 const canvas=$('stage'),scene=new T.Scene(),camera=new T.PerspectiveCamera(37,1,.12,540)
 let renderer
 try{
@@ -94,6 +98,7 @@ function startTour(){
  start(tour[0])
 }
 function celebrate(){
+ sceneSound('awards')
  parallel=null;split.hidden=true
  dialog.close()
  mode='awards';$('hud').hidden=true;$('awards').hidden=false
@@ -115,6 +120,23 @@ function celebrate(){
 $('series').onclick=startTour
 $('leave').onclick=back;$('replay').onclick=startTour
 let idleFrame=false
+function showLook(){
+ $('look').textContent=cartoon.value?'卡通光影':'立体光影'
+ $('look').setAttribute('aria-pressed',String(!!cartoon.value))
+}
+function toggleLook(){
+ cartoon.value=1-cartoon.value
+ try{localStorage.setItem('sheep.look',cartoon.value?'cartoon':'studio')}catch{}
+ showLook()
+ document.querySelectorAll('#roster button').forEach((el,i)=>el.querySelector('img').src=cast[i].portrait)
+ document.querySelectorAll('.teamLine img').forEach((el,i)=>el.src=players[i].portrait)
+ idleFrame=false
+}
+showLook()
+$('look').onclick=toggleLook
+addEventListener('keydown',e=>{
+ if(e.code==='KeyV'&&!e.repeat&&!e.metaKey&&!e.altKey&&!e.ctrlKey&&!$('skills').open)toggleLook()
+})
 let clock=0,kind='sprint',match=null
 const game=()=>match||race
 function focus(position,target,fov){
@@ -157,7 +179,7 @@ const lenses=[camera.clone(),camera.clone()],split=$('split')
 let parallel=null
 function track(){
  if(match?.festival)return
- if(match)return sports.matchCamera(kind,aspect)
+ if(match)return sports.matchCamera(kind,aspect,match)
  const layout=sports.trackCamera(race,aspect)
  const useSplit=parallel?layout.gap>12.9||layout.height>14.95:layout.gap>15.7||layout.height>17.5
  parallel=useSplit?layout.lanes:null
@@ -173,7 +195,19 @@ function render(){
   scene.fog.near=closeup?9.7:dist+1
   scene.fog.far=scene.fog.near+(closeup?33:39)
  }
- if(!parallel)return lens.draw(camera,!!match?.festival||closeup,closeup)
+ if(!parallel){
+  const kick=mode==='running'&&cameraMotion()&&recoil(game())
+  if(kick){
+   camera.zoom=kick.zoom
+   camera.updateProjectionMatrix()
+   const mat=camera.projectionMatrix
+   mat.elements[8]+=kick.dx;mat.elements[9]+=kick.dy
+   camera.projectionMatrixInverse.copy(mat).invert()
+  }
+  lens.draw(camera,!!match?.festival||closeup,closeup)
+  if(kick){camera.zoom=1;camera.updateProjectionMatrix()}
+  return
+ }
  const stacked=aspect<1,w=innerWidth,h=innerHeight
  const cut=Math.floor((stacked?h:w)*.5)
  const regions=stacked?[[0,cut,w,h-cut],[0,0,w,cut]]:[[0,0,cut,h],[cut,0,w-cut,h]]
@@ -191,7 +225,28 @@ function render(){
 }
 const set=(obj,msg)=>{if(obj.textContent!==msg)obj.textContent=msg}
 const dash=dashboard(press)
-const controlsIn=bindInput(canvas,()=>lineup.duo,()=>mode==='running',press,()=>mode==='paused'||mode==='result'?resume():pause())
+function steer(i,x,z){
+ if(mode!=='running'||kind!=='boxer'||i&&!lineup.duo)return
+ tick(performance.now())
+ if(mode==='running')match.steer(i,x,z)
+}
+const controlsIn=bindInput(canvas,()=>lineup.duo,()=>mode==='running',press,()=>mode==='paused'||mode==='result'?resume():pause(),steer)
+const pending=[]
+function flushContacts(){
+ const m=game()
+ for(const event of pending){
+  // A backgrounded or slow frame must never replay an entire rally at once.
+  if(m.time-event.at>.14)continue
+  const cpu=event.side===1&&!m.duo
+  if(!cpu||!m.festival)contactSound(cpu&&m.runners?{...event,force:.08}:event)
+  if(haptics()&&event.type!=='step'&&event.type!=='bounce'){
+   if(!cpu)controlsIn.rumble(event.side??0,event.force)
+   if(event.side==null&&m.duo)controlsIn.rumble(1,event.force)
+   if(m.kind==='boxer'&&(m.duo||cpu))controlsIn.rumble(1-event.side,event.force*.81)
+  }
+ }
+ pending.length=0
+}
 function running(on){
  parallel=null;split.hidden=true
  $('hud').hidden=!on
@@ -211,19 +266,26 @@ function message(title,desc,next){
 }
 function start(next='sprint'){
  unlock();dialog.close()
+ sceneSound('running');pending.length=0
  kind=next
  const profiles=players.map(p=>p.profile)
  race=new Track(kind==='lap',lineup.duo,profiles)
  match=festivalEvents[kind]?new Festival(kind,lineup.duo,profiles):kind==='sprint'||kind==='lap'?null:kind==='boxer'?new Boxing(lineup.duo,Math.random,profiles):new Rally(kind,lineup.duo,Math.random,profiles)
+ game().onImpact=e=>pending.push(e)
  sports.select(match?.festival?'sprint':kind)
  light.shadow.needsUpdate=true
  balloons.update(kind==='lap'?'400 m':match?'CUP':'100 m')
  controlsIn.clear()
  dash.reset(game(),players)
- running(true);mode='running';prev=performance.now()
- idleFrame=false;dash.draw(game(),players);track()
+ running(true);mode='running'
+ // The first visit to a court can compile a new GPU program. Draw the
+ // opening pose before the countdown begins, so it costs no receiving time.
+ idleFrame=false;track();paintScene()
+ prev=performance.now()
+ dash.draw(game(),players)
 }
 function back(){
+ sceneSound('preview')
  if(podium)podium.root.visible=false
  $('awards').hidden=true;results=null
  dialog.close()
@@ -234,6 +296,7 @@ function back(){
 }
 function finish(){
  mode='result'
+ sceneSound(mode)
  const m=game(),w=m.winner,tie=w===-1,local=lineup.duo
  const champion=tie?'平局':players[w].name+'获胜！'
  const title=events[kind].title
@@ -253,17 +316,24 @@ function tick(now){
  if(mode!=='running')return
  const dt=Math.max(0,(now-prev)*.001)
  prev=now
- game().advance(dt);if(game().done)finish()
+ game().advance(dt);flushContacts()
+ if(match?.active&&match.keys[match.side]?.q&&match.duration-match.elapsed<.115&&match.swing!==match.serial){
+  match.swing=match.serial
+  if(match.bird||match.state==='spike')sound('swish')
+ }
+ if(game().done)finish()
 }
 function pause(){
  if(mode!=='running')return
  tick(performance.now())
  if(mode!=='running')return
  controlsIn.clear()
+ match?.stop?.()
  for(const f of match?.people||[])f.held=f.blocking=false
  for(const r of race.runners)r.charge=null
  for(const i of [0,1])for(const k of [0,1,2])dash.blink(i,k,false)
  mode='paused'
+ sceneSound(mode)
  message('比赛暂停',events[kind].how+'\n\n'+keysHelp(),'继续比赛')
 }
 function resume(){
@@ -273,7 +343,7 @@ function resume(){
   else start(tour[results.length])
   return
  }
- if(mode==='paused'){prev=performance.now();mode='running'}
+ if(mode==='paused'){prev=performance.now();mode='running';sceneSound(mode)}
  dialog.close()
 }
 dialog.oncancel=e=>{e.preventDefault();if(mode==='result')back();else resume()}
@@ -281,21 +351,23 @@ $('play').onclick=()=>start($('play').dataset.event||'swim');$('pause').onclick=
 $('home').onclick=back;$('again').onclick=resume
 function keysHelp(){
  const connected=!$('padStatus').hidden&&$('padStatus').textContent.includes('×')
+ if(kind==='boxer'&&mode==='paused')return (lineup.duo?'蓝方用 WASD 移动，F / G / H 刺拳、防守、重拳。红方用方向键移动，J / K / L 出招。':'用 WASD 或方向键移动。F / G / H 或 J / K / L 分别为刺拳、防守、重拳。')+'\n触屏拖动圆盘移动，另一手出招。手柄用左摇杆或方向键移动，左、下、右面键出招。'
  return (connected?'手柄用 ← ↓ → 或面键的左、下、右。开始键暂停或继续。\n':'')+(lineup.duo?'蓝方用 A S D，红方用 ← ↓ →。也可各点一组屏幕按钮。':'左、中、右对应 A S D 或 ← ↓ →，也可直接点按。单人打羽毛球时，上划高远，横划轻吊，下划跳杀。')
 }
-$('tip').onclick=()=>message('怎么玩','选单人挑战或双人同屏，再点蓝方或红方挑选角色。\n\n'+keysHelp()+'\n\n游泳、跳水和体操看下方节拍条，白线到金区时点亮键。\n\n跑步按住中键蓄力，发令松开。球类在绿色区内按键，金色区效果最佳。拳击可随时出拳，按住中键防守。空格暂停查看当前规则。\n\n支持标准映射手柄的方向键，按开始键暂停。','知道了')
+$('tip').onclick=()=>message('怎么玩','选单人挑战或双人同屏，再点蓝方或红方挑选角色。\n\n拳击用 WASD 移动，F / G / H 刺拳、防守、重拳。红方用方向键移动，J / K / L 出招。触屏可拖动圆盘移动。\n\n其他项目\n'+keysHelp()+'\n\n游泳、跳水和体操看节拍条，白线进入金区时按下高亮的键。跑步按住中键蓄力，发令松开。球类在绿区内按键，金区效果最佳。\n\n按空格暂停并查看本项规则。','知道了')
 lobby(start)
 function press(i,k,down){
  if(mode!=='running'||i&&!lineup.duo)return
  tick(performance.now())
  if(mode!=='running')return
  const fx=game().press(i,k,down)
- if(fx)sound(fx)
+ flushContacts()
+ if(fx&&!(game().runners&&fx==='step')&&!['stroke','breath','power'].includes(fx))sound(fx==='hit'?'step':fx)
  dash.blink(i,k,down)
  dash.draw(game(),players)
 }
 addEventListener('keydown',e=>{
- if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
+ if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||$('mixer').open)return
  if(mode==='awards'&&e.code==='Escape')return back()
  if(mode==='paused'&&e.code==='Space'){e.preventDefault();return resume()}
  if(mode!=='running')return
@@ -307,7 +379,7 @@ addEventListener('resize',()=>{resize();render()})
 function draw(){
  controlsIn.poll()
  const now=performance.now(),dt=Math.min(.1,(now-lastFrame)/1000);lastFrame=now
- const idle=mode==='paused'||mode==='result'||$('choose').open||$('skills').open||dialog.open
+ const idle=mode==='paused'||mode==='result'||$('choose').open||$('skills').open||dialog.open||$('mixer').open
  if(idle&&idleFrame){requestAnimationFrame(draw);return}
  idleFrame=idle
  if(mode!=='paused')clock+=dt
@@ -315,6 +387,10 @@ function draw(){
  if(mode==='preview'){if(lineup.view==='arena')sports.warmup(clock);lineup.animate(dt,clock)}
  else if(mode==='running'){tick(now);dash.draw(game(),players);track()}
  else if(mode==='awards')podium.frame(clock,aspect,podiumWinner===0,podiumWinner===-1)
+ paintScene()
+ requestAnimationFrame(draw)
+}
+function paintScene(){
  balloons.forEach((m,i)=>{m.position.y=m.userData.height+Math.sin(clock*.86+i*1.4)*.49})
  const festival=!!match?.festival
  stage.setup(festival?kind:'',mode==='preview'&&['home','practice'].includes(lineup.view),lineup.view==='practice',clock)
@@ -331,7 +407,7 @@ function draw(){
  render()
  if(params.has('stats'))window.sceneCost={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,mode,kind,view:lineup.view,players:players.map(p=>[p.name,p.clip,p.frame]),phase:match?.phase,state:match?.state,duo:lineup.duo,side:match?.side,high:match?.high,power:match?.power,who:game().winner,time:game().time,beat:match?.festival?match.cue(0):undefined,pose:match?.sideState?.map(s=>[s.dist,s.earned,s.chain]),score:[...(match?.scores??race.distance)]}
  $('loading').hidden=true
- requestAnimationFrame(draw)
+ if(params.has('stats')&&match?.kind==='boxer')window.sceneCost.boxers=match.people.map(({x,z,move,stride,blocking})=>({x,z,move,stride,blocking}))
 }
 lineup.show('home')
 resize()

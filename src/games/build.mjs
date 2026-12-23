@@ -45,7 +45,9 @@ const license=await readFile(resolve(dirname(fileURLToPath(import.meta.resolve('
 const face='@font-face{font-family:Meadow;src:url(data:font/woff2;base64,'+(await readFile(resolve(src,'../Meadow.woff2'))).toString('base64')+') format("woff2");font-weight:100 900;font-display:swap}'
 const css=face+await get('../stadium.css')+'\n'+await get('style.css')
 const logo=await readFile(resolve(root,'docs/brand/sheep-games.png'))
-const out=(await get('index.html')).replace('/*TITLE_ART*/',()=>logo.toString('base64')).replace('/*STYLE*/',()=>css).replace('/*MODELS*/',()=>JSON.stringify(data))
+const bank={}
+for(const f of ['stadium.mp3','contact.wav'])bank[f]=(await readFile(resolve(root,'assets/audio',f))).toString('base64')
+const out=(await get('index.html')).replace('/*AUDIO*/',()=>JSON.stringify(bank)).replace('/*TITLE_ART*/',()=>logo.toString('base64')).replace('/*STYLE*/',()=>css).replace('/*MODELS*/',()=>JSON.stringify(data))
  .replace('/*JS*/',()=>output[0].code.replace(/<\/script/gi,'<\\/script'))+'<!--\n'+license+'\n'+await get('../OFL.txt')+'\n-->'
 await writeFile(resolve(dest,'index.html'),out)
 await copyFile(resolve(root,'docs/controls.txt'),resolve(dest,'controls.txt'))

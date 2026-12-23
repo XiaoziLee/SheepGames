@@ -19,9 +19,7 @@
   <a href="https://github.com/XiaoziLee/SheepGames/releases/latest/download/SheepGames-50.zip"><img src="docs/brand/download.svg" width="126" alt="下载离线试玩 ZIP"></a>
 </p>
 
-<p align="center">
-  <a href="#第一场游泳">第一场游泳</a>　·　<a href="#双人同屏">双人同屏</a>　·　<a href="#八项挑战赛">八项挑战赛</a>　·　<a href="#开发说明">开发说明</a>
-</p>
+<p align="center"><a href="#开始比赛">开始比赛</a>　·　<a href="#操作指南">操作指南</a>　·　<a href="#八项挑战赛">八项挑战赛</a>　·　<a href="#选手与动作">选手与动作</a></p>
 
 <p align="center">
   <a href="https://xiaozilee.github.io/SheepGames/">
@@ -32,19 +30,54 @@
   </a>
 </p>
 
-山羊从跳台一跃入水。左、右、左、右，抬头换气！抢在羚羊王子前面触壁，再换到体操馆，试试他最拿手的双空翻，落地时能不能站稳。
+《羊羊运动会》是一款支持单人挑战与双人同屏的 3D 体育游戏。喜羊羊擅长百米起跑，山羊能在连续划水时提速，沸羊羊打出重拳时消耗的体力更少。单项比赛可以按特长选人，八项挑战赛则从百米短跑到体操全程使用同一对选手。
 
-这是我和 AI 用 Three.js 制作的非官方同人小游戏。一个人可以挑战电脑，两个人可以共用一块屏幕。每人只用三个键。
+## 开始比赛
 
-## 第一场游泳
+- **[在线试玩](https://xiaozilee.github.io/SheepGames/)**　选择「单人挑战」或「双人同屏」，分别为蓝方和红方选人。打开「比赛项目」即可选择单项或八项挑战赛。
+- **[下载离线版](https://github.com/XiaoziLee/SheepGames/releases/latest/download/SheepGames-50.zip)**　解压后打开 `SheepGames/index.html`，即可离线游玩。两种版本均需支持 WebGL 2 的浏览器。
 
-1. [打开运动场](https://xiaozilee.github.io/SheepGames/)，保留默认的山羊，点「游泳 50 米」。起跳和入水会自动完成。
-2. 看底部的白线。它进入金色区域时，按一次亮起的键。每五拍一轮，<kbd>A</kbd> <kbd>D</kbd> <kbd>A</kbd> <kbd>D</kbd> <kbd>S</kbd>，前四拍划水，第五拍换气。
-3. 从连续命中的第二拍起，山羊会发动「破浪连划」。连中五拍，第五拍换气时就能冲刺。漏了一拍，直接跟下一拍。
+第一次玩可以从 [50 米游泳](https://xiaozilee.github.io/SheepGames/?player=8&event=swim) 开始。白线进入金色区域时，按下高亮的键。蓝方每轮按 <kbd>A</kbd> <kbd>D</kbd> <kbd>A</kbd> <kbd>D</kbd> <kbd>S</kbd>，前四拍划水，第五拍换气。连续命中五拍，就能在换气时加速。
 
-[下载离线包](https://github.com/XiaoziLee/SheepGames/releases/latest/download/SheepGames-50.zip)（约 44.5 MiB），解压后双击 `index.html`。使用开启硬件加速、支持 WebGL 2 的浏览器。首次在线载入会读取 50 位选手的模型，离线版无需联网或安装运行环境。
+## 操作指南
 
-### 点选手，进练习场
+| 操作 | 蓝方 | 红方 |
+| --- | :---: | :---: |
+| 拳击移动 | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> | <kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> |
+| 刺拳 / 防守 / 重拳 | <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> | <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> |
+| 其余七项的左 / 中 / 右键 | <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> | <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> |
+
+单人模式可使用任一组按键。按 <kbd>空格</kbd> 暂停并查看本项规则。
+
+**[拳击](https://xiaozilee.github.io/SheepGames/?event=boxer)**　移动时留意操作区的距离提示。贴近后用刺拳抢先，可以打断对方的重拳。对手出拳时，后撤可以拉开距离，侧移可以避开拳路。按住防守键可减伤，在来拳即将命中时按下则能闪避，随即出拳可打出反击。
+
+**触屏与手柄**　触屏拳击可用一只手拖动圆盘，另一只手出招。使用标准映射手柄时，左摇杆或方向键控制移动，右侧面键的左、下、右分别对应刺拳、防守和重拳。双人同屏可连接两只手柄。
+
+**声音与画面**　点击扬声器图标可分别调节音乐和音效，也可关闭镜头震动或手柄振动。<kbd>M</kbd> 切换静音，<kbd>V</kbd> 切换卡通光影与立体光影。
+
+## 八项挑战赛
+
+每赢一项记一胜，八项结束后按胜场数决定冠军，胜场相同则并列[领奖](docs/screens/podium.jpg)。点击项目名称可直接开始单项比赛。
+
+| 项目 | 比赛要点 |
+| --- | --- |
+| [100 米短跑](https://xiaozilee.github.io/SheepGames/?player=0&event=sprint) | 倒数时按住中键，发令后松开。左右交替加速，最后 5 米按中键压线。 |
+| [羽毛球](https://xiaozilee.github.io/SheepGames/?player=4&event=bird) | 用高远球和网前轻吊调动对手，等对方回高球时跳杀。先得 3 分获胜。 |
+| [50 米游泳](https://xiaozilee.github.io/SheepGames/?player=8&event=swim) | 保持四次划水、一次换气的节奏，先触壁获胜。 |
+| [双人排球](https://xiaozilee.github.io/SheepGames/?player=6&event=volley) | 垫球后由队友二传，选择直线或斜线扣球。防守时判断对方的扣球线路，先得 3 分获胜。 |
+| [高台跳水](https://xiaozilee.github.io/SheepGames/?player=5&event=dive) | 起跳后按提示抱膝或屈体，入水前伸直。三跳满分 90 分。 |
+| [400 米环跑](https://xiaozilee.github.io/SheepGames/?player=1&event=lap) | 每秒交替按两到三次，为最后一个弯道留足体力。 |
+| [拳击](https://xiaozilee.github.io/SheepGames/?player=3&event=boxer) | 每人有 12 点生命值。击倒对手即可获胜。若 45 秒内无人倒下，生命值较高的一方获胜。 |
+| [体操](https://xiaozilee.github.io/SheepGames/?player=10&event=gym) | 平衡木、自由体操、艺术球操各四拍。三套动作满分 120 分。 |
+
+<p align="center">
+  <a href="https://xiaozilee.github.io/SheepGames/?player=8&amp;event=swim"><img src="docs/screens/swim.jpg" width="49%" alt="山羊在泳道中侧身换气"></a>
+  <a href="https://xiaozilee.github.io/SheepGames/?player=10&amp;event=gym"><img src="docs/screens/beam.jpg" width="49%" alt="羚羊公主在平衡木上单脚支撑"></a>
+</p>
+
+## 选手与动作
+
+选人时打开「属性」，可以比较双方的速度、力量、耐力、技巧和反应，查看各自的特长及触发条件。点击下方选手进入「动作练习」，可减速播放、拖动进度条或旋转视角。
 
 <table>
   <tr>
@@ -54,84 +87,10 @@
   </tr>
 </table>
 
-把速度切到 0.25×，拖动进度条，转到侧面观察手臂出水、空翻收腿或单脚支撑。每位选手都有 38 段动作和 2 个静态姿势。回到选人页，点中间的「属性」，能看到两边的身高、五项能力和特长触发条件。
-
-## 双人同屏
-
-点「双人同屏」，分别点蓝方和红方的名字，再从各自的队伍选人。选到对方正在用的角色时，双方会互换。手机建议横放，两人各用一侧的按钮。
-
-| 谁来操作 | 左 | 中 | 右 |
-| :--- | :---: | :---: | :---: |
-| 蓝方 | <kbd>A</kbd> | <kbd>S</kbd> | <kbd>D</kbd> |
-| 红方 | <kbd>←</kbd> | <kbd>↓</kbd> | <kbd>→</kbd> |
-| 手柄 | 方向键左 | 方向键下 | 方向键右 |
-
-- **键盘**　用 `[` 和 `]` 切队伍，数字 1 到 8 选人。单人时也可以用方向键。比赛中按空格暂停，随时查看本项规则。
-- **手柄**　连接一到两只标准映射手柄，按一下按键唤醒。肩键换人，开始键打开项目或暂停。可用一只手柄配合键盘。当前验证使用模拟手柄输入，实体设备兼容性待验证，暂不支持体感。
-
-## 八项挑战赛
-
-从「比赛项目」进入挑战，用同一对选手连赛八场。胜场多的一方夺冠，胜场相同则并列登上[领奖台](docs/screens/podium.jpg)。也可以点下表的项目直接开始单项比赛。
-
-| 顺序 | 单项入口 | 这一场怎么赢 |
-| :---: | --- | --- |
-| 1 | [100 米短跑](https://xiaozilee.github.io/SheepGames/?player=0&event=sprint) | 倒数时按住中键，看到「跑！」松开。左右交替加速，最后 5 米按中键压线。 |
-| 2 | [羽毛球](https://xiaozilee.github.io/SheepGames/?player=4&event=bird) | 左键调后场，右键吊网前。等对方回高球，按中键跳杀。 |
-| 3 | [50 米游泳](https://xiaozilee.github.io/SheepGames/?player=8&event=swim) | 四次划水接一次换气。保持连击，先触壁获胜。 |
-| 4 | [排球](https://xiaozilee.github.io/SheepGames/?player=6&event=volley) | 垫球后队友自动二传。扣球可选直线或斜线，防守时猜对方的线路。 |
-| 5 | [高台跳水](https://xiaozilee.github.io/SheepGames/?player=5&event=dive) | 中键起跳，按提示抱膝或屈体，最后伸直入水。三跳满分 90 分。 |
-| 6 | [400 米环跑](https://xiaozilee.github.io/SheepGames/?player=1&event=lap) | 每秒交替按两三次，保留体力冲刺。拉开距离时画面会自动分屏。 |
-| 7 | [拳击](https://xiaozilee.github.io/SheepGames/?player=3&event=boxer) | 左键刺拳，右键重拳。来拳前点中键闪避，抓住反击机会。 |
-| 8 | [体操](https://xiaozilee.github.io/SheepGames/?player=10&event=gym) | 平衡木、自由体操和艺术球操各四拍。白线到金区时点亮键，满分 120 分。 |
-
-<p align="center">
-  <a href="https://xiaozilee.github.io/SheepGames/?player=8&amp;event=swim"><img src="docs/screens/swim.jpg" width="49%" alt="山羊在泳道中侧身换气"></a>
-  <a href="https://xiaozilee.github.io/SheepGames/?player=10&amp;event=gym"><img src="docs/screens/beam.jpg" width="49%" alt="羚羊公主在平衡木上单脚支撑"></a><br>
-  <a href="https://xiaozilee.github.io/SheepGames/?event=volley"><img src="docs/screens/volley.jpg" width="49%" alt="同屏排球，选择扣球和拦网方向"></a>
-  <a href="https://xiaozilee.github.io/SheepGames/?event=boxer"><img src="docs/screens/boxing.jpg" width="49%" alt="同屏拳击，闪避后反击"></a>
-</p>
-
-[完整玩法与特长说明](docs/controls.txt) · [切换到晚霞场馆](https://xiaozilee.github.io/SheepGames/#dusk) · [版本记录](https://github.com/XiaoziLee/SheepGames/releases)
-
-## 开发说明
-
-<details>
-<summary><strong>构建、试玩与打包</strong></summary>
-
-<img src="docs/badges/javascript.svg" alt="JavaScript"> <img src="docs/badges/html.svg" alt="HTML5"> <img src="docs/badges/css.svg" alt="CSS"> <img src="docs/badges/node.svg" alt="Node.js 24+"> <img src="docs/badges/vite.svg" alt="Vite 8.4"> <img src="docs/badges/playwright.svg" alt="Playwright 1.65">
-
-用 Node.js 24 或更高版本，在仓库根目录运行以下命令。
-
-```sh
-npm ci
-npm run build
-npm test
-```
-
-构建完成后，双击 `dist/SheepGames/index.html` 即可试玩。也可以运行 `npm run dev`，按终端提示打开预览。
-
-如需生成离线包，安装 Python 3 后运行 `npm run pack:game`。脚本会核对模型并生成 `dist/SheepGames-50.zip`。
-
-</details>
-
-<details>
-<summary><strong>浏览器测试与源码导览</strong></summary>
-
-```sh
-npx playwright install --only-shell chromium
-npm run test:ui
-npm run test:games
-node tests/release-check.mjs
-```
-
-- [场景和时钟](src/games/main.js)负责视角、比赛切换和八项结算。[建模与动画载入](src/games/cast.js)把选人头像、练习和比赛绑定到同一套骨架。
-- [田径、球类和拳击](src/games/rules.js)按比赛时间计算体力与触球。[游泳、跳水和体操](src/games/festival.js)共用节拍判定和计分，[关节动作](src/games/routines.js)跟随同一时钟。
-- [多尺寸测试](tests/viewports.mjs)检查按钮、记分栏与长姓名。[角色测试](tests/details.mjs)在同一个机位测量材质的可见区域、明暗和边界。手机视口与手柄输入均使用浏览器模拟。
-
-</details>
+[完整操作手册](docs/controls.txt) · [晚霞场馆](https://xiaozilee.github.io/SheepGames/#dusk) · [版本记录](https://github.com/XiaoziLee/SheepGames/releases) · [开发指南](docs/development.md)
 
 ## 原作与致谢
 
-本项目取材于《喜羊羊与灰太狼之羊羊运动会》，由爱好者制作，与原作出品方无隶属关系。片名标志采用[羊羊百科收录的简体原图](https://xyy.huijiwiki.com/wiki/文件:羊羊运动会.png)，角色与赛程参考[羊羊运动会条目](https://xyy.huijiwiki.com/wiki/羊羊运动会)。原作角色和标志的权益归各自权利人。选手能力、动作判定和比赛结果均为游戏设计。
+本作是基于《喜羊羊与灰太狼之羊羊运动会》的非官方同人游戏。片名标志采用[羊羊百科收录的简体版原图](https://xyy.huijiwiki.com/wiki/文件:羊羊运动会.png)，角色与赛事资料参考[羊羊运动会条目](https://xyy.huijiwiki.com/wiki/羊羊运动会)。原作角色与标志的权益归各自权利人。选手数值、特长和比赛规则为本作的游戏设计。
 
 [Three.js 许可](THREE-LICENSE.txt) · [字体许可](src/OFL.txt) · [城屿 Cityloom](https://github.com/XiaoziLee/Cityloom) · [风起溪湾 Breezebrook](https://github.com/XiaoziLee/breezebrook)

@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright'
+import {pathToFileURL} from 'node:url'
+
+const browser=await chromium.launch({args:['--enable-gpu','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=metal']})
+try{
+ const arg=process.argv[2]
+ const entry=arg?arg.startsWith('https://')?new URL(arg):pathToFileURL(arg):new URL('../dist/SheepGames/index.html',import.meta.url)
+ entry.searchParams.set('stats','')
+ const p=await browser.newPage({viewport:{width:1152,height:720},offline:entry.protocol==='file:',locale:'zh-CN',hasTouch:true})
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ p.setDefaultTimeout(15000)
+ const t=new Date('2026-01-01T00:00:00Z')
+ await p.clock.install({time:t})
+ await p.addInitScript(()=>{
+  window.pads=[]
+  Object.defineProperty(navigator,'getGamepads',{value:()=>pads})
+ })
+ await p.goto(entry.href,{timeout:150000})
+ await p.waitForSelector('#loading',{state:'hidden',timeout:60000})
+ await p.evaluate(()=>document.fonts.ready)
+ await p.clock.pauseAt(new Date(+t+180000))
+ const next=ms=>p.clock.fastForward(ms)
+ const click=async sel=>{await p.click(sel);await next(33)}
+ const state=()=>p.evaluate(()=>window.sceneCost)
+ const fighters=async()=>(await state()).boxers
+ const start=async()=>{await click('#sports');await click('[data-game="boxer"]');await next(2640)}
+ const restart=async()=>{await click('#pause');await click('#home');await start()}
+ const keys=async(i)=>p.locator('#controls'+i+' kbd').allTextContents()
+ await click('#duo');await start()
+ assert.equal((await keys(0)).join(''),'FGH')
+ assert.equal((await keys(1)).join(''),'JKL')
+ const original=await fighters()
+ await p.keyboard.press('KeyH');await p.keyboard.down('ArrowRight');await next(560)
+ await p.keyboard.up('ArrowRight');await next(192)
+ assert.deepEqual((await state()).score,[12,12])
+ assert((await fighters())[1].x>original[1].x+1.2)
+ await p.keyboard.down('KeyD');await p.keyboard.down('ArrowLeft');await next(447)
+ await p.keyboard.up('KeyD');await p.keyboard.up('ArrowLeft');await next(142)
+ await p.keyboard.press('KeyF');await next(245)
+ assert.deepEqual((await state()).score,[12,11])
+ await p.keyboard.down('KeyW');await p.keyboard.down('ArrowDown');await next(425)
+ const [a,b]=await fighters()
+ assert(a.z<-.4&&b.z>.4&&a.stride>1&&b.stride>1,JSON.stringify([a,b]))
+ await p.keyboard.press('Space');await next(300)
+ await p.keyboard.up('KeyW');await p.keyboard.up('ArrowDown')
+ assert.match(await p.innerText('#copy'),/WASD/)
+ await p.keyboard.press('Space');await next(90)
+ const before=await fighters()
+ await next(330);assert.deepEqual(await fighters(),before)
+ await restart()
+ const session=await p.context().newCDPSession(p)
+ const point=async(sel,id,x=.5,y=.5)=>{
+  const r=await p.locator(sel).boundingBox()
+  return {id,x:r.x+r.width*x,y:r.y+r.height*y}
+ }
+ const touch=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
+ for(const [width,height] of [[320,568],[390,844],[568,320],[844,390]]){
+  await p.setViewportSize({width,height});await next(60)
+  for(const i of [0,1]){
+   const r=await p.locator('#stick'+i).boundingBox()
+   assert(r.width>=46&&r.y+r.height<height&&r.x>=0&&r.x+r.width<=width)
+  }
+  const blue=await point('#stick0',1,.16),red=await point('#stick1',2,.84)
+  const [l,r]=await fighters()
+  await touch('touchStart',blue,red);await next(170)
+  await touch('touchStart',blue,red,await point('#center',3));await next(125)
+  const [c,d]=await fighters()
+  assert(c.blocking&&c.x<l.x-.36&&d.x>r.x+.36,JSON.stringify({width,height,blue,red,l,r,c,d}))
+  await touch('touchCancel');await next(285)
+  assert(!(await fighters())[0].blocking)
+  await restart()
+ }
+ await p.evaluate(()=>pads.push({mapping:'standard',index:0,axes:[-1,0],buttons:Array.from({length:17},()=>({pressed:false}))}))
+ await next(32);await next(355)
+ const [left]=await fighters()
+ assert.equal((await keys(0)).join(''),'左下右')
+ assert(left.x<original[0].x-.72&&left.move==='Guard')
+ await p.evaluate(()=>{pads[0].axes=[0,0];pads[0].buttons[12].pressed=true})
+ await next(32);await next(322)
+ assert((await fighters())[0].z<-.6&&!(await fighters())[0].blocking)
+ await p.evaluate(()=>{pads[0].buttons[2].pressed=true});await next(32);await next(50)
+ assert.equal((await fighters())[0].move,'Jab')
+ await p.evaluate(()=>pads.pop());await next(36)
+ assert(await p.isVisible('#box'))
+ await click('#home');await click('#sports');await click('[data-game="bird"]');await next(85)
+ assert.equal((await keys(0)).join(''),'ASD')
+ assert(!(await p.isVisible('#stick0')))
+ assert.deepEqual(errors,[])
+ console.log('PASS keyboard hit and miss, independent teams, pause, 3 simultaneous touch points across 4 sizes, analog and D-pad, disconnect and return to court')
+}finally{await browser.close()}

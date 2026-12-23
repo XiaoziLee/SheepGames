@@ -19,7 +19,7 @@
   <a href="https://github.com/XiaoziLee/SheepGames/releases/latest/download/SheepGames-50.zip"><img src="docs/brand/download-en.svg" width="126" alt="Download the offline ZIP"></a>
 </p>
 
-<p align="center"><a href="#first-race">First race</a> · <a href="#local-multiplayer">Local multiplayer</a> · <a href="#eight-event-cup">Eight-event cup</a> · <a href="#development">Development</a></p>
+<p align="center"><a href="#getting-started">Getting started</a>　·　<a href="#controls">Controls</a>　·　<a href="#eight-event-cup">Eight-event cup</a>　·　<a href="#athletes-and-practice">Athletes and practice</a></p>
 
 <p align="center">
   <a href="https://xiaozilee.github.io/SheepGames/">
@@ -30,19 +30,54 @@
   </a>
 </p>
 
-Four strokes, one breath. Can you beat Prince Antelope to the wall, then land his double somersault in the gymnastics hall?
+Sheep Games is a 3D sports game for one or two players in a web browser. Take on the computer or share a screen with a friend. Pick a specialist for a single event, or choose an all-rounder for a full meet, from the 100 m sprint to the final gymnastics routine.
 
-I made this unofficial fan game with AI and Three.js. Race the computer or share a keyboard with a friend. The game interface is in Simplified Chinese. Each player needs just three buttons.
+## Getting started
 
-## First race
+- **[Play online](https://xiaozilee.github.io/SheepGames/)** · The interface is in Simplified Chinese. Choose **单人挑战** for single player or **双人同屏** for two players. Select an athlete for each side, then open **比赛项目** to choose an event or the full cup.
+- **[Download the offline edition](https://github.com/XiaoziLee/SheepGames/releases/latest/download/SheepGames-50.zip)** · Extract the archive and open `SheepGames/index.html`. Both editions require a browser with WebGL 2 support.
 
-1. [Open the game](https://xiaozilee.github.io/SheepGames/) and press the yellow **游泳 50 米** button. Mountain Goat dives in automatically.
-2. Press the highlighted key when the white marker reaches the gold zone. Repeat <kbd>A</kbd> <kbd>D</kbd> <kbd>A</kbd> <kbd>D</kbd> <kbd>S</kbd> for four strokes and a breath.
-3. Two consecutive hits activate Mountain Goat’s swimming bonus. Hit all five beats to sprint on your breath. If you miss a stroke, follow the next cue.
+For a first race, try the [50 m swim](https://xiaozilee.github.io/SheepGames/?player=8&event=swim). Press the highlighted key as the white marker crosses the gold zone. Blue uses <kbd>A</kbd> <kbd>D</kbd> <kbd>A</kbd> <kbd>D</kbd> <kbd>S</kbd> for four strokes and a breath. Hit all five beats for a burst of speed.
 
-For offline play, [download the ZIP](https://github.com/XiaoziLee/SheepGames/releases/latest/download/SheepGames-50.zip) (44.5 MiB), extract it and open `index.html` in a browser with WebGL 2 and hardware acceleration enabled. The first online load includes all 50 models. The offline copy needs no server.
+## Controls
 
-### Click an athlete to practice
+| Action | Blue | Red |
+| --- | :---: | :---: |
+| Boxing movement | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> | <kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> |
+| Jab / guard / heavy punch | <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> | <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> |
+| Left / centre / right in the other seven events | <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> | <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> |
+
+Either set of keys works in single player. Press <kbd>Space</kbd> to pause and see the rules for the current event.
+
+**[Boxing](https://xiaozilee.github.io/SheepGames/?event=boxer)** · Step in and jab to interrupt a heavy punch. Once your opponent starts swinging, you can back away or sidestep. Hold guard to reduce damage, or tap it just before impact to dodge and open a brief window for a counterpunch.
+
+**Touch and controllers** · Drag the on-screen stick with one thumb and punch with the other. On a standard gamepad, use the left stick or D-pad to move in the ring. The left, bottom and right face buttons control jab, guard and heavy punch. Two players can use separate gamepads.
+
+**Sound and display** · Select the speaker icon to adjust music and effects separately, toggle camera shake or switch off controller vibration. Press <kbd>M</kbd> to mute or unmute and <kbd>V</kbd> to switch between cel shading and smooth lighting.
+
+## Eight-event cup
+
+Choose **八项挑战赛** to compete in all eight events with the same two athletes. The athlete with the most wins takes the cup. A tie puts both athletes on the [podium](docs/screens/podium.jpg). Each event below also opens as a standalone match.
+
+| Event | How to play |
+| --- | --- |
+| [100 m sprint](https://xiaozilee.github.io/SheepGames/?player=0&event=sprint) | Hold centre through the countdown and release at the start. Alternate left and right, then press centre in the last 5 m to lean across the line. |
+| [Badminton](https://xiaozilee.github.io/SheepGames/?player=4&event=bird) | Alternate clears and drops to move your opponent around the court. Smash a high return. First to 3 points wins. |
+| [50 m swim](https://xiaozilee.github.io/SheepGames/?player=8&event=swim) | Take a breath every four strokes. Touch the wall first to win. |
+| [Volleyball](https://xiaozilee.github.io/SheepGames/?player=6&event=volley) | Receive the ball, wait for your teammate’s set and spike down the line or across court. Read the spike to block. First to 3 points wins. |
+| [Platform diving](https://xiaozilee.github.io/SheepGames/?player=5&event=dive) | Jump, tuck or pike, then straighten for entry. Three dives are worth up to 90 points. |
+| [400 m run](https://xiaozilee.github.io/SheepGames/?player=1&event=lap) | Alternate two or three taps per second. Save stamina for the final bend. |
+| [Boxing](https://xiaozilee.github.io/SheepGames/?player=3&event=boxer) | Both fighters start with 12 health points. Win by knockout or by having more health after 45 seconds. |
+| [Gymnastics](https://xiaozilee.github.io/SheepGames/?player=10&event=gym) | Follow four beats each on balance beam, floor and rhythmic ball. The maximum score is 120. |
+
+<p align="center">
+  <a href="https://xiaozilee.github.io/SheepGames/?player=8&amp;event=swim"><img src="docs/screens/swim.jpg" width="49%" alt="Taking a breath"></a>
+  <a href="https://xiaozilee.github.io/SheepGames/?player=10&amp;event=gym"><img src="docs/screens/beam.jpg" width="49%" alt="Balancing on the beam"></a>
+</p>
+
+## Athletes and practice
+
+Open **属性** to compare speed, strength, stamina, technique and reflexes, and to check what activates each athlete’s special ability. Choose an athlete below to open **动作练习**, where you can slow down a move, scrub through it or rotate the camera.
 
 <table>
   <tr>
@@ -52,85 +87,10 @@ For offline play, [download the ZIP](https://github.com/XiaoziLee/SheepGames/rel
   </tr>
 </table>
 
-Slow playback to 0.25× and scrub through a stroke or a landing. Drag to rotate the camera. Each athlete has 38 animations and two still poses. In the selection screen, **属性** compares the two athletes’ height, abilities and special moves.
-
-## Local multiplayer
-
-Choose **双人同屏**, tap a team name and pick a portrait. Selecting the other side’s athlete swaps the pair. On a phone, turn the screen sideways so each player has room for three buttons.
-
-| Player | Left | Centre | Right |
-| --- | :---: | :---: | :---: |
-| Blue | <kbd>A</kbd> | <kbd>S</kbd> | <kbd>D</kbd> |
-| Red | <kbd>←</kbd> | <kbd>↓</kbd> | <kbd>→</kbd> |
-| Gamepad | D-pad left | D-pad down | D-pad right |
-
-Use `[` and `]` to switch teams, 1–8 to pick an athlete and Space to pause for the rules. In solo mode the arrow keys work for blue too.
-
-One or two standard-mapped controllers can join. Press any button to wake a controller, use the shoulder buttons to change athletes and press Start to open the event menu or pause. Tests use simulated gamepads. Physical controllers remain unverified. Motion controls are unsupported.
-
-## Eight-event cup
-
-Choose **比赛项目** and **八项挑战赛**. Keep the same two athletes through all eight events. The athlete with more wins takes the cup. A tie puts both athletes on the [podium](docs/screens/podium.jpg) as champions. Click any event below to play a single match.
-
-| Round | Event | Play |
-| :---: | --- | --- |
-| 1 | [100 m sprint](https://xiaozilee.github.io/SheepGames/?player=0&event=sprint) | Hold centre during the countdown and release on 跑！ Alternate left and right. Press centre to lean in the final 5 m. |
-| 2 | [Badminton](https://xiaozilee.github.io/SheepGames/?player=4&event=bird) | Play deep with left or drop short with right. Smash a high return with centre. |
-| 3 | [50 m swim](https://xiaozilee.github.io/SheepGames/?player=8&event=swim) | Alternate four strokes, then breathe. Chain hits for a speed boost. |
-| 4 | [Volleyball](https://xiaozilee.github.io/SheepGames/?player=6&event=volley) | Receive, let your teammate set and spike down the line or cross-court. Read the other side to block. |
-| 5 | [Platform diving](https://xiaozilee.github.io/SheepGames/?player=5&event=dive) | Jump, tuck or pike, then straighten for entry. Three dives are worth 90 points. |
-| 6 | [400 m lap](https://xiaozilee.github.io/SheepGames/?player=1&event=lap) | Alternate two or three taps per second. Save stamina for the final bend. |
-| 7 | [Boxing](https://xiaozilee.github.io/SheepGames/?player=3&event=boxer) | Jab with left, hit hard with right. Tap centre just before impact to dodge and counter. |
-| 8 | [Gymnastics](https://xiaozilee.github.io/SheepGames/?player=10&event=gym) | Follow four beats each on beam, floor and rhythmic ball. A perfect meet scores 120. |
-
-<p align="center">
-  <a href="https://xiaozilee.github.io/SheepGames/?player=8&amp;event=swim"><img src="docs/screens/swim.jpg" width="49%" alt="Taking a breath"></a>
-  <a href="https://xiaozilee.github.io/SheepGames/?player=10&amp;event=gym"><img src="docs/screens/beam.jpg" width="49%" alt="Balancing on the beam"></a><br>
-  <a href="https://xiaozilee.github.io/SheepGames/?event=volley"><img src="docs/screens/volley.jpg" width="49%" alt="Local volleyball match"></a>
-  <a href="https://xiaozilee.github.io/SheepGames/?event=boxer"><img src="docs/screens/boxing.jpg" width="49%" alt="Boxing counterattack"></a>
-</p>
-
-[Full controls in Chinese](docs/controls.txt) · [Visit at sunset](https://xiaozilee.github.io/SheepGames/#dusk) · [Releases](https://github.com/XiaoziLee/SheepGames/releases)
-
-## Development
-
-<details>
-<summary><strong>Build, play and package the game</strong></summary>
-
-<img src="docs/badges/javascript.svg" alt="JavaScript"> <img src="docs/badges/html.svg" alt="HTML5"> <img src="docs/badges/css.svg" alt="CSS"> <img src="docs/badges/node.svg" alt="Node.js 24+"> <img src="docs/badges/vite.svg" alt="Vite 8.4"> <img src="docs/badges/playwright.svg" alt="Playwright 1.65">
-
-Use Node.js 24 or newer. Run these commands at the repository root.
-
-```sh
-npm ci
-npm run build
-npm test
-```
-
-Open `dist/SheepGames/index.html` to play the built game. To preview it through the development server, run `npm run dev` and follow the instructions in your terminal.
-
-To create an offline copy, install Python 3 and run `npm run pack:game`. The script verifies the models and writes `dist/SheepGames-50.zip`.
-
-</details>
-
-<details>
-<summary><strong>Browser tests and source map</strong></summary>
-
-```sh
-npx playwright install --only-shell chromium
-npm run test:ui
-npm run test:games
-node tests/release-check.mjs
-```
-
-- [The game loop](src/games/main.js) coordinates cameras, events and podium results. [The cast](src/games/cast.js) uses the same rigs for portraits, practice and competition.
-- [Track and court rules](src/games/rules.js) handle pacing, boxing and rallies. [Timed events](src/games/festival.js) and [joint motion](src/games/routines.js) follow one clock.
-- [Layout tests](tests/viewports.mjs) check text, scoreboards and touch targets. [Rendering tests](tests/details.mjs) measure visible materials and contrast. Phone viewports and gamepad input are simulated.
-
-</details>
+[Full controls in Chinese](docs/controls.txt) · [Stadium at sunset](https://xiaozilee.github.io/SheepGames/#dusk) · [Release notes](https://github.com/XiaoziLee/SheepGames/releases) · [Developer guide](docs/development.md#development)
 
 ## Credits
 
-This independent fan project is based on 《喜羊羊与灰太狼之羊羊运动会》. The [original Simplified Chinese logo](https://xyy.huijiwiki.com/wiki/文件:羊羊运动会.png) and [series reference](https://xyy.huijiwiki.com/wiki/羊羊运动会) come from 羊羊百科. The original characters and logo belong to their respective rights holders. Athlete stats, scoring and match outcomes are game mechanics.
+This unofficial fan game is based on 《喜羊羊与灰太狼之羊羊运动会》. The [original Simplified Chinese title logo](https://xyy.huijiwiki.com/wiki/文件:羊羊运动会.png) and [series reference](https://xyy.huijiwiki.com/wiki/羊羊运动会) come from 羊羊百科. The original characters and logo belong to their respective rights holders. Athlete ratings, abilities and scoring rules were designed for this game.
 
 [Three.js license](THREE-LICENSE.txt) · [Font license](src/OFL.txt) · [Cityloom](https://github.com/XiaoziLee/Cityloom) · [Breezebrook](https://github.com/XiaoziLee/breezebrook)

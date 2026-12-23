@@ -12,7 +12,7 @@ export function jumpLift(k,contactY){
  return Math.max(0,sizes.volleyNet+(k==='Spike'?.54:.35)-contactY)
 }
 const mix=T.MathUtils.lerp,smooth=T.MathUtils.smoothstep
-export function matchFrame(focus,kind,aspect,base){
+export function matchFrame(focus,kind,aspect,base,match){
  const box=kind==='boxer',volley=kind==='volley'
  const narrow=1-smooth(aspect,.53,.97)
  let fov,at,ray,height
@@ -23,6 +23,13 @@ export function matchFrame(focus,kind,aspect,base){
   height=Math.max(innerHeight<480?7.95:7.56,width/aspect)
   ray=V(.016,.442+.208*narrow,1)
   at=V(0,base+.83+narrow*.36,0)
+  if(match){
+   const [a,b]=match.people,depth=Math.abs(b.z-a.z),across=Math.abs(b.x-a.x)
+   // Keep screen directions fixed. A higher view separates near and far fighters.
+   ray.y+=.82*smooth(depth,0,3.1)
+   height=Math.max(height,(across+4.7)/aspect,(innerHeight<490?8.7:7.5)+depth*1.28)
+   at.set((a.x+b.x)*.5,base+.84+.22*narrow,(a.z+b.z)*.5)
+  }
  }else{
   // Move around the blue end on portrait displays, so the two players
   // occupy opposite halves of the screen rather than a narrow ribbon.

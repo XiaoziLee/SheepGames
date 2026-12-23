@@ -1,4 +1,5 @@
 import {trigger,neutralPair} from './athletes.js'
+import {impact} from './impact.js'
 
 export const festivalEvents={
  swim:{title:'50 米游泳',hint:'左右交替划水，第四划后换气',how:'出发后看下方的节拍条。跟随亮键，左、右、左、右各划一次，再点中键换气加速。白线到金区最有力。漏拍时直接跟下一拍，先触壁获胜。'},
@@ -74,6 +75,10 @@ export class Festival{
    const fast=p.perk==='stream'&&pts&&s.chain>=2
    if(fast)trigger(this,i)
    if(boost){s.surge=1.18;s.notice='换气冲刺'}
+   if(pts){
+    impact(this,boost?'surge':breath?'breath':'stroke',i,boost?.67:perfect?.4:.22,perfect)
+    s.strokeAt=this.time
+   }
    if(pts)s.impulse=Math.min(3,s.impulse+pts*.104*(fast?1.28:1)*(.8+.2*p.tank))
    return !pts?'miss':boost?'power':breath?'breath':'stroke'
   }
@@ -86,10 +91,22 @@ export class Festival{
   const t=this.time
   this.time+=dt
   if(t<0&&this.time>=0)this.signal('start')
+  if(this.swimming&&t<.58&&this.time>=.58)impact(this,'splash',null,.62,false,.58)
+  if(this.kind==='dive'&&t<this.round*6+1.27&&this.local>=1.27)impact(this,'launch',null,.35,false,this.round*6+1.27)
   if(this.kind==='dive'&&this.local>=4.21&&this.impact!==this.round){
+   const quality=this.sideState[0].totals[this.round]/30
+   impact(this,'splash',null,1-.58*quality,quality===1,this.round*6+4.21)
    this.signal('splash');this.impact=this.round
   }
-  if(this.kind==='gym'&&t<10.92&&this.time>=10.92)this.signal('land')
+  if(this.kind==='gym'){
+   // gymPose touches the mat at 2.19 + 2.49, and the ball returns at 2.25 + 2.43.
+   if(t<8.19&&this.time>=8.19)impact(this,'launch',null,.33,false,8.19)
+   if(t<10.68&&this.time>=10.68){
+    impact(this,'land',null,.72,false,10.68);this.signal('land')
+   }
+   if(t<16.68&&this.time>=16.68&&this.sideState[0].grades[11]>0)impact(this,'catch',0,.41,false,16.68)
+   if(t<17.08&&this.time>=17.08&&!this.sideState[0].grades[11])impact(this,'bounce',0,.33,false,17.08)
+  }
   this.sideState.forEach((s,i)=>{
    if(s.finish!==null)return
    const c=this.list[s.index],j=s.index

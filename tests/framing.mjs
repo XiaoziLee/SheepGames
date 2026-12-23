@@ -46,7 +46,7 @@ try{
   await page.setViewportSize({width:1440,height:900});await advance(20)
  }
  await click('#duo');await pick(4);await click('#cpu');await pick(6);await click('#human')
- await open('boxer');await advance(2790);await views('boxing');await page.keyboard.press('KeyA');await advance(110);await views('jab');await home()
+ await open('boxer');await advance(2790);await views('boxing');await page.keyboard.press('KeyF');await advance(110);await views('jab');await home()
  for(const [id,key] of [['sprint','sprint'],['lap','lap'],['bird','badminton'],['volley','volleyball']]){
   await open(id);await advance(id==='volley'?3960:id==='bird'?3910:3740)
   if(id==='volley'){

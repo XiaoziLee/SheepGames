@@ -46,6 +46,13 @@ for(const [w,h] of [[320,568],[390,844],[430,932],[582,610],[744,896],[844,390],
   measure('split',p,.036,2.27,.99,stacked?[i*.5,.5]:[0,1])
  }
  camera.aspect=aspect
+ for(const dx of [0,1,2,3,4,5,6,7.6])for(const dz of [-7.6,-5,-3,-2,-1,0,1,2,3,5,7.6]){
+  if(Math.hypot(dx,dz)<1.95)continue
+  const people=[{x:-dx*.5,z:-dz*.5},{x:dx*.5,z:dz*.5}]
+  const y=sizes.ringHeight
+  matchFrame(focus,'boxer',aspect,y,{people})
+  for(const p of people)measure('footwork',p,y,y+3,1.24)
+ }
  for(const k of ['boxer','bird','volley']){
   const y=k==='boxer'?sizes.ringHeight:sizes.ballFloor
   matchFrame(focus,k,aspect,y)

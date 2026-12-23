@@ -1,7 +1,7 @@
 import {athletes} from './athletes.js'
 import {boxingRig} from './ringside.js'
 import {sizes} from './scale.js'
-import {dress} from './fabric.js'
+import {dress,cartoon} from './fabric.js'
 import {T,PI,V,group,blob,clamp} from '../kit.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import rows from '../village/motions.json'
@@ -86,13 +86,18 @@ export async function makeCast(scene,renderer,data,progress,twilight){
   lens.position.y=rawHeight*.683
   lens.zoom=2.94/rawHeight
   lens.updateProjectionMatrix()
-  renderer.setClearColor(0,0);renderer.setRenderTarget(rt);renderer.render(studio,lens)
-  renderer.readRenderTargetPixels(rt,0,0,214,180,buf);renderer.setRenderTarget(null)
-  const img=ctx.createImageData(214,180)
-  for(let y=0;y<180;y++)img.data.set(buf.subarray((179-y)*856,(180-y)*856),y*856)
-  for(let j=0;j<img.data.length;j+=4)if(img.data[j+3]<135)img.data[j+3]=0
-  ctx.putImageData(img,0,0)
-  const portrait=tile.toDataURL()
+  const look=cartoon.value
+  const portraits=[0,1].map(value=>{
+   cartoon.value=value
+   renderer.setClearColor(0,0);renderer.setRenderTarget(rt);renderer.render(studio,lens)
+   renderer.readRenderTargetPixels(rt,0,0,214,180,buf);renderer.setRenderTarget(null)
+   const img=ctx.createImageData(214,180)
+   for(let y=0;y<180;y++)img.data.set(buf.subarray((179-y)*856,(180-y)*856),y*856)
+   for(let j=0;j<img.data.length;j+=4)if(img.data[j+3]<135)img.data[j+3]=0
+   ctx.putImageData(img,0,0)
+   return tile.toDataURL()
+  })
+  cartoon.value=look
   scene.add(root);root.visible=false
   const profile=athletes[meta.key]
   model.scale.setScalar(sizes.model*profile.scale)
@@ -140,7 +145,7 @@ export async function makeCast(scene,renderer,data,progress,twilight){
    else if(t%9>6.87)sample('Bow',(t%9-6.87)/2.13,t)
    else play('Clap',t)
   }
-  cast.push({...meta,profile,id,root,model,info,portrait,sample,play,pose,equip,ground,rig,
+  cast.push({...meta,profile,id,root,model,info,get portrait(){return portraits[cartoon.value]},sample,play,pose,equip,ground,rig,
    get clip(){return current},
    contact(k){return offset[k].clone().multiplyScalar(model.scale.x).applyQuaternion(model.quaternion)},
    get frame(){return Math.round(actions[current].time*30)}

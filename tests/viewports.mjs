@@ -39,7 +39,7 @@ try{
    const sel=dialog?'dialog[open]':document.body.dataset.view==='live'?'#hud':'body'
    const container=get(sel)
    const add=(tag,n)=>errors.push(tag+' ('+Math.round(n)+'px)')
-   const controls=[...container.querySelectorAll('button,select,input')].filter(shown)
+   const controls=[...container.querySelectorAll('button,select,input,.stick')].filter(shown)
    for(const b of controls){
     const r=rect(b),desc=b.id||b.textContent.trim().slice(0,8)||b.dataset.game
     if(b.closest('#teams')&&b.getAttribute('aria-pressed')==='false')continue

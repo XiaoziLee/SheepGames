@@ -1,5 +1,33 @@
 import {T,random,texture} from '../kit.js'
 
+export const cartoon={value:1}
+try{if(localStorage.getItem('sheep.look')==='studio')cartoon.value=0}catch{}
+
+// Use the original vertex paint. Lighting uses the skinned normal before
+// fabric bump mapping, so the shadow boundary follows the drawing in motion.
+const celShader=`
+ if(uCartoon>.5){
+  vec3 n=nonPerturbedNormal;
+  vec3 toViewer=normalize(vViewPosition);
+  float angle=abs(dot(n,toViewer));
+  float hemi=dot(n,normalize(vec3(-.54,.68,.67)));
+  float w=clamp(fwidth(hemi),.014,.085);
+  float faceLight=smoothstep(-.055-w,-.055+w,hemi);
+  float band=smoothstep(.69-w,.69+w,hemi);
+  vec3 lightPaint=mix(vec3(.63,.65,.79),vec3(.992,.96,.93),faceLight);
+  lightPaint+=vec3(.058,.06,.077)*band;
+  lightPaint*=mix(vec3(1.),vec3(.97,.80,.78),uDusk);
+  vec3 celPaint=paintBase*lightPaint;
+  celPaint*=1.-.16*coverInk;
+  float feather=clamp(fwidth(angle),.018,.094);
+  float line=1.-smoothstep(.115,.115+1.45*feather,angle);
+  vec3 ink=mix(vec3(.046,.022,.037),paintBase*.09,.30);
+  float gloss=dot(reflect(-toViewer,n),normalize(vec3(-.42,.48,.79)));
+  celPaint+=uHard*vec3(.33,.31,.25)*smoothstep(.962,.979,gloss);
+  outgoingLight=mix(outgoingLight,mix(celPaint,ink,line*.94),.967);
+ }
+ #include <opaque_fragment>`
+
 // All lightweight rigs have positions and bind normals but no UVs.
 // Project the same tile from three axes before skinning. Mips soften the pile
 // as it gets smaller, and the maps stay pinned to the mesh as the joints turn.
@@ -108,6 +136,8 @@ export function dress(mesh,contact,twilight){
  m.customProgramCacheKey=()=>'athlete5'+Number(!!ao)+Number(!!type)+Number(body)+Number(glass)+Number(metal)+Number(ceramic)
  m.onBeforeCompile=shader=>{
   shader.uniforms.uDusk=twilight
+  shader.uniforms.uCartoon=cartoon
+  shader.uniforms.uHard={value:glass||metal?1:ceramic?.26:0}
   shader.uniforms.uVelour={value:fleece?1:fur?.64:0}
   shader.uniforms.uPeach={value:skin?1:0}
   if(type)Object.assign(shader.uniforms,{uThread:{value:map},uScale:{value:settings[0]},uContrast:{value:settings[1]},uPile:{value:settings[2]}})
@@ -164,6 +194,9 @@ export function dress(mesh,contact,twilight){
    outgoingLight+=vec3(1.,.66,.18)*pow(1.-facing,3.)*.48*max(0.,-.11-normal.x);
 
    #include <opaque_fragment>`)
+  shader.fragmentShader='uniform float uCartoon,uHard;\n'+shader.fragmentShader
+   .replace('#include <color_fragment>','#include <color_fragment>\nvec3 paintBase=diffuseColor.rgb;float coverInk='+(ao?'vCover':'0.')+';')
+   .replace('#include <opaque_fragment>',celShader)
  }
 }
 

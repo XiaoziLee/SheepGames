@@ -1,9 +1,39 @@
 import {gamepads} from './gamepad.js'
-// Every input goes through the same button edges. Held keys are needed for
-// starts and guarding, while footwork and punches accept fresh presses only.
-export function bindInput(canvas,duo,playing,key,pause){
+// Track analog movement separately so walking and punching can overlap.
+export function bindInput(canvas,duo,playing,key,pause,steer){
  const held=new Map()
  const codes=['KeyA','KeyS','KeyD','ArrowLeft','ArrowDown','ArrowRight']
+ const boxing=()=>document.getElementById('hud').dataset.sport==='boxer'
+ const punches=['KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL']
+ const directions=['KeyA','KeyD','KeyW','KeyS','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']
+ const vectors=[new Map(),new Map()],pointers=new Map()
+ function axis(i,id,x,z){
+  const v=vectors[i],prev=v.get(id)
+  if(!playing()||!boxing()||(prev?.[0]??0)===x&&(prev?.[1]??0)===z)return
+  if(x||z)v.set(id,[x,z]);else v.delete(id)
+  let dx=0,dz=0
+  for(const [a,b] of v.values()){dx+=a;dz+=b}
+  steer(i,dx,dz)
+ }
+ for(const i of [0,1]){
+  const pad=document.getElementById('stick'+i)
+  function drag(e){
+   if(pointers.get(i)!==e.pointerId)return
+   const r=pad.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,z=(e.clientY-r.top)/r.height*2-1
+   const n=Math.hypot(x,z)
+   axis(i,'touch',n<.14?0:x/Math.max(n,.65),n<.14?0:z/Math.max(n,.65))
+  }
+  pad.onpointerdown=e=>{
+   if(e.button!==0||pointers.has(i)||!playing())return
+   e.preventDefault();pad.setPointerCapture(e.pointerId);pointers.set(i,e.pointerId);drag(e)
+  }
+  pad.onpointermove=drag
+  pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
+   if(pointers.get(i)!==e.pointerId)return
+   pointers.delete(i);axis(i,'touch',0,0)
+  }
+  pad.oncontextmenu=e=>e.preventDefault()
+ }
  function edge(id,i,k,down){
   if(down){
    if(held.has(id)||!playing())return
@@ -14,11 +44,20 @@ export function bindInput(canvas,duo,playing,key,pause){
  }
  addEventListener('keydown',e=>{
   if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||!playing())return
-  const n=codes.indexOf(e.code)
+  const d=boxing()?directions.indexOf(e.code):-1
+  if(d!==-1){
+   e.preventDefault()
+   const [x,z]=[[-1,0],[1,0],[0,-1],[0,1]][d%4]
+   axis(duo()&&d>=4?1:0,e.code,x,z);return
+  }
+  const n=(boxing()?punches:codes).indexOf(e.code)
   if(n<0)return
   e.preventDefault();edge(e.code,duo()&&n>=3?1:0,n%3,true)
  })
- addEventListener('keyup',e=>edge(e.code,0,0,false))
+ addEventListener('keyup',e=>{
+  for(const i of [0,1])if(vectors[i].has(e.code))axis(i,e.code,0,0)
+  edge(e.code,0,0,false)
+ })
  const drag=new Map()
  canvas.addEventListener('pointerdown',e=>{
   if(!playing()||duo()||document.getElementById('hud').dataset.sport!=='bird'||e.button!==0)return
@@ -35,7 +74,7 @@ export function bindInput(canvas,duo,playing,key,pause){
   const k=Math.abs(dx)>Math.abs(dy)?2:dy>0?1:0
   key(0,k,true);key(0,k,false)
  })
- const poll=gamepads(duo,playing,pause,edge)
- function clear(){held.clear();drag.clear()}
- return {poll,clear}
+ const poll=gamepads(duo,playing,pause,edge,axis,boxing)
+ function clear(){held.clear();drag.clear();pointers.clear();for(const v of vectors)v.clear()}
+ return {poll,clear,rumble:poll.rumble}
 }

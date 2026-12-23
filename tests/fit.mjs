@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
 import {ringside} from '../src/games/ringside.js'
+import {Boxing} from '../src/games/rules.js'
 import {sizes,jumpLift} from '../src/games/scale.js'
 const range=a=>[Math.min(...a),Math.max(...a)].map(n=>+n.toFixed(3))
 const results=[]
@@ -25,9 +26,9 @@ function headEdge(a,side){
 }
 for(const a of actors)for(const b of actors)if(a!==b){
  for(const guard of [0,.26,.45,.72])for(const who of [0,1])for(const [move,span,peak] of [['Jab',.425,.195],['Cross',.83,.47],['Hook',.83,.47],['Counter',.58,.23]]){
-  const people=[{move:'Guard'},{move:'Guard'}]
-  people[who]={move,since:0,span,impact:peak}
-  const m={people,impact:peak,time:peak,attacker:who,finish:null,damage:1}
+  const m=new Boxing(true,Math.random,[a.profile,b.profile]),people=m.people
+  Object.assign(people[who],{move,since:0,span,impact:peak})
+  Object.assign(m,{impact:peak,time:peak,attacker:who,finish:null,damage:1})
   people[1-who].blocking=guard===.45
   ringside(m,guard*a.info.Guard.frames/(30*1.02),field,[a,b])
   const q=[a,b].map((p,i)=>p.rig.center(i===who?Number(move!=='Jab'):i?0:1))

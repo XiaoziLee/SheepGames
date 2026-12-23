@@ -14,7 +14,12 @@ function menu(){
  addEventListener('pointerdown',clear,true)
  addEventListener('keydown',clear,true)
  function move(input,i){
-  const dialog=document.querySelector('dialog[open]'),home=!dialog&&document.body.dataset.view==='home'
+  const dialog=$('mixer').open?$('mixer'):document.querySelector('dialog[open]'),home=!dialog&&document.body.dataset.view==='home'
+  if(dialog?.id==='mixer'){
+   if(input==='back'||input==='start')return dialog.close()
+   if(!focus||!dialog.contains(focus))put($('music'))
+   if(input==='ok'){focus.click();return}
+  }
   const base=dialog||document.body
   const choices=[...base.querySelectorAll('button,select')].filter(visible)
   if(!choices.includes(focus))put(dialog?dialog.id==='box'?$('again'):dialog.id==='skills'?$('closeSkills'):$('series'):home?$('play'):visible($('replay'))?$('replay'):$('back'))
@@ -41,7 +46,8 @@ function menu(){
     focus.dispatchEvent(new Event('change'));return
    }
    const b=focus;clear();b.click()
-   if($('choose').open)put($('series'))
+   if($('mixer').open)put($('music'))
+   else if($('choose').open)put($('series'))
    else if($('skills').open)put(visible(b)?b:$('closeSkills'))
    else if($('box').open)put($('again'))
    else if(visible(b))put(b)
@@ -75,7 +81,7 @@ function menu(){
  }
  return {move,clear}
 }
-export function gamepads(duo,playing,pause,edge){
+export function gamepads(duo,playing,pause,edge,axis,boxing){
  const status=document.createElement('div')
  status.id='padStatus';status.hidden=true;status.setAttribute('role','status')
  document.body.append(status)
@@ -114,13 +120,11 @@ export function gamepads(duo,playing,pause,edge){
    label=text;status.textContent=text;status.hidden=!text
    if(!pads.length)ui.clear()
   }
+  const box=boxing()
   const signature=slots.map(p=>p?.index??'-').join('/')
   if(signature!==layout){
    layout=signature
-   slots.forEach((pad,i)=>{
-    const labels=pad||i?['←','↓','→']:['A','S','D']
-    document.querySelectorAll('#controls'+i+' kbd').forEach((el,k)=>el.textContent=labels[k])
-   })
+   slots.forEach((pad,i)=>$('controls'+i).toggleAttribute('data-gamepad',!!pad))
   }
   const inGame=playing()
   for(const [i,pad] of slots.entries()){
@@ -129,23 +133,40 @@ export function gamepads(duo,playing,pause,edge){
    const x=pad.axes?.[0]||0,y=pad.axes?.[1]||0
    const keys={left:down(14)||x<-.61,right:down(15)||x>.61,up:down(12)||y<-.61,down:down(13)||y>.61,
     prev:down(4),next:down(5),ok:down(0),back:down(1),start:down(9)}
-   const buttons=[keys.left||down(2),keys.down||keys.up||down(0)||down(3),keys.right||down(1)]
+   const face=[down(2),down(0)||down(3),down(1)]
+   const buttons=box?face:[keys.left||face[0],keys.down||keys.up||face[1],keys.right||face[2]]
    const before=last.get(pad.index)||{keys:{},buttons:[]}
    last.set(pad.index,{keys,buttons,i})
    if(i&&!duo())continue
    if(inGame){
     ui.clear()
     if(keys.start&&!before.keys.start){pause();continue}
+    if(box){
+     const dx=Number(down(15))-Number(down(14)),dz=Number(down(13))-Number(down(12))
+     const length=Math.hypot(x,y),gain=length>.2?Math.min(1,(length-.2)/.8)/length:0
+     axis(i,'pad',dx||dz?dx:x*gain,dx||dz?dz:y*gain)
+    }
     for(let k=0;k<3;k++)if(buttons[k]!==!!before.buttons[k])edge('pad'+pad.index+'/'+k,i,k,buttons[k])
    }else if(!playing()){
     for(const k of Object.keys(keys)){
      if(!keys[k]||before.keys[k])continue
-     if(k==='start'&&$('box').open)pause()
+     if(k==='start'&&$('box').open&&!$('mixer').open)pause()
      else ui.move(k,i)
      break
     }
    }
   }
+ }
+ poll.rumble=(side,force)=>{
+  try{
+   const pair=[...last.entries()].find(([,value])=>value.i===side)
+   if(!pair)return
+   const motor=navigator.getGamepads()[pair[0]]?.vibrationActuator
+   if(!motor?.playEffect)return
+   const effect=motor.playEffect('dual-rumble',{startDelay:0,duration:Math.round(24+force*61),
+    weakMagnitude:.62*force,strongMagnitude:.78*force*force})
+   effect?.catch(()=>{})
+  }catch{/* Optional on wireless pads and in embedded browsers. */}
  }
  return poll
 }

@@ -5,6 +5,7 @@ const set=(el,s)=>{if(el.textContent!==s)el.textContent=s}
 const pct=x=>100*Math.max(0,Math.min(1,x))+'%'
 const names=['蓝方','红方']
 const clamp=x=>Math.max(0,Math.min(1,x))
+const cleanShot={clear:'高远',drop:'轻吊',smash:'跳杀',receive:'垫球',spike:'扣球',slam:'重扣',block:'拦网'}
 export function dashboard(input){
  const lines=[...document.querySelectorAll('.teamLine')]
  let last=-1,lastCount='',duo=false
@@ -16,7 +17,11 @@ export function dashboard(input){
   hint.id=i?'feedback2':'feedback';hint.className='padHint'
   const fill=document.createElement('i'),rail=document.createElement('div')
   rail.className='tempo';rail.innerHTML='<i></i><b></b>'
-  bar.append(fill,hint,rail)
+  const stick=document.createElement('div')
+  stick.id='stick'+i;stick.className='stick';stick.dataset.label=i?'方向键':'WASD'
+  stick.setAttribute('aria-label',names[i]+'移动，按住并拖动')
+  stick.innerHTML='<i></i>'
+  bar.append(fill,stick,hint,rail)
   const buttons=['left','center','right'].map((key,k)=>{
    const button=document.createElement('button')
    button.id=key+(i?'2':'')
@@ -35,10 +40,10 @@ export function dashboard(input){
    button.oncontextmenu=e=>e.preventDefault()
    button.onclick=e=>{if(!e.detail){input(i,k,true);input(i,k,false)}}
    bar.append(button)
-   return {button,name}
+   return {button,name,legend}
   })
   $('controllers').append(bar)
-  return {hint,bar,fill,buttons,rail}
+  return {hint,bar,fill,buttons,rail,stick}
  })
  function reset(m,players){
   $('deckCut').style.opacity='0'
@@ -71,6 +76,13 @@ export function dashboard(input){
  }
  function keys(i,labels,text,highlight=[],selected=-1,bar=0){
   const o=pads[i]
+  const pad=o.bar.hasAttribute('data-gamepad'),boxing=$('hud').dataset.sport==='boxer'
+  const layout=pad?boxing?'左下右':'←↓→':boxing?i?'JKL':'FGH':i?'←↓→':'ASD'
+  if(o.layout!==layout){
+   o.layout=layout
+   o.stick.dataset.label=pad?'摇杆':i?'方向键':'WASD'
+   o.buttons.forEach(({legend},k)=>set(legend,layout[k]))
+  }
   set(o.hint,text)
   o.fill.style.width=pct(bar)
   o.buttons.forEach(({button,name},k)=>{
@@ -125,7 +137,10 @@ export function dashboard(input){
    card(i,players[i].name,f.hp/12,f.hp<=3)
    if(i&&!duo)continue
    const counter=t<f.counter
-   let help=t<0?'点按出拳 · 按住防守':f.until>t?f.notice:f.blocking?'防守中 · 松开恢复':f.stamina<.17?'休息恢复体力':counter?'立即反击':'体力 '+Math.floor(f.stamina*100)+'%'
+   const stick=pads[i].stick.firstChild
+   stick.style.transform='translate('+f.dx*72+'%,'+f.dz*72+'%)'
+   const range=m.gap>m.reach('Cross')?'靠近对手':m.gap>m.reach('Jab')?'重拳距离':'刺拳距离'
+   const help=t<0?'按住方向移动':f.until>t?f.notice:f.blocking?'防守中':f.stamina<.17?'体力不足':counter?'立即反击':range
    keys(i,[counter?'反击':'刺拳','防守',counter?'反击':'重拳'],help,counter?[0,2]:[],f.blocking||f.evade>t?1:-1,f.stamina)
   }
  }
@@ -137,8 +152,10 @@ export function dashboard(input){
   const k=m.keys[duo||!a?a:0]
   const wait=act&&human
   let msg=st==='serve'?(m.moves?names[m.server]+'发球':events[m.kind].title):st==='point'||st==='end'?names[m.pointSide]+'得分！':st==='block'?'拦到了！':st==='set'?turn+(m.quick?'快传':'二传'):bird?turn+(m.high?' · 高球':'接球'):st==='spike'?turn+'扣球':turn+'垫球'
-  if(!duo&&k)msg=k.q===2?'完美'+k.label+'！':k.q===1?k.label:k.when<m.window?'太早了':'太晚了'
-  announce(msg,st==='point'?'side'+m.pointSide:act?'side'+a:'')
+  if(!duo&&k)msg=k.q?k.label:k.when<m.window?'太早了':'太晚了'
+  const cue=m.strike,clean=cue?.perfect&&m.time-cue.at<.28&&cleanShot[cue.type]&&(duo||!cue.side)
+  if(clean)msg='完美'+cleanShot[cue.type]+'！'
+  announce(msg,clean?'power':st==='point'?'side'+m.pointSide:act?'side'+a:'')
   $('timing').hidden=!wait
   if(wait){
    $('zone').style.left=pct(m.window)
@@ -154,7 +171,7 @@ export function dashboard(input){
    const spike=st==='spike'
    const playing=act&&(!defense||spike)
    const labels=bird?['高远',m.high?'跳杀':'','轻吊']:spike?defense?['拦直','','拦斜']:['直线',m.power?'重扣':'','斜线']:['稳垫','','快攻']
-   let detail=st==='point'?m.reason:st==='set'?defense?'准备拦网':m.power?'准备重扣':'准备扣球':st==='serve'?'绿区出手 · 金区完美':st==='block'?'拦网':!playing?'等待回球':choice?choice.q===2?'完美'+choice.label:choice.q===1?choice.label:choice.when<m.window?'出手太早':'出手太晚':defense?'猜线路 · 拦网':m.help
+   let detail=st==='point'?m.reason:st==='set'?defense?'准备拦网':m.power?'准备重扣':'准备扣球':st==='serve'?'绿区出手 · 金区完美':st==='block'?'拦网':!playing?'等待回球':choice?choice.q?choice.label:choice.when<m.window?'出手太早':'出手太晚':defense?'猜线路 · 拦网':m.help
    if(playing&&!choice&&m.open)detail=(defense?'拦网':st==='dig'?'垫球':spike?'扣球':'挥拍')+' · '+(m.sweet?'完美区':'现在！')
    keys(i,labels,detail,playing&&!choice&&m.open?[0,1,2]:[],choice?.q?choice.k:-1)
    pads[i].bar.classList.toggle('inactive',!playing&&act)
@@ -179,7 +196,7 @@ export function dashboard(input){
    if(i&&!duo)continue
    const row=swim?['左划','换气','右划']:diving?['抱膝',c?.n===2||u>=2.85?'伸直':'起跳','屈体']:m.round===0?['展臂','转体',c?.n===3?'亮相':'燕式']:m.round===1?['预摆',u>=2.8?'落地':'起跳','空翻']:['抛球','接球',u>=2?'转体':'旋球']
    const intro=t<0||!c&&u<1
-   const start=swim?'看金区 · 左右左右换气':'白线到金区时点亮键'
+   const start=swim?'看金区 · 左右左右换气':'白线到金区时按提示键'
    const next=c?.phase>=.455?'现在按':'准备'
    const feedback=s.notice+(s.earned?swim?' · '+s.chain+' 连':' +'+s.earned:'')
    const prompt=s.finish?'触壁 · '+result:summary?'本轮 '+result:pressed||s.until>t&&(!c||c.phase<.29)?feedback:c?next+' · '+c.label:intro?start:diving?'入水':'准备下一拍'
@@ -193,7 +210,7 @@ export function dashboard(input){
  function draw(m,players){
   if(last!==m.serial){
    last=m.serial
-   if(m.sound)sound(m.sound)
+   if(['ready','start','point','miss','swish'].includes(m.sound))sound(m.sound)
   }
   for(let i=0;i<2;i++)active[i]=m.activeUntil[i]>m.time?players[i].profile.skill:''
   if(m.festival)festival(m,players)

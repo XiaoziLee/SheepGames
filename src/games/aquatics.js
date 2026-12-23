@@ -50,7 +50,8 @@ export function festivalStage(scene,env,players,camera,twilight,stadium,focus){
    if(fin>.5)p.sample('Clap',t%1)
    else swimPose(p,t,s)
    const burst=t<1.42
-   splash[i](burst?t-.58:t,burst?-22.7:x,z,burst?.84:fast?1.4:fin>.5?0:.84,burst,fast?1.32:1)
+   const pulse=1-S(t-(s.strokeAt??-10),0,.26)
+   splash[i](burst?t-.58:t,burst?-22.7:x,z,burst?.84:fin>.5?0:(fast?1.4:.73)+.65*pulse,burst,(fast?1.32:1)+.24*pulse)
    return {x,z,power:launch,amount:t>.8&&fin<.5?1:0}
   })
   stage.draw(t,points)

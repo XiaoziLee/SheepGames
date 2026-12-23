@@ -29,6 +29,7 @@ try {
  await p.waitForSelector('#loading',{state:'hidden',timeout:50000})
  await p.clock.pauseAt(new Date(+t+90000))
  const tick=()=>p.clock.fastForward(64)
+ if(process.argv.includes('--studio')){await p.keyboard.press('v');await tick()}
  const click=async s=>{await p.click(s);await tick()}
  const measure=async(name,light)=>p.evaluate(({name,light})=>{
   const {scene,camera}=window.stageView,renderer=window.renderer
@@ -105,7 +106,7 @@ try {
    if(light==='晚霞')await click('#timeOfDay')
   }
  }
- writeFileSync(new URL(before?'detail-before.json':'detail.json',base),JSON.stringify(report,null,1))
+ writeFileSync(new URL(before?'detail-before.json':process.argv.includes('--studio')?'detail-studio.json':'detail.json',base),JSON.stringify(report,null,1))
  for(const r of report){
   assert(r.clearance>0&&r.count>100000,r.name+' '+r.light)
   if(before)continue

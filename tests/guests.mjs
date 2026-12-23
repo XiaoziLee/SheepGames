@@ -77,7 +77,7 @@ try{
    assert((await info()).score[0]>1)
   }else if(k==='boxer'){
    await p.waitForFunction(()=>sceneCost.time>=0)
-   await p.keyboard.press('d')
+   await p.keyboard.press('h')
   }else{
    await p.waitForFunction(()=>['dig','bird'].includes(sceneCost.state)&&sceneCost.phase>.66)
    await p.keyboard.press(k==='volley'?'d':'a')

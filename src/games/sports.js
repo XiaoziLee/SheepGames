@@ -1,5 +1,7 @@
 import {sizes,jumpLift,matchFrame,trackFrame} from './scale.js'
 import {ringside} from './ringside.js'
+import {flight} from './impact.js'
+import {contactBurst} from './contact.js'
 import {gameFloor} from './surfaces.js'
 import {T,V,PI,group,box,clamp} from '../kit.js'
 import {lanePoint} from '../race.js'
@@ -60,6 +62,8 @@ export function competition(scene,players,focus,cast){
   if(!['sprint','lap'].includes(kind)){
    if(!courts.has(kind)){
     const kit=ground(scene,kind,gameFloor,sizes)
+    kit.flash.visible=false
+    kit.burst=contactBurst(kit.root,kind==='boxer')
     if(kind!=='boxer'){
      const bird=kind==='bird'
      kit.wake=wake(kit.root,bird)
@@ -118,12 +122,14 @@ export function competition(scene,players,focus,cast){
    }
   })
  }
- function matchCamera(kind,aspect){matchFrame(focus,kind,aspect,field.height)}
+ function matchCamera(kind,aspect,match){matchFrame(focus,kind,aspect,field.height,match)}
  function match(m,t){
   if(m.kind==='boxer')return ringside(m,t,field,players)
   const {height,obj,landing,flash,ballShadow}=field
   const actors=players.concat(partners)
   const p=m.phase,st=m.state,serving=st==='serve',point=st==='point'||st==='end'
+  const blocked=point&&m.reason==='拦网得分'
+  const rebound=blocked?.044:0
   const yaw=i=>i%2?-PI+.51:-.51
   // Lift the hitter and blocker to the top of the net at their marked poses.
   const endpoint=mark=>{
@@ -157,11 +163,15 @@ export function competition(scene,players,focus,cast){
     if(k==='Spike'||k==='Block')a.root.position.y+=jumpLift(k,a.contact(k).y)*(wind?smooth(u,.21,1):1-smooth(u,0,.76))
    }
    if(point){
-    if(last&&m.reason==='拦网得分'&&p<.31)swing('Block',p/.31,false)
+    if(last&&blocked&&p<.31)swing('Block',clamp((m.elapsed-rebound)/(m.duration*.31-rebound)),false)
     else if(side===m.pointSide)a.sample(front?'Clap':'Victory',clamp(p*.94),t)
     else a.sample('Miss',clamp(.04+p*.73),t)
    }else if(serving&&next)swing(m.to.move,smooth(p,.43,1),true)
-   else if(last&&!serving&&m.elapsed<.42)swing(m.from.move,m.elapsed/.42,false)
+   else if(last&&!serving&&m.elapsed<.42){
+    const hold=m.strike?.hold||0
+    const f=clamp((m.elapsed-hold)/(.42-hold))
+    swing(m.from.move,f*(1+.49*(1-f)),false)
+   }
    else if(next&&!serving){
     const u=st==='block'?.68+.32*smooth(p,0,1):st==='set'?smooth(p,0,1):input?.q?smooth(p,Math.max(.38,input.when-.16),1):.15*smooth(p,.22,.68)
     swing(m.to.move,u,true)
@@ -175,7 +185,7 @@ export function competition(scene,players,focus,cast){
   landing.position.x=to.x;landing.position.z=to.z
   landing.scale.x=landing.scale.z=1.13-.33*p+.05*Math.sin(t*14)
   obj.visible=ballShadow.visible=(!point||p<.54)&&(!serving||p>.38)
-  const u=point?clamp(p/.29):p
+  const u=point?clamp((m.elapsed-rebound)/(m.duration*.29-rebound)):flight(m)
   let arc=m.arc||0
   if(!point&&!serving&&from.x*to.x<0){
    const net=from.x/(from.x-to.x)
@@ -192,9 +202,9 @@ export function competition(scene,players,focus,cast){
   }else obj.rotation.z=t*6
   ballShadow.position.x=obj.position.x;ballShadow.position.z=obj.position.z
   ballShadow.material.opacity=.43-.052*obj.position.y
-  flash.visible=(!point||m.reason==='拦网得分')&&!serving&&m.elapsed<.215
   flash.position.copy(from);flash.position.z+=.21
-  flash.scale.setScalar((m.sound==='heavy'?1.53:1.04)*Math.sin(PI*m.elapsed/.215))
+  const contact=!serving&&(!point||blocked)&&m.strike
+  field.burst(contact,m.elapsed,flash.position)
  }
  return {select,warmup,trackCamera,running,matchCamera,match,get surface(){return field?field.height+.003:.028}}
 }

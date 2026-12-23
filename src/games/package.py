@@ -2,6 +2,7 @@
 import base64
 import gzip
 import json
+import sys
 from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
@@ -10,7 +11,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 root = Path(__file__).resolve().parents[2]
 game = root / 'dist' / 'SheepGames'
 assets = root / 'assets' / 'athletes'
-output = game.parent / 'SheepGames-50.zip'
+output = game.parent / ('SheepGames-Impact.zip' if '--preview' in sys.argv else 'SheepGames-50.zip')
 
 
 class Local(HTMLParser):
@@ -25,6 +26,10 @@ def verify_game():
     Local().feed(html)
     logo = (root / 'docs/brand/sheep-games.png').read_bytes()
     assert 'data:image/png;base64,' + base64.b64encode(logo).decode() in html
+    audio = json.loads(html.split('<script id="audioBank" type="application/json">')[1].split('</script>')[0])
+    assert set(audio) == {'stadium.mp3', 'contact.wav'}
+    for name, encoded in audio.items():
+        assert base64.b64decode(encoded, validate=True) == (root / 'assets/audio' / name).read_bytes()
     assert (game / 'controls.txt').read_bytes() == (root / 'docs/controls.txt').read_bytes()
     models = json.loads((assets / 'manifest.json').read_text(encoding='utf-8'))
     embedded = json.loads(html.split('<script id="models" type="application/json">')[1].split('</script>')[0])
@@ -40,7 +45,7 @@ def verify_game():
         assert len(meta['skins']) == 1 and len(meta['animations']) == 33, src
         assert p['special'] in {a['name'] for a in meta['animations']}, src
         assert not any(r.get('uri') for r in meta['buffers'] + meta.get('images', []))
-    print('PASS embedded title and 50 local GLBs with 33 animations each')
+    print('PASS embedded title, music, contact sounds and 50 local GLBs with 33 animations each')
 
 
 def pack():

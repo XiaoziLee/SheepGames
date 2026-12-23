@@ -7,6 +7,7 @@ export function boxingRig(model){
  const bone=name=>model.getObjectByName(name)
  const fists=['L','R'].map(k=>({arm:bone('Arm'+k),glove:bone('Glove'+k)}))
  const head=bone('Head')
+ const legs=['L','R'].map(k=>[bone('Thigh'+k),bone('Shin'+k),bone('Foot'+k)])
  const edits=[]
  function save(j){edits.push([j,j.position.clone(),j.quaternion.clone(),j.scale.clone()])}
  function reset(){
@@ -47,7 +48,36 @@ export function boxingRig(model){
   arm.position.copy(arm.parent.worldToLocal(p))
   glove.position.copy(glove.parent.worldToLocal(w))
  }
- return {reset,save,ready,aim,center,lead}
+ // Rotate a two-link leg to plant the shoe without changing bone lengths.
+ function point(j,child,target){
+  const at=j.getWorldPosition(V()),parent=j.parent.getWorldQuaternion(new T.Quaternion())
+  const delta=new T.Quaternion().setFromUnitVectors(child.getWorldPosition(V()).sub(at).normalize(),target.clone().sub(at).normalize())
+  j.quaternion.premultiply(parent.clone().invert().multiply(delta).multiply(parent))
+ }
+ function step(f,scale){
+  if(!(f.walk>.005))return
+  const w=f.walk*scale
+  for(const [i,leg] of legs.entries()){
+   const [hip,knee,foot]=leg
+   leg.forEach(save)
+   const rotation=foot.getWorldQuaternion(new T.Quaternion())
+   const a=hip.getWorldPosition(V()),b=knee.getWorldPosition(V()),c=foot.getWorldPosition(V())
+   const upper=a.distanceTo(b),lower=b.distanceTo(c)
+   const phase=(f.stride+i)%2,u=phase%1
+   // On the support half the shoe travels back at the speed of the root.
+   const sweep=(phase<1?.5-u:smooth(u,0,1)-.5)*.51*w
+   const lift=phase<1?0:Math.sin(PI*u)*.133*w
+   const goal=c.add(V(f.stepX*sweep,lift,f.stepZ*sweep))
+   const axis=goal.clone().sub(a),dist=clamp(axis.length(),Math.abs(upper-lower)+.0001,upper+lower-.0001)
+   axis.normalize()
+   const bend=b.sub(a);bend.addScaledVector(axis,-bend.dot(axis)).normalize()
+   const along=(upper*upper-lower*lower+dist*dist)/(2*dist)
+   const joint=a.clone().addScaledVector(axis,along).addScaledVector(bend,Math.sqrt(Math.max(0,upper*upper-along*along)))
+   point(hip,knee,joint);point(knee,foot,goal)
+   foot.quaternion.copy(foot.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(rotation))
+  }
+ }
+ return {reset,save,ready,aim,center,lead,step}
 }
 function move(f,t){
  const attack=f.move!=='Guard'&&f.move!=='Dodge'
@@ -60,15 +90,21 @@ export function ringside(m,t,field,players){
  const {height,flash}=field
  field.landing.visible=field.ballShadow.visible=false
  const age=m.time-m.impact,end=m.finish===null?0:smooth(m.time-m.finish,0,.56)
- const moves=m.people.map(f=>move(f,m.time))
+ const hold=m.strike?.hold||0
+ const recover=age<0||age>=.24?age:age<=hold?0:.24*(age-hold)/(.24-hold)
+ const moves=m.people.map(f=>move(f,Math.max(f.since??-Infinity,m.impact+recover)))
  const scale=(players[0].profile.scale+players[1].profile.scale)*.5
- const pressure=Math.max(...moves.map(q=>q.drive))*(1-end)
+ const [a,b]=m.people,theta=Math.atan2(b.z-a.z,b.x-a.x)
+ const origin=V((a.x+b.x)*.5,0,(a.z+b.z)*.5),up=V(0,1,0)
+ const line=moves.map((q,i)=>q.attack&&m.inLine(i))
+ const pressure=Math.max(...moves.map((q,i)=>line[i]?q.drive:0))*(1-end)
  const slip=Math.max(...moves.map(q=>q.slip))
  const frame=players.map((a,i)=>{
   const f=m.people[i],s=i?1:-1,q=moves[i],{u,peak,attack,drive}=q
-  const hit=age<.32&&m.attacker!==i?Math.sin(PI*age/.32)*Math.min(1,(m.damage+.25)/3):0
+  const hit=recover>=0&&recover<.29&&m.attacker>=0&&m.attacker!==i?
+   Math.sin(PI*Math.sqrt(recover/.29))*Math.min(1,(m.damage+.25)/3):0
   const entry=1-smooth(m.time,-2.38,-.4)
-  const stance=1.59+.58*entry+.053*Math.cos(m.time*3.72+.6*i)
+  const stance=m.gap*.5+.58*entry
   const turn=(i?-PI:0)+s*(.39-.216*drive)
   a.root.position.set(s*stance,height+.016,s*.09+q.slip*.62)
   a.root.rotation.y=mix(turn,-PI*.5-s*.18,end)
@@ -82,7 +118,7 @@ export function ringside(m,t,field,players){
   const rig=a.rig
   if(end<=.07)rig.ready(pressure,attack,s)
   const k=attack?Number(f.move!=='Jab'):i?0:1
-  return {a,rig,k,s,stance,hit,drive,attack}
+  return {a,rig,k,s,stance,hit,drive:line[i]?drive:0}
  })
  if(pressure>0&&end<=.07){
   // Close only the gap between the two padded surfaces. The fighter who
@@ -108,16 +144,26 @@ export function ringside(m,t,field,players){
    q.a.root.position.x-=q.s*step
    q.a.root.position.y+=.037*Math.sin(pressure*PI)
   }
-  if(age<.19&&field.contactTime!==m.impact){
-   field.contactTime=m.impact
-   const a=frame[0].rig.center(frame[0].k),b=frame[1].rig.center(frame[1].k)
-   flash.position.lerpVectors(a,b,.5);flash.position.y-=height;flash.position.z+=.37
+ }
+ for(const [i,q] of frame.entries()){
+  const root=q.a.root,f=m.people[i]
+  root.position.x+=q.s*(.36*q.hit+.23*moves[i].slip+.21*end)
+  root.position.applyAxisAngle(up,-theta).add(origin)
+  root.rotation.y-=theta*(1-end)
+  // A miss follows the original punch line and never pulls the target in.
+  if(!line[i]&&moves[i].attack){
+   const offset=Math.atan2(-q.s*f.hz,-q.s*f.hx)-theta
+   const drive=moves[i].drive*(1-end)
+   root.rotation.y-=Math.atan2(Math.sin(offset),Math.cos(offset))*drive
+   root.position.addScaledVector(V(f.hx,0,f.hz),.26*drive)
   }
+  q.rig.step(f,q.a.profile.scale)
  }
- for(const q of frame){
-  q.a.root.position.x+=q.s*(.36*q.hit+.23*moves[q.s>0?1:0].slip+.21*end)
+ if(age>=0&&age<.19&&m.attacker>=0&&field.contactTime!==m.impact){
+  field.contactTime=m.impact
+  const a=frame[0].rig.center(frame[0].k),b=frame[1].rig.center(frame[1].k)
+  flash.position.lerpVectors(a,b,.5);flash.position.y-=height;flash.position.z+=.37
  }
- flash.visible=age<.185
- if(flash.visible)flash.scale.setScalar((m.damage>=3?.91:.62)*Math.sin(PI*age/.185))
+ field.burst?.(m.strike,age,flash.position)
 }
 

@@ -178,7 +178,7 @@ export function selection(cast,players,camera,controls,focus,select,onchange,ini
   duo=local;side=0
   pressed($('solo'),!local);pressed($('duo'),local)
   document.body.classList.toggle('duo',duo)
-  document.querySelector('.keyText').textContent=local?'蓝方用 A S D　 ·　红方用 ← ↓ →　 ·　也能点按屏幕':'用 A S D 或 ← ↓ →，也可以点按屏幕按钮'
+  document.querySelector('.keyText').textContent=local?'蓝方用左侧按键，红方用右侧按键。拳击可同时移动和出招。':'按屏幕提示操作，比赛中按空格查看规则。'
   reflect();onchange(...players);unlock();sound('ready');face()
  }
  $('solo').onclick=()=>toggle(false);$('duo').onclick=()=>toggle(true)

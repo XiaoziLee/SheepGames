@@ -111,8 +111,8 @@ try{
   await next(630);await shot('block-point')
   assert.deepEqual((await info()).score,[0,1]);await home()
   await open('boxer');await next(2860)
-  await p.keyboard.press('ArrowRight');await next(316);await p.keyboard.press('KeyS');await next(218);await shot('dodge')
-  await p.keyboard.press('KeyD');await next(272);await shot('counter')
+  await p.keyboard.press('KeyL');await next(316);await p.keyboard.press('KeyG');await next(218);await shot('dodge')
+  await p.keyboard.press('KeyH');await next(272);await shot('counter')
   assert.deepEqual((await info()).score,[12,8]);await home()
   await resize(land);await open('lap');await next(5520);await shot('duo-lap');await home()
   await resize({width:320,height:568});await shot('duo-small')
@@ -131,21 +131,30 @@ try{
      const now=await frame();ds.push(now-prev);prev=now
     }
     ds.sort((a,b)=>a-b)
-    list.push({name,fps:+(ds.length*1000/(prev-start)).toFixed(1),median:ds[ds.length>>1],p95:ds[Math.floor(ds.length*.95)],...window.sceneCost})
+    list.push({name,fps:+(ds.length*1000/(prev-start)).toFixed(1),median:ds[ds.length>>1],p95:ds[Math.floor(ds.length*.95)],worst:ds.at(-1),...window.sceneCost})
    }
    await measure('选人')
    document.querySelector('#play').click()
    await measure('预备')
    await measure('短跑')
    for(const id of ['pause','home','duo','sports'])document.getElementById(id).click()
+   const enter=performance.now()
    document.querySelector('[data-game=volley]').click()
+   const setupMs=performance.now()-enter,opening=window.sceneCost.time
    await measure('四人排球发球')
+   Object.assign(list.at(-1),{setupMs,opening})
+   if(opening!==0)throw Error('Opening frame skipped')
    await measure('四人排球接球')
    for(const id of ['pause','home','sports'])document.getElementById(id).click()
    document.querySelector('[data-game=boxer]').click()
    await measure('拳台入场')
-   const punches=setInterval(()=>{document.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyA',bubbles:true}));document.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyA',bubbles:true}))},483)
-   try{await measure('拳击对战')}finally{clearInterval(punches)}
+   const walk=down=>{
+    for(const code of ['KeyW','ArrowUp'])document.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,bubbles:true}))
+   }
+   walk(true)
+   const punches=setInterval(()=>{document.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyF',bubbles:true}));document.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyF',bubbles:true}))},483)
+   try{await measure('拳击对战')}finally{clearInterval(punches);walk(false)}
+   if(!list.at(-1).boxers.every(f=>f.stride>1))throw Error('Boxing footwork did not advance')
    return list
   })
   console.log(report)
@@ -221,8 +230,8 @@ try{
      await next(name==='boxer'?125:159)
      const m=await info()
      if(name==='boxer'){
-      if(await p.innerText('#counter')==='重拳来了！'&&m.players[1][2]>5)await p.keyboard.press('KeyS')
-      else if(k%4===0)await p.keyboard.press(k%8===0?'KeyD':'KeyA')
+      if(await p.innerText('#counter')==='重拳来了！'&&m.players[1][2]>5)await p.keyboard.press('KeyG')
+      else if(k%4===0)await p.keyboard.press(k%8===0?'KeyH':'KeyF')
      }else if(m.phase>=.64&&m.phase<.94&&m.side===0){
       if(m.state==='bird')await p.keyboard.press(m.high?'KeyS':k%2?'KeyA':'KeyD')
       if(m.state==='dig')await p.keyboard.press('KeyA')
