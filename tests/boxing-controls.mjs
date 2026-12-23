@@ -50,6 +50,12 @@ try{
  const before=await fighters()
  await next(330);assert.deepEqual(await fighters(),before)
  await restart()
+ await p.keyboard.press('KeyH');await next(214)
+ await p.keyboard.press('ArrowUp');await next(85)
+ await p.keyboard.press('ArrowUp');await next(195)
+ assert.deepEqual((await state()).score,[12,12])
+ assert((await fighters())[1].z<-1&&(await fighters())[1].dash>0)
+ await restart()
  const session=await p.context().newCDPSession(p)
  const point=async(sel,id,x=.5,y=.5)=>{
   const r=await p.locator(sel).boundingBox()
@@ -70,6 +76,12 @@ try{
   assert(c.blocking&&c.x<l.x-.36&&d.x>r.x+.36,JSON.stringify({width,height,blue,red,l,r,c,d}))
   await touch('touchCancel');await next(285)
   assert(!(await fighters())[0].blocking)
+  const up=await point('#stick0',4,.5,.14)
+  for(let k=0;k<2;k++){
+   await touch('touchStart',up);await next(20);await touch('touchEnd');await next(66)
+  }
+  await next(135)
+  assert((await fighters())[0].dash>0&&(await fighters())[0].z<-1)
   await restart()
  }
  await p.evaluate(()=>pads.push({mapping:'standard',index:0,axes:[-1,0],buttons:Array.from({length:17},()=>({pressed:false}))}))
@@ -80,6 +92,11 @@ try{
  await p.evaluate(()=>{pads[0].axes=[0,0];pads[0].buttons[12].pressed=true})
  await next(32);await next(322)
  assert((await fighters())[0].z<-.6&&!(await fighters())[0].blocking)
+ for(const y of [0,1,0,1,0]){
+  await p.evaluate(y=>{pads[0].buttons[12].pressed=false;pads[0].axes=[0,y]},y);await next(36)
+ }
+ await next(180)
+ assert((await fighters())[0].dash>0&&(await fighters())[0].z>0)
  await p.evaluate(()=>{pads[0].buttons[2].pressed=true});await next(32);await next(50)
  assert.equal((await fighters())[0].move,'Jab')
  await p.evaluate(()=>pads.pop());await next(36)
@@ -88,5 +105,5 @@ try{
  assert.equal((await keys(0)).join(''),'ASD')
  assert(!(await p.isVisible('#stick0')))
  assert.deepEqual(errors,[])
- console.log('PASS keyboard hit and miss, independent teams, pause, 3 simultaneous touch points across 4 sizes, analog and D-pad, disconnect and return to court')
+ console.log('PASS double-tap footwork on keyboard, touch and gamepad, hit and miss, independent teams, pause, 3 simultaneous touches across 4 sizes, disconnect and return to court')
 }finally{await browser.close()}

@@ -32,7 +32,7 @@ npm test
 ## 代码导览
 
 - [主循环与比赛流程](../src/games/main.js)协调场景、输入、计时与结算。[选手载入](../src/games/cast.js)管理模型和骨架。
-- [田径、球类与拳击规则](../src/games/rules.js)计算移动、体力与命中。[拳击动作](../src/games/ringside.js)根据位置和步幅调整脚步、朝向和拳套接触。
+- [田径、球类与拳击规则](../src/games/rules.js)计算移动、体力与命中。[拳击动作](../src/games/ringside.js)根据位置和步幅调整脚步、朝向和拳套接触。[跑步与球类动作](../src/games/sports.js)共用骨骼控制，处理起跑、弯道内倾、追球和落地缓冲。
 - [游泳、跳水与体操](../src/games/festival.js)共用节拍与评分逻辑。[动作控制](../src/games/routines.js)按同一时间轴更新关节。
 - [触球与击打事件](../src/games/impact.js)记录接触时刻，供[音频](../src/games/sound.js)和[场上特效](../src/games/contact.js)使用。
 

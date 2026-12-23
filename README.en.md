@@ -49,7 +49,7 @@ For a first race, try the [50 m swim](https://xiaozilee.github.io/SheepGames/?pl
 
 Either set of keys works in single player. Press <kbd>Space</kbd> to pause and see the rules for the current event.
 
-**[Boxing](https://xiaozilee.github.io/SheepGames/?event=boxer)** · Step in and jab to interrupt a heavy punch. Once your opponent starts swinging, you can back away or sidestep. Hold guard to reduce damage, or tap it just before impact to dodge and open a brief window for a counterpunch.
+**[Boxing](https://xiaozilee.github.io/SheepGames/?event=boxer)** · Hold a direction to move or double-tap it to spend stamina on a quick step. Close the gap and jab to interrupt a heavy punch. Once your opponent starts swinging, you can back away or sidestep. Hold guard to reduce damage, or tap it just before impact to dodge and open a brief window for a counterpunch.
 
 **Touch and controllers** · Drag the on-screen stick with one thumb and punch with the other. On a standard gamepad, use the left stick or D-pad to move in the ring. The left, bottom and right face buttons control jab, guard and heavy punch. Two players can use separate gamepads.
 

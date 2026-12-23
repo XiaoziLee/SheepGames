@@ -47,6 +47,7 @@
 /src/games/package-models.py
 /tests/*
 !/tests/body.mjs
+!/tests/agility.mjs
 !/tests/boxing.mjs
 !/tests/boxing-controls.mjs
 !/tests/impact.mjs

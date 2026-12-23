@@ -242,7 +242,7 @@ function flushContacts(){
   if(haptics()&&event.type!=='step'&&event.type!=='bounce'){
    if(!cpu)controlsIn.rumble(event.side??0,event.force)
    if(event.side==null&&m.duo)controlsIn.rumble(1,event.force)
-   if(m.kind==='boxer'&&(m.duo||cpu))controlsIn.rumble(1-event.side,event.force*.81)
+   if(m.kind==='boxer'&&event.type!=='dash'&&(m.duo||cpu))controlsIn.rumble(1-event.side,event.force*.81)
   }
  }
  pending.length=0
@@ -351,10 +351,10 @@ $('play').onclick=()=>start($('play').dataset.event||'swim');$('pause').onclick=
 $('home').onclick=back;$('again').onclick=resume
 function keysHelp(){
  const connected=!$('padStatus').hidden&&$('padStatus').textContent.includes('×')
- if(kind==='boxer'&&mode==='paused')return (lineup.duo?'蓝方用 WASD 移动，F / G / H 刺拳、防守、重拳。红方用方向键移动，J / K / L 出招。':'用 WASD 或方向键移动。F / G / H 或 J / K / L 分别为刺拳、防守、重拳。')+'\n触屏拖动圆盘移动，另一手出招。手柄用左摇杆或方向键移动，左、下、右面键出招。'
+ if(kind==='boxer'&&mode==='paused')return (lineup.duo?'蓝方用 WASD 移动，F / G / H 刺拳、防守、重拳。红方用方向键移动，J / K / L 出招。':'用 WASD 或方向键移动。F / G / H 或 J / K / L 分别为刺拳、防守、重拳。')+'\n触屏拖动圆盘移动，在同一方向点两下可快步。手柄用左摇杆或方向键移动，左、下、右面键出招。'
  return (connected?'手柄用 ← ↓ → 或面键的左、下、右。开始键暂停或继续。\n':'')+(lineup.duo?'蓝方用 A S D，红方用 ← ↓ →。也可各点一组屏幕按钮。':'左、中、右对应 A S D 或 ← ↓ →，也可直接点按。单人打羽毛球时，上划高远，横划轻吊，下划跳杀。')
 }
-$('tip').onclick=()=>message('怎么玩','选单人挑战或双人同屏，再点蓝方或红方挑选角色。\n\n拳击用 WASD 移动，F / G / H 刺拳、防守、重拳。红方用方向键移动，J / K / L 出招。触屏可拖动圆盘移动。\n\n其他项目\n'+keysHelp()+'\n\n游泳、跳水和体操看节拍条，白线进入金区时按下高亮的键。跑步按住中键蓄力，发令松开。球类在绿区内按键，金区效果最佳。\n\n按空格暂停并查看本项规则。','知道了')
+$('tip').onclick=()=>message('怎么玩','选单人挑战或双人同屏，再点蓝方或红方挑选角色。\n\n拳击用 WASD 移动，F / G / H 刺拳、防守、重拳。红方用方向键移动，J / K / L 出招。触屏可拖动圆盘移动。快速连按两次同一方向可快步。\n\n其他项目\n'+keysHelp()+'\n\n游泳、跳水和体操看节拍条，白线进入金区时按下高亮的键。跑步按住中键蓄力，发令松开。球类在绿区内按键，金区效果最佳。\n\n按空格暂停并查看本项规则。','知道了')
 lobby(start)
 function press(i,k,down){
  if(mode!=='running'||i&&!lineup.duo)return
@@ -407,7 +407,7 @@ function paintScene(){
  render()
  if(params.has('stats'))window.sceneCost={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,mode,kind,view:lineup.view,players:players.map(p=>[p.name,p.clip,p.frame]),phase:match?.phase,state:match?.state,duo:lineup.duo,side:match?.side,high:match?.high,power:match?.power,who:game().winner,time:game().time,beat:match?.festival?match.cue(0):undefined,pose:match?.sideState?.map(s=>[s.dist,s.earned,s.chain]),score:[...(match?.scores??race.distance)]}
  $('loading').hidden=true
- if(params.has('stats')&&match?.kind==='boxer')window.sceneCost.boxers=match.people.map(({x,z,move,stride,blocking})=>({x,z,move,stride,blocking}))
+ if(params.has('stats')&&match?.kind==='boxer')window.sceneCost.boxers=match.people.map(({x,z,move,stride,blocking,dash})=>({x,z,move,stride,blocking,dash}))
 }
 lineup.show('home')
 resize()

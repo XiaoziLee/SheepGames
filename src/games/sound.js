@@ -152,6 +152,7 @@ const strikes={
  heavy:[['punch',.94,.91],['mitt',.63,.81,.008]],
  counter:[['punch',.98,.99],['slap',.47,.73],['cover',.39,1.36,.022]],
  step:[['shoe',.46,1]],
+ dash:[['shoe',.56,1.32],['air',.39,1.68],['shoe',.38,.92,.155]],
  boost:[['shoe',.62,.9],['air',.36,.6]],
  stroke:[['swim',.68,1.02]],
  breath:[['swim',.42,1.35],['air',.12,.83]],

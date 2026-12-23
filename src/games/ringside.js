@@ -7,6 +7,7 @@ export function boxingRig(model){
  const bone=name=>model.getObjectByName(name)
  const fists=['L','R'].map(k=>({arm:bone('Arm'+k),glove:bone('Glove'+k)}))
  const head=bone('Head')
+ const body=bone('Body'),gear=['GloveL','GloveR','Racket'].map(bone)
  const legs=['L','R'].map(k=>[bone('Thigh'+k),bone('Shin'+k),bone('Foot'+k)])
  const edits=[]
  function save(j){edits.push([j,j.position.clone(),j.quaternion.clone(),j.scale.clone()])}
@@ -54,20 +55,39 @@ export function boxingRig(model){
   const delta=new T.Quaternion().setFromUnitVectors(child.getWorldPosition(V()).sub(at).normalize(),target.clone().sub(at).normalize())
   j.quaternion.premultiply(parent.clone().invert().multiply(delta).multiply(parent))
  }
- function step(f,scale){
-  if(!(f.walk>.005))return
-  const w=f.walk*scale
+ // Move the centre of mass over the planted shoe. Gloves and rackets are
+ // siblings of the torso in the source rig, so carry them on the same arc.
+ function balance(dx,dz,drop,cycle=null){
+  const angle=Math.hypot(dx,dz)
+  if(angle+Math.abs(drop)<.0001&&!(cycle?.walk>.005))return
+  const targets=legs.map(([, ,foot])=>[foot.getWorldPosition(V()),foot.getWorldQuaternion(new T.Quaternion())])
+  const pivot=body.getWorldPosition(V())
+  const turn=new T.Quaternion().setFromAxisAngle(V(dz,0,-dx).normalize(),angle)
+  function rotate(j,q){
+   const space=j.parent.getWorldQuaternion(new T.Quaternion())
+   j.quaternion.premultiply(space.clone().invert().multiply(q).multiply(space))
+  }
+  for(const j of [body,...gear]){
+   save(j)
+   const position=j.getWorldPosition(V()).sub(pivot).applyQuaternion(turn).add(pivot)
+   position.y-=drop
+   j.position.copy(j.parent.worldToLocal(position))
+   rotate(j,turn)
+  }
+  save(head);rotate(head,new T.Quaternion().slerp(turn.clone().invert(),.58))
   for(const [i,leg] of legs.entries()){
    const [hip,knee,foot]=leg
    leg.forEach(save)
-   const rotation=foot.getWorldQuaternion(new T.Quaternion())
+   const [goal,rotation]=targets[i]
    const a=hip.getWorldPosition(V()),b=knee.getWorldPosition(V()),c=foot.getWorldPosition(V())
    const upper=a.distanceTo(b),lower=b.distanceTo(c)
-   const phase=(f.stride+i)%2,u=phase%1
-   // On the support half the shoe travels back at the speed of the root.
-   const sweep=(phase<1?.5-u:smooth(u,0,1)-.5)*.51*w
-   const lift=phase<1?0:Math.sin(PI*u)*.133*w
-   const goal=c.add(V(f.stepX*sweep,lift,f.stepZ*sweep))
+   if(cycle){
+    const phase=(cycle.stride+i)%2,u=phase%1
+    // The shoe on the mat travels backwards relative to the moving hips.
+    const sweep=(phase<1?.5-u:smooth(u,0,1)-.5)*cycle.walk*.51
+    const lift=phase<1?0:Math.sin(PI*u)*.143*cycle.walk
+    goal.add(V(cycle.stepX*sweep,lift,cycle.stepZ*sweep))
+   }
    const axis=goal.clone().sub(a),dist=clamp(axis.length(),Math.abs(upper-lower)+.0001,upper+lower-.0001)
    axis.normalize()
    const bend=b.sub(a);bend.addScaledVector(axis,-bend.dot(axis)).normalize()
@@ -77,7 +97,7 @@ export function boxingRig(model){
    foot.quaternion.copy(foot.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(rotation))
   }
  }
- return {reset,save,ready,aim,center,lead,step}
+ return {reset,save,ready,aim,center,lead,balance}
 }
 function move(f,t){
  const attack=f.move!=='Guard'&&f.move!=='Dodge'
@@ -157,7 +177,11 @@ export function ringside(m,t,field,players){
    root.rotation.y-=Math.atan2(Math.sin(offset),Math.cos(offset))*drive
    root.position.addScaledVector(V(f.hx,0,f.hz),.26*drive)
   }
-  q.rig.step(f,q.a.profile.scale)
+  const size=q.a.profile.scale,w=(1-pressure)*(1-end)
+  const drive=.115*w,land=Math.min(1,f.plant)
+  const compress=(.034+.021*Math.cos(f.stride*PI*2))*f.walk+.067*land
+  q.rig.balance(f.leanX*drive,f.leanZ*drive,compress*w*size,
+   {walk:f.walk*size,stride:f.stride,stepX:f.stepX,stepZ:f.stepZ})
  }
  if(age>=0&&age<.19&&m.attacker>=0&&field.contactTime!==m.impact){
   field.contactTime=m.impact

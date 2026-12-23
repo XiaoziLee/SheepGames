@@ -7,6 +7,24 @@ import {T,V,PI,group,box,clamp} from '../kit.js'
 import {lanePoint} from '../race.js'
 import {ground} from '../equipment.js'
 const mix=T.MathUtils.lerp,smooth=(p,a,b)=>T.MathUtils.smoothstep(p,a,b)
+// A short settling phase keeps the striking pose at the exact scheduled
+// contact. Once a shot is chosen the receiver pushes off and plants early.
+export function approach(p,start,end,input){
+ const s=smooth(p,start,end)
+ if(!input?.q||p<=input.when||input.when>=end)return s
+ const u=clamp((p-input.when)/(end-input.when))
+ return s+(1-s)*.76*smooth(u,0,.72)
+}
+export function runWeight(t,r,angle,lap,v){
+ const charge=r.charge===null?0:smooth(t-r.charge,0,.34)
+ const push=r.launch*(1-smooth(t,.09,.67))
+ const drive=r.burst>0?1-smooth(.14-r.burst,0,.14):0
+ const plant=t>=0&&r.foot>=0?1-smooth(t-r.last,0,.135):0
+ const forward=.09*charge+.172*push+.084*drive+.043*plant
+ const bank=lap?.14*smooth(Math.abs(Math.sin(angle)),0,.24)*clamp(v/9):0
+ return {x:forward*Math.cos(angle)-bank*Math.sin(angle),z:-forward*Math.sin(angle)-bank*Math.cos(angle),
+  drop:.072*charge+.034*push+.027*plant+.018*drive}
+}
 // A narrow, fading wake makes the small white shuttle legible in the stands.
 // It follows the same parabola as the ball, including the last few centimetres.
 function wake(parent,bird){
@@ -120,6 +138,10 @@ export function competition(scene,players,focus,cast){
     const bend=race.lap&&Math.abs(Math.sin(a))>.12
     actor.sample(boost?'Sprint':bend?'Bend':v>9.1||left<18?'Sprint':'Run',d/4.72%1,clock)
    }
+   if(after<0){
+    const pose=runWeight(t,r,a,race.lap,v)
+    actor.rig.balance(pose.x,pose.z,pose.drop*actor.model.scale.x)
+   }
   })
  }
  function matchCamera(kind,aspect,match){matchFrame(focus,kind,aspect,field.height,match)}
@@ -151,8 +173,11 @@ export function competition(scene,players,focus,cast){
    const b=m.previous[i],d=m.dest[i],side=i%2,front=i>1
    const next=m.to.actor===i,last=m.from.actor===i
    const input=m.keys[side],defend=front&&side!==m.side&&st==='spike'&&input?.q
-   const stride=defend?smooth(p,input.when,1):smooth(p,last?.19:.02,serving?.63:.92)
+   const start=defend?input.when:last?.19:.02,stop=defend?1:serving?.63:.92
+   const stride=approach(p,start,stop,!serving&&(next||defend)?input:null)
    const x=mix(b.x,d.x,stride),z=mix(b.z,d.z,stride)
+   const dx=(d.x-b.x)*(side?1:-1),dz=d.z-b.z,path=Math.hypot(dx,dz)
+   const travel=!point&&path>.03?smooth(stride,0,.16)*(1-smooth(stride,.64,1)):0
    const turn=point?smooth(p,.06,.32):serving&&m.moves>0?1-smooth(p,.02,.5):0
    a.root.position.set(side?x:-x,height+.013,z)
    a.root.rotation.y=mix(yaw(i),-PI*.5+(side?-.31:.31),turn)
@@ -160,7 +185,14 @@ export function competition(scene,players,focus,cast){
    function swing(k,u,wind){
     const beat=a.info[k].beat/a.info[k].frames
     a.sample(k,wind?beat*u:mix(beat,1,u),t)
-    if(k==='Spike'||k==='Block')a.root.position.y+=jumpLift(k,a.contact(k).y)*(wind?smooth(u,.21,1):1-smooth(u,0,.76))
+    if(k==='Spike'||k==='Block'||k==='Smash'){
+     const rise=clamp((u-.24)/.76),fall=clamp(u/.74)
+     a.root.position.y+=jumpLift(k,a.contact(k).y)*(wind?rise*(2-rise):1-fall*fall)
+     // Knees load before push-off and absorb the landing after the hands
+     // leave the ball. At contact both envelopes are exactly zero.
+     const load=wind?smooth(u,0,.16)*(1-smooth(u,.16,.34)):smooth(u,.68,.79)*(1-smooth(u,.79,1))
+     if(load)a.rig.balance(0,0,load*.093*a.profile.scale)
+    }
    }
    if(point){
     if(last&&blocked&&p<.31)swing('Block',clamp((m.elapsed-rebound)/(m.duration*.31-rebound)),false)
@@ -178,8 +210,20 @@ export function competition(scene,players,focus,cast){
    }else if(defend)swing('Block',.68*smooth(p,input.when-.05,1),true)
    else if(st==='dig'&&front&&side===m.side&&m.blockAttempt&&m.elapsed<.4)swing('Block',.68*(1-smooth(m.elapsed,0,.4)),true)
    else if(m.bird)a.sample('Forehand',.052+.042*Math.sin(t*4),t)
-   else if(!front&&stride>0&&stride<1&&Math.abs(b.x-x)>.12)a.play('Run',t,1.2)
+   else if(!front&&travel>.01)a.sample('Run',path*stride/3.34%1,t)
    else a.play('Breathe',t+i*.31)
+   if(!point&&path>.03&&stride>0&&stride<1){
+    const settle=smooth(stride,.59,.92)*(1-smooth(stride,.92,1))
+    const weight=clamp(path/(2.45*m.duration))*(1-smooth(p,.86,1))
+    const drive=(.165*travel-.105*settle)*weight/path
+    // Turn into the chase, then square the shoulders back to the net.
+    const yawDiff=Math.atan2(-dz,dx)-yaw(i)
+    a.root.rotation.y+=clamp(Math.atan2(Math.sin(yawDiff),Math.cos(yawDiff)),-.82,.82)*travel*weight
+    const cycle=m.bird||next||defend||front?{
+     walk:travel*a.profile.scale,stride:stride*path/(.51*a.profile.scale),stepX:dx/path,stepZ:dz/path
+    }:null
+    a.rig.balance(dx*drive,dz*drive,(.045*travel+.079*settle)*a.profile.scale*weight,cycle)
+   }
   }
   landing.visible=(st==='bird'||st==='dig')
   landing.position.x=to.x;landing.position.z=to.z

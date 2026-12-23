@@ -11,7 +11,7 @@ export const events={
  lap:{title:'400 米环跑',hint:'控好步频，留体力冲最后一弯',how:'按住中键，发令后松开。左右交替，每秒 2 到 3 步。节奏太快会消耗体力，降速可恢复。中键爆发也消耗体力，最后 5 米可以压线。'},
  bird:{title:'羽毛球',hint:'高远调后场，轻吊抢网前，高球跳杀',how:'自动跑位，在绿区挥拍。左键打高远，右键吊网前。对手回高球时可以用中键跳杀。交替打前后场，逼对手跑出空当。先得 3 分胜。'},
  volley:{title:'双人排球',hint:'队友传球，选线扣杀，预判拦网',how:'每边两人。来球按左键垫起，队友自动二传。进攻时左键直线、右键斜线，精准垫球后可用中键重扣。防守时用左右键猜线路，没拦住就准备垫球。先得 3 分胜。'},
- boxer:{title:'拳击',hint:'移动控距，侧步避拳，近身反击',how:'靠近后用刺拳抢先，或用重拳破防。对手起拳后，后撤或横移可以避开拳路。按住防守可减伤，来拳即将命中时按下可闪避，随即出拳反击。停手恢复体力。双方各有 12 点生命值，击倒对手或在 45 秒结束时生命值领先即可获胜。'}
+ boxer:{title:'拳击',hint:'移动控距，侧步避拳，近身反击',how:'按住方向移动，快速连按两次同一方向可消耗体力快步突进、后撤或侧移。靠近后用刺拳抢先，或用重拳破防。对手起拳后，后撤或横移可以避开拳路。按住防守可减伤，来拳即将命中时按下可闪避，随即出拳反击。停手恢复体力。双方各有 12 点生命值，击倒对手或在 45 秒结束时生命值领先即可获胜。'}
 }
 function runner(){
  return {last:-2,foot:-1,power:0,frequency:0,stamina:1,charge:null,meter:0,burst:0,penalty:0,lean:false,chain:0,notice:'',until:-8,launch:0}
@@ -113,7 +113,10 @@ export class Track{
  }
 }
 
+const dashTime=.18
+const glide=t=>.5-.5*Math.cos(Math.PI*clip(t/dashTime))
 function fighter(x,limit){return {x,z:0,limit,dx:0,dz:0,vx:0,vz:0,hx:-Math.sign(x),hz:0,
+ neutral:true,tap:-5,tapX:0,tapZ:0,dash:-5,dashX:0,dashZ:0,leanX:0,leanZ:0,plant:0,
  stride:0,walk:0,stepX:0,stepZ:0,hp:12,stamina:1,move:'Guard',since:0,span:0,impact:0,dam:0,landed:false,
  held:false,blocking:false,evade:-1,counter:-1,cool:0,chain:0,last:-2,notice:'',until:0}}
 export class Boxing{
@@ -133,20 +136,41 @@ export class Boxing{
   return x*f.hx+z*f.hz>0&&Math.hypot(x,z)<=this.reach(f.move)&&Math.abs(z*f.hx-x*f.hz)<.76*this.scale
  }
  steer(i,x,z){
-  const f=this.people[i],n=Math.max(1,Math.hypot(x,z))
+  const f=this.people[i],length=Math.hypot(x,z),n=Math.max(1,length)
+  const fresh=length>=.62&&f.neutral
+  if(length<.3)f.neutral=true
+  if(fresh)f.neutral=false
   f.dx=x/n;f.dz=z/n
+  if(!fresh||this.time<0||this.finish!==null||(i&&!this.duo))return
+  const ux=x/length,uz=z/length,t=this.time
+  const twice=t-f.tap<=.26&&ux*f.tapX+uz*f.tapZ>.83
+  f.tapX=ux;f.tapZ=uz;f.tap=twice?-5:t
+  if(!twice||f.blocking||f.stamina<.16||t<f.cool||t-f.dash<.65)return
+  f.dash=t;f.dashX=ux;f.dashZ=uz;f.stamina-=.13
+  f.vx=f.vz=0
+  this.say(f,'快步');f.until=t+.31
+  this.onImpact?.({type:'dash',side:i,force:.38,at:t})
  }
  stop(){
-  for(const f of this.people)f.dx=f.dz=f.vx=f.vz=f.walk=0
+  for(const f of this.people){
+   f.dx=f.dz=f.vx=f.vz=f.walk=f.leanX=f.leanZ=f.plant=0
+   f.tap=f.dash=-5;f.neutral=true
+  }
  }
  walk(dt){
+  // A floating-point remainder cannot provide a reliable velocity sample.
+  if(dt<1e-8)return
   const [a,b]=this.people
   const next=this.people.map(f=>{
-   const speed=2.95*(f.blocking?.54:this.time<f.cool?.14:1)
-   const ease=1-Math.exp(-dt*23)
+   const age=this.time-f.dash
+   // Integrate a short burst even when press and release fall between frames.
+   const jump=age<dashTime+dt?1.14*this.scale*(glide(age)-glide(age-dt)):0
+   const speed=age<dashTime?0:3.22*(f.blocking?.54:this.time<f.cool?.14:1)
+   const braking=f.dx*f.vx+f.dz*f.vz<=0
+   const ease=1-Math.exp(-dt*(braking?42:31))
    f.vx+=(f.dx*speed-f.vx)*ease;f.vz+=(f.dz*speed-f.vz)*ease
    const bound=x=>Math.max(-f.limit,Math.min(f.limit,x))
-   return {x:bound(f.x+dt*f.vx),z:bound(f.z+dt*f.vz)}
+   return {x:bound(f.x+dt*f.vx+jump*f.dashX),z:bound(f.z+dt*f.vz+jump*f.dashZ)}
   })
   // Remove only the inward part of each step. A stationary opponent keeps
   // their position and a glancing step can continue around them.
@@ -163,12 +187,18 @@ export class Boxing{
    const dx=x-f.x,dz=z-f.z,d=Math.hypot(dx,dz)
    f.x=x;f.z=z
    const weight=clip(d/Math.max(dt*1.6,1e-8))
+   const speed=Math.max(dt*3.22,d*.46,1e-8)
+   const brake=clip(Math.hypot(f.leanX,f.leanZ)-d/speed)
+   f.plant=Math.max(brake,f.plant*Math.exp(-dt*15))
+   const response=1-Math.exp(-dt*(brake>.25?26:17))
+   f.leanX+=(dx/speed-f.leanX)*response;f.leanZ+=(dz/speed-f.leanZ)*response
    f.walk+=(weight-f.walk)*(1-Math.exp(-dt*22))
    if(d<1e-7)return
    f.stepX=dx/d;f.stepZ=dz/d
    const step=Math.floor(f.stride)
-   f.stride+=d/(.51*(this.profiles[i].scale??1))
-   if(Math.floor(f.stride)!==step&&f.walk>.38)this.onImpact?.({type:'step',side:i,force:.23,at:this.time})
+   const quick=this.time-f.dash<dashTime
+   f.stride+=d/((quick?.72:.51)*(this.profiles[i].scale??1))
+   if(Math.floor(f.stride)!==step&&f.walk>.38)this.onImpact?.({type:'step',side:i,force:quick?.55:.26,at:this.time})
   })
  }
  get state(){return this.time<0?'ready':this.finish===null?'fight':'end'}
@@ -260,7 +290,7 @@ export class Boxing{
     if(t>=f.since+f.span){f.move='Guard';f.dam=0}
     const cover=f.blocking&&this.profiles[i].perk==='defense'
     if(cover)trigger(this,i)
-    f.stamina=clip(f.stamina+d*(f.blocking?-(cover?.052:.104)/tank:(t>f.cool?.34:.042)*tank))
+    f.stamina=clip(f.stamina+d*(f.blocking?-(cover?.052:.104)/tank:(t>f.cool&&t-f.dash>=dashTime?.34:.042)*tank))
     if(!f.stamina&&f.blocking){f.held=f.blocking=false;f.cool=t+.51;this.say(f,'防守耗尽')}
    }
    // Resolve simultaneous strikes in one simulation step before checking a KO.

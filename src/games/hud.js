@@ -140,7 +140,7 @@ export function dashboard(input){
    const stick=pads[i].stick.firstChild
    stick.style.transform='translate('+f.dx*72+'%,'+f.dz*72+'%)'
    const range=m.gap>m.reach('Cross')?'靠近对手':m.gap>m.reach('Jab')?'重拳距离':'刺拳距离'
-   const help=t<0?'按住方向移动':f.until>t?f.notice:f.blocking?'防守中':f.stamina<.17?'体力不足':counter?'立即反击':range
+   const help=t<0?'连按方向快步':f.until>t?f.notice:f.blocking?'防守中':f.stamina<.17?'体力不足':counter?'立即反击':range
    keys(i,[counter?'反击':'刺拳','防守',counter?'反击':'重拳'],help,counter?[0,2]:[],f.blocking||f.evade>t?1:-1,f.stamina)
   }
  }
