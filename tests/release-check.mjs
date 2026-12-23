@@ -20,8 +20,15 @@ try{
  await p.clock.install({time:t})
  const response=await p.goto(entry.href,{timeout:150000})
  if(!local)assert(response.ok(),response.status().toString())
- const data=local?readFileSync(entry):await response.body()
- assert.equal(hash(data),hash(readFileSync(src)))
+ // Chromium can evict this 60 MiB document from its inspector cache before
+ // the page finishes loading. Hash the browser's HTTP cache copy in place.
+ const digest=local?hash(readFileSync(entry)):await p.evaluate(async()=>{
+  const file=await fetch(location.href,{cache:'force-cache'})
+  if(!file.ok)throw Error('HTTP '+file.status)
+  const bytes=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
+  return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')
+ })
+ assert.equal(digest,hash(readFileSync(src)))
  await p.waitForSelector('#loading',{state:'hidden',timeout:60000})
  await p.evaluate(()=>document.fonts.ready)
  await p.clock.pauseAt(new Date(+t+180000))
@@ -65,5 +72,5 @@ try{
  await click('#leave')
  assert(await p.isVisible('#play'))
  assert.deepEqual(errors,[])
- console.log('PASS',local?'offline file':'GitHub Pages',hash(data),'original logo, 50 portraits, touch input, pause/resume, eight events, podium, return')
+ console.log('PASS',local?'offline file':'GitHub Pages',digest,'original logo, 50 portraits, touch input, pause/resume, eight events, podium, return')
 }finally{await b.close()}

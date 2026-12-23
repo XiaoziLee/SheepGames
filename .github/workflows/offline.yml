@@ -1,0 +1,82 @@
+name: Prepare offline ZIP
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of an existing draft release
+        type: string
+        required: true
+      html_sha256:
+        description: SHA-256 of the tested index.html
+        type: string
+        required: true
+      guide_sha256:
+        description: SHA-256 of the tested Chinese instructions
+        type: string
+        required: true
+      timestamps:
+        description: Optional original ZIP timestamps for the HTML and guide (YYYYMMDDhhmmss,YYYYMMDDhhmmss)
+        type: string
+        required: false
+
+permissions: {}
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Read the published game and the tagged guide
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git init -q
+          git fetch --no-tags --depth 1 "https://github.com/$GH_REPO.git" \
+            refs/heads/gh-pages:refs/remotes/origin/gh-pages \
+            "refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
+          git show refs/remotes/origin/gh-pages:index.html > index.html
+          git show "refs/tags/$RELEASE_TAG:发行/羊羊运动会/玩法说明.txt" > 玩法说明.txt
+      - name: Verify both files and check the archive after compression
+        env:
+          HTML_DIGEST: ${{ inputs.html_sha256 }}
+          GUIDE_DIGEST: ${{ inputs.guide_sha256 }}
+          ZIP_TIMES: ${{ inputs.timestamps }}
+        shell: python
+        run: |
+          import datetime, hashlib, os, pathlib, zipfile
+          names = ['index.html', '玩法说明.txt']
+          keys = ['HTML_DIGEST', 'GUIDE_DIGEST']
+          times = os.environ['ZIP_TIMES'].split(',') if os.environ['ZIP_TIMES'] else []
+          if times:
+              assert len(times) == len(names)
+              for name, raw in zip(names, times):
+                  dt = datetime.datetime.strptime(raw, '%Y%m%d%H%M%S').replace(tzinfo=datetime.timezone.utc)
+                  os.utime(name, (dt.timestamp(), dt.timestamp()))
+          archive = pathlib.Path('SheepGames-50.zip')
+          prefix = '羊羊运动会-50人试玩/'
+          with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+              for name, key in zip(names, keys):
+                  data = pathlib.Path(name).read_bytes()
+                  assert hashlib.sha256(data).hexdigest() == os.environ[key], name
+                  print(name, len(data), os.environ[key])
+                  z.write(name, prefix + name)
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None and len(z.namelist()) == 2
+              for name, key in zip(names, keys):
+                  assert hashlib.sha256(z.read(prefix + name)).hexdigest() == os.environ[key]
+          print(archive, archive.stat().st_size, hashlib.sha256(archive.read_bytes()).hexdigest())
+      - name: Attach to draft without overwriting or publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" = true
+          gh release upload "$RELEASE_TAG" 'SheepGames-50.zip#羊羊运动会 · 50 人离线试玩包'
