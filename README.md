@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="#第一场游泳">第一场游泳</a>　·　<a href="#双人同屏">双人同屏</a>　·　<a href="#八项挑战赛">八项挑战赛</a>　·　<a href="#本地开发">本地开发</a>
+  <a href="#第一场游泳">第一场游泳</a>　·　<a href="#双人同屏">双人同屏</a>　·　<a href="#八项挑战赛">八项挑战赛</a>　·　<a href="#开发说明">开发说明</a>
 </p>
 
 <p align="center">
@@ -93,7 +93,10 @@
 
 [完整玩法与特长说明](docs/controls.txt) · [切换到晚霞场馆](https://xiaozilee.github.io/SheepGames/#dusk) · [版本记录](https://github.com/XiaoziLee/SheepGames/releases)
 
-## 本地开发
+## 开发说明
+
+<details>
+<summary><strong>构建、试玩与打包</strong></summary>
 
 <img src="docs/badges/javascript.svg" alt="JavaScript"> <img src="docs/badges/html.svg" alt="HTML5"> <img src="docs/badges/css.svg" alt="CSS"> <img src="docs/badges/node.svg" alt="Node.js 24+"> <img src="docs/badges/vite.svg" alt="Vite 8.4"> <img src="docs/badges/playwright.svg" alt="Playwright 1.65">
 
@@ -103,10 +106,13 @@
 npm ci
 npm run build
 npm test
-npm run dev
 ```
 
-本地预览地址为 [127.0.0.1:5188](http://127.0.0.1:5188/)。构建脚本将场馆、50 个轻量 GLB、动作、字体与程序写入 `dist/SheepGames/index.html`。安装 Python 3 后，运行 `npm run pack:game` 可核对模型并生成 `dist/SheepGames-50.zip`。解压后的 `SheepGames` 目录里有游戏入口 `index.html` 和中文玩法说明 `controls.txt`。
+构建完成后，双击 `dist/SheepGames/index.html` 即可试玩。也可以运行 `npm run dev`，按终端提示打开预览。
+
+如需生成离线包，安装 Python 3 后运行 `npm run pack:game`。脚本会核对模型并生成 `dist/SheepGames-50.zip`。
+
+</details>
 
 <details>
 <summary><strong>浏览器测试与源码导览</strong></summary>

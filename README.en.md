@@ -94,6 +94,9 @@ Choose **比赛项目** and **八项挑战赛**. Keep the same two athletes thro
 
 ## Development
 
+<details>
+<summary><strong>Build, play and package the game</strong></summary>
+
 <img src="docs/badges/javascript.svg" alt="JavaScript"> <img src="docs/badges/html.svg" alt="HTML5"> <img src="docs/badges/css.svg" alt="CSS"> <img src="docs/badges/node.svg" alt="Node.js 24+"> <img src="docs/badges/vite.svg" alt="Vite 8.4"> <img src="docs/badges/playwright.svg" alt="Playwright 1.65">
 
 Use Node.js 24 or newer. Run these commands at the repository root.
@@ -102,10 +105,13 @@ Use Node.js 24 or newer. Run these commands at the repository root.
 npm ci
 npm run build
 npm test
-npm run dev
 ```
 
-Open [127.0.0.1:5188](http://127.0.0.1:5188/). The build embeds the stadium, all 50 lightweight GLBs, motion data, font and code in `dist/SheepGames/index.html`. With Python 3 installed, `npm run pack:game` verifies the models and creates `dist/SheepGames-50.zip`. The extracted `SheepGames` folder contains the game in `index.html` and the Chinese instructions in `controls.txt`.
+Open `dist/SheepGames/index.html` to play the built game. To preview it through the development server, run `npm run dev` and follow the instructions in your terminal.
+
+To create an offline copy, install Python 3 and run `npm run pack:game`. The script verifies the models and writes `dist/SheepGames-50.zip`.
+
+</details>
 
 <details>
 <summary><strong>Browser tests and source map</strong></summary>
