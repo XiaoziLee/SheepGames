@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>羊羊运动会 · 单人挑战与双人同屏</title><style>/*STYLE*/</style></head>
+<body data-view="boot">
+<canvas id="stage" aria-label="可拖动的三维运动场"></canvas>
+<header>
+ <img class="logo" width="819" height="247" alt="羊羊运动会" src="data:image/png;base64,/*TITLE_ART*/">
+ <div id="modes" aria-label="比赛模式"><button id="solo" aria-pressed="true">单人挑战</button><button id="duo" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 20v-2a5 5 0 0 1 10 0v2m0 0v-2a5 5 0 0 1 10 0v2"/></svg>双人同屏</button></div>
+ <div class="extras"><button id="back"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-8-8 8 8 8"/></svg>返回选人</button>
+ <button id="browse">逛场馆</button><button id="timeOfDay" aria-label="切换灯光"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg><span>日光</span></button>
+ <button id="tip" aria-label="说明">?</button></div></header>
+<div id="menu"><nav><button data-cam="0" class="on">全场</button><button data-cam="1">弯道</button><button data-cam="2">起点</button><button data-cam="3">终点</button><button data-cam="4">看台</button><button data-cam="5">入口</button></nav>
+ </div>
+<section id="lineup"><div id="duel"><button id="human"></button><button id="compare" aria-label="对比选手属性和特长" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M5 19v-7m7 7V5m7 14V9"/></svg>属性</button><button id="cpu"></button></div><nav id="teams" aria-label="选择队伍"></nav><div id="roster"></div>
+ <div class="entries"><button id="drill"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2"/><path d="m4 10 5-3 5 2 4 4 3-1m-8-4-4 7H3m7-1 5 3-1 5"/></svg>动作练习</button><button id="play">游泳 50 米 <svg viewBox="0 0 24 24"><path d="m5 5 7 7-7 7m8-14 7 7-7 7"/></svg></button><button id="sports"><svg viewBox="0 0 24 24"><path d="M6 4h12v5a6 6 0 1 1-12 0zm6 11v5m-5 1h10M6 6H2q0 6 5 6m11-6h4q0 6-5 6"/></svg>比赛项目</button></div></section>
+<section id="practice">
+ <div id="rowTop"><select id="actor" aria-label="练习选手"></select><div id="cats"></div></div>
+ <div id="clips"></div>
+ <div id="scrub"><button id="motionPause">暂停</button><input id="seek" type="range" aria-label="动作进度" min="0" max="1000" value="0"><button id="beat">击球</button><button id="speed">1×</button><button id="resetView">正面</button></div>
+</section>
+<div id="hint">拖动旋转 · 滚轮或双指缩放</div>
+<div class="hud" id="hud" hidden>
+ <div id="deckCut" aria-hidden="true"></div>
+ <div id="split" hidden><b></b><b></b></div>
+ <div id="scorebar">
+  <div class="teamLine"><img alt=""><div><b></b><div><i></i></div></div></div>
+  <div id="readout"><b id="dist"></b><div id="meter"><div></div><b id="p1"></b><b id="p2"></b></div><span id="timer"></span></div>
+  <div class="teamLine"><img alt=""><div><b></b><div><i></i></div></div></div>
+  <button id="pause" aria-label="暂停比赛"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></svg></button>
+ </div>
+ <div id="counter"></div>
+ <div id="deck"><div id="timing" hidden><div id="trackBar"><i id="zone"></i><i id="sweet"></i><b id="needle"></b></div></div>
+ <div id="controllers"></div></div>
+</div>
+<dialog id="skills" aria-labelledby="compareTitle">
+ <div class="choiceHead"><h2 id="compareTitle">选手对比</h2><button id="closeSkills" aria-label="返回选人">×</button></div>
+ <div id="portraits"></div><div id="ratings"></div>
+ <div id="abilities"></div>
+ <div class="skillFoot">角色经历参考羊羊百科。能力和特长按游戏设计，每项满分 10，身高以喜羊羊为 100。</div>
+</dialog>
+<dialog id="choose">
+ <div class="choiceHead"><h2>比赛项目</h2><button id="mute">音效开</button><button id="exit" aria-label="关闭">×</button></div>
+ <button id="series"><svg viewBox="0 0 24 24"><path d="M6 4h12v5a6 6 0 1 1-12 0zm6 11v5m-5 1h10M6 6H2q0 6 5 6m11-6h4q0 6-5 6"/></svg>八项挑战赛 <small>八项累计胜场</small><b>开始 ›</b></button>
+ <div id="options"></div>
+ <div class="keyText">用 A、S、D 或方向键，也可以点按屏幕按钮</div>
+ <div id="pair" class="trial">单人挑战</div>
+</dialog>
+<section id="awards" hidden>
+ <div id="outcome"><span>羊羊运动会 · 八项挑战赛</span><h2 id="champion"></h2></div>
+ <div id="reward"><div id="breakdown"></div><div class="foot"><button id="leave">返回选人</button><button id="replay">再战八项</button></div></div>
+</section>
+<dialog id="box"><h2 id="label"></h2><p id="copy"></p><div class="foot"><button id="home">返回选人</button><button id="again">继续</button></div></dialog>
+<p id="loading">正在搭建运动场…</p>
+<script id="models" type="application/json">/*MODELS*/</script>
+<script>/*JS*/</script>
+</body></html>

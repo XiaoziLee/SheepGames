@@ -1,0 +1,348 @@
+import {depthLens} from './focus.js'
+import {Festival,festivalEvents} from './festival.js'
+import {festivalStage,swimmingFrame} from './aquatics.js'
+import {athletics,timber,entranceGlass} from './surfaces.js'
+import {T,V,PI,clamp,ball,batch,group,paint} from '../kit.js'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {field,crowd} from '../field.js'
+import {outdoors} from '../valley.js'
+import {arena} from '../arena.js'
+import {daylightRig} from './lighting.js'
+import {landmarks} from '../landmarks.js'
+import {makeCast} from './cast.js'
+import {selection} from './selection.js'
+import {Track,Boxing,events,Rally} from './rules.js'
+import {dashboard} from './hud.js'
+import {bindInput} from './input.js'
+import {ceremony} from '../podium.js'
+import {runnerFrame} from './scale.js'
+import {competition} from './sports.js'
+
+import {lobby,unlock,sound,record} from './lobby.js'
+
+const $=id=>document.getElementById(id)
+async function boot(){
+const canvas=$('stage'),scene=new T.Scene(),camera=new T.PerspectiveCamera(37,1,.12,540)
+let renderer
+try{
+ renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false})
+}catch(err){
+ $('loading').textContent='需要支持 WebGL 2 的浏览器才能运行，请开启硬件加速后重新打开。'
+ $('menu').hidden=$('hint').hidden=$('tip').hidden=true
+ throw err
+}
+renderer.toneMapping=T.NeutralToneMapping
+renderer.toneMappingExposure=1.0
+const twilight={value:0},waterClock={value:0}
+const light=daylightRig(scene,renderer,twilight)
+const controls=new OrbitControls(camera,canvas)
+controls.enableDamping=true;controls.dampingFactor=.12;controls.enablePan=false
+controls.maxPolarAngle=PI*.493;controls.minDistance=3;controls.maxDistance=395
+controls.addEventListener('start',()=>{
+ $('hint').style.opacity='0'
+ for(const b of cams)b.classList.remove('on')
+})
+const firstProp=scene.children.length
+const clouds=group(scene)
+for(let i=0;i<15;i++){
+ const a=i*2.4
+ const p=group(clouds,Math.cos(a)*102,23+i%5*4,Math.sin(a)*102)
+ p.rotation.y=PI/2-a
+ for(let k=-2;k<=2;k++)ball(p,paint('#fffef4','lit'),k*3.8,-k*k*.65,0,6,5-.52*k*k,3.7,12)
+}
+batch(clouds)
+outdoors(scene,{time:waterClock,dusk:twilight,timber});field(scene,athletics());crowd(scene)
+const balloons=landmarks(scene)
+const venue=arena(scene,entranceGlass)
+light.stadium()
+const params=new URLSearchParams(location.search)
+const data=JSON.parse($('models').textContent)
+$('models').remove()
+const stadium=scene.children.slice(firstProp).filter(o=>o.visible)
+const cast=await makeCast(scene,renderer,data,i=>{$('loading').textContent='选手入场中　'+i+' / '+data.length},twilight)
+const players=[]
+let team,opponent
+const colors=['#087abc','#db4551']
+function change(a,b){
+ team=a.name;opponent=b.name
+ $('pair').textContent=(document.body.classList.contains('duo')?'蓝方 · '+team+'　　 红方 · ':'我方 · '+team+'　　 电脑 · ')+opponent
+ $('p1').style.background=colors[0];$('p2').style.background=colors[1]
+}
+let night=false
+function daylight(dusk){
+ night=dusk
+ $('timeOfDay').setAttribute('aria-pressed',String(night))
+ $('timeOfDay').querySelector('span').textContent=night?'晚霞':'日光'
+ light.toggle(night,clouds,venue.lamps)
+}
+$('timeOfDay').onclick=()=>daylight(!night)
+daylight(location.hash==='#dusk')
+const cams=[...document.querySelectorAll('[data-cam]')]
+let shot=0,aspect=1,mode='preview',race=new Track(),lastFrame=0,prev=0
+const lineup=selection(cast,players,camera,controls,focus,select,change,cast[Number(params.get('player')??8)]?.id??0)
+const lens=depthLens(scene,renderer,camera,controls.target)
+const stage=festivalStage(scene,lens.env,players,camera,twilight,stadium,focus)
+const sports=competition(scene,players,focus,cast)
+sports.select('sprint')
+const tour=['sprint','bird','swim','volley','dive','lap','boxer','gym']
+let results=null,podium,podiumWinner=-1
+function startTour(){
+ $('choose').close()
+ $('awards').hidden=true
+ if(podium)podium.root.visible=false
+ results=[]
+ start(tour[0])
+}
+function celebrate(){
+ parallel=null;split.hidden=true
+ dialog.close()
+ mode='awards';$('hud').hidden=true;$('awards').hidden=false
+ match=null;sports.select('sprint')
+ const wins=results.filter(v=>v===0).length,losses=results.filter(v=>v===1).length
+ podiumWinner=wins===losses?-1:wins>losses?0:1
+ balloons.update(wins+' / '+tour.length)
+ podium??=ceremony(scene,players,focus)
+ set($('champion'),wins===losses?'双方平手！':lineup.duo?(wins>losses?team:opponent)+'夺冠！':wins===tour.length?'八项全胜！':wins>losses?team+'夺冠！':'获得亚军')
+ const tiles=results.map((win,i)=>{
+  const row=document.createElement('span')
+  row.className=win===0?'won':win===1?'redWin':''
+  row.textContent=['短跑','羽毛球','游泳','排球','跳水','环跑','拳击','体操'][i]+(win===-1?' 平':lineup.duo?(win?' 红':' 蓝'):win?' ×':' ✓')
+  return row
+ })
+ $('breakdown').replaceChildren(...tiles)
+ sound(wins>losses||lineup.duo?'win':'loss')
+}
+$('series').onclick=startTour
+$('leave').onclick=back;$('replay').onclick=startTour
+let idleFrame=false
+let clock=0,kind='sprint',match=null
+const game=()=>match||race
+function focus(position,target,fov){
+ camera.fov=fov;camera.position.copy(position);camera.lookAt(target)
+ controls.target.copy(target);camera.updateProjectionMatrix()
+}
+function overhead(){
+ const narrow=aspect<1.1
+ const dist=narrow?Math.max(171,136/aspect):Math.max(166,262/aspect)
+ const v=(narrow?V(1,1.04,.16):V(.27,.85,1)).setLength(dist)
+ const at=V(0,narrow?-5:-2,0)
+ focus(v.add(at),at,narrow?49:37)
+}
+function select(i){
+ shot=i
+ cams.forEach((b,k)=>{b.classList.toggle('on',i===k);b.setAttribute('aria-pressed',String(i===k))})
+ $('hint').style.opacity=1
+ // Reset any pending orbit motion before setting a new viewpoint.
+ controls.enableDamping=false;controls.update();controls.enableDamping=true
+ const phone=aspect<.93
+ if(!i)overhead()
+ if(i===1)focus(V(29,phone?57:46,17),V(45,0,6),phone?58:43)
+ if(i===2)focus(V(-20.32,2.26,29.52),V(-24.94,1.23,24),phone?65:34)
+ if(i===3)focus(V(31.9,5.34,30.4),V(24.65,.32,23.83),phone?64:44)
+ if(i===4)focus(V(-3,11,20),V(-3,8,-36),phone?66:41)
+ if(i===5)focus(V(5,7,phone?92:76),V(0,4.88,45),phone?61:39)
+ controls.update()
+}
+cams.forEach((b,i)=>b.addEventListener('click',()=>select(i)))
+function resize(){
+ aspect=camera.aspect=innerWidth/innerHeight
+ renderer.setPixelRatio(Math.max(.83,Math.min(Math.max(1.42,devicePixelRatio),2.36,Math.sqrt(4410000/(innerWidth*innerHeight)))))
+ renderer.setSize(innerWidth,innerHeight,false)
+ if(mode==='awards')podium.frame(clock,aspect,podiumWinner===0,podiumWinner===-1)
+ else if(mode==='preview'){if(lineup.view==='arena')select(shot);else lineup.face()}
+ else track()
+ camera.updateProjectionMatrix()
+}
+const lenses=[camera.clone(),camera.clone()],split=$('split')
+let parallel=null
+function track(){
+ if(match?.festival)return
+ if(match)return sports.matchCamera(kind,aspect)
+ const layout=sports.trackCamera(race,aspect)
+ const useSplit=parallel?layout.gap>12.9||layout.height>14.95:layout.gap>15.7||layout.height>17.5
+ parallel=useSplit?layout.lanes:null
+ split.hidden=!parallel
+ if(parallel)race.distance.forEach((d,i)=>set(split.children[i],players[i].name+'　'+Math.floor(d)+' 米'))
+}
+function render(){
+ const dist=parallel?11:camera.position.distanceTo(controls.target)
+ const closeup=['home','practice'].includes(lineup.view)
+ scene.fog.near=closeup?11:mode==='preview'?Math.max(79,dist-18):dist+4
+ scene.fog.far=scene.fog.near+(closeup?72:mode==='preview'?night?145:173:94)
+ if(match?.festival||closeup){
+  scene.fog.near=closeup?9.7:dist+1
+  scene.fog.far=scene.fog.near+(closeup?33:39)
+ }
+ if(!parallel)return lens.draw(camera,!!match?.festival||closeup,closeup)
+ const stacked=aspect<1,w=innerWidth,h=innerHeight
+ const cut=Math.floor((stacked?h:w)*.5)
+ const regions=stacked?[[0,cut,w,h-cut],[0,0,w,cut]]:[[0,0,cut,h],[cut,0,w-cut,h]]
+ const update=renderer.shadowMap.autoUpdate
+ renderer.setScissorTest(true)
+ for(const [i,rect] of regions.entries()){
+  const frame=match?.swimming?swimmingFrame:runnerFrame
+  frame(lenses[i],parallel[i],rect[2]/rect[3],stacked,i)
+  renderer.setViewport(...rect);renderer.setScissor(...rect)
+  lens.draw(lenses[i],!!match?.festival,false)
+  renderer.shadowMap.autoUpdate=false
+ }
+ renderer.shadowMap.autoUpdate=update
+ renderer.setScissorTest(false);renderer.setViewport(0,0,w,h)
+}
+const set=(obj,msg)=>{if(obj.textContent!==msg)obj.textContent=msg}
+const dash=dashboard(press)
+const controlsIn=bindInput(canvas,()=>lineup.duo,()=>mode==='running',press,()=>mode==='paused'||mode==='result'?resume():pause())
+function running(on){
+ parallel=null;split.hidden=true
+ $('hud').hidden=!on
+ for(const el of [document.querySelector('header'),$('menu'),$('hint')])el.hidden=on
+ lineup.show(on?'live':'home')
+ if(on)controls.enabled=false
+ canvas.style.cursor=on?'default':''
+}
+const dialog=$('box')
+function message(title,desc,next){
+ set($('label'),title);set($('copy'),desc)
+ set($('again'),next)
+ set($('home'),results?'退出挑战':'返回选人')
+ $('home').hidden=mode==='preview'
+ dialog.showModal()
+ $('again').focus({preventScroll:true})
+}
+function start(next='sprint'){
+ unlock();dialog.close()
+ kind=next
+ const profiles=players.map(p=>p.profile)
+ race=new Track(kind==='lap',lineup.duo,profiles)
+ match=festivalEvents[kind]?new Festival(kind,lineup.duo,profiles):kind==='sprint'||kind==='lap'?null:kind==='boxer'?new Boxing(lineup.duo,Math.random,profiles):new Rally(kind,lineup.duo,Math.random,profiles)
+ sports.select(match?.festival?'sprint':kind)
+ light.shadow.needsUpdate=true
+ balloons.update(kind==='lap'?'400 m':match?'CUP':'100 m')
+ controlsIn.clear()
+ dash.reset(game(),players)
+ running(true);mode='running';prev=performance.now()
+ idleFrame=false;dash.draw(game(),players);track()
+}
+function back(){
+ if(podium)podium.root.visible=false
+ $('awards').hidden=true;results=null
+ dialog.close()
+ race=new Track();match=null;kind='sprint';mode='preview';running(false)
+ sports.select('sprint');balloons.update('100 m')
+ light.shadow.needsUpdate=true
+ lineup.face()
+}
+function finish(){
+ mode='result'
+ const m=game(),w=m.winner,tie=w===-1,local=lineup.duo
+ const champion=tie?'平局':players[w].name+'获胜！'
+ const title=events[kind].title
+ const fmt=i=>race.times[i]===null?race.distance[i].toFixed(1)+' 米':race.times[i].toFixed(2)+' 秒'
+ const summary=m.swimming?title+'　'+players.map((p,i)=>p.name+' '+m.scores[i].toFixed(2)+' 秒').join('　'):m.festival?title+'　'+[team,opponent].map((n,i)=>n+' '+m.scores[i]+' 分（'+m.sideState[i].totals.join(' + ')+'）').join('\n'):match?title+'　'+team+' '+m.scores.join(' 比 ')+' '+opponent:title+'　'+team+' '+fmt(0)+'　'+opponent+' '+fmt(1)
+ const detail=local?(m.best?'最长对打 '+m.best+' 拍':'蓝方与红方同屏对战'):record(kind,w===0,m.swimming?m.scores[0]:match?undefined:race.times[0])
+ sound(w===0||local?'win':'loss')
+ if(results){
+  results.push(w)
+  const next=tour[results.length],wins=results.filter(v=>v===0).length,losses=results.filter(v=>v===1).length
+  message('第 '+results.length+' 项 · '+champion,summary+'\n'+detail+'\n累计胜场　蓝方 '+wins+'　红方 '+losses+(next?'\n\n下一项 · '+events[next].title+'\n'+events[next].how:'\n八项比赛已结束。'),next?'下一项':'去领奖')
+  return
+ }
+ message(champion,summary+'\n'+detail+'\n\n'+events[kind].how,'再来一场')
+}
+function tick(now){
+ if(mode!=='running')return
+ const dt=Math.max(0,(now-prev)*.001)
+ prev=now
+ game().advance(dt);if(game().done)finish()
+}
+function pause(){
+ if(mode!=='running')return
+ tick(performance.now())
+ if(mode!=='running')return
+ controlsIn.clear()
+ for(const f of match?.people||[])f.held=f.blocking=false
+ for(const r of race.runners)r.charge=null
+ for(const i of [0,1])for(const k of [0,1,2])dash.blink(i,k,false)
+ mode='paused'
+ message('比赛暂停',events[kind].how+'\n\n'+keysHelp(),'继续比赛')
+}
+function resume(){
+ if(mode==='result'){
+  if(!results)start(kind)
+  else if(results.length===tour.length)celebrate()
+  else start(tour[results.length])
+  return
+ }
+ if(mode==='paused'){prev=performance.now();mode='running'}
+ dialog.close()
+}
+dialog.oncancel=e=>{e.preventDefault();if(mode==='result')back();else resume()}
+$('play').onclick=()=>start($('play').dataset.event||'swim');$('pause').onclick=pause
+$('home').onclick=back;$('again').onclick=resume
+function keysHelp(){
+ const connected=!$('padStatus').hidden&&$('padStatus').textContent.includes('×')
+ return (connected?'手柄用 ← ↓ → 或面键的左、下、右。开始键暂停或继续。\n':'')+(lineup.duo?'蓝方用 A S D，红方用 ← ↓ →。也可各点一组屏幕按钮。':'左、中、右对应 A S D 或 ← ↓ →，也可直接点按。单人打羽毛球时，上划高远，横划轻吊，下划跳杀。')
+}
+$('tip').onclick=()=>message('怎么玩','选单人挑战或双人同屏，再点蓝方或红方挑选角色。\n\n'+keysHelp()+'\n\n游泳、跳水和体操看下方节拍条，白线到金区时点亮键。\n\n跑步按住中键蓄力，发令松开。球类在绿色区内按键，金色区效果最佳。拳击可随时出拳，按住中键防守。空格暂停查看当前规则。\n\n支持标准映射手柄的方向键，按开始键暂停。','知道了')
+lobby(start)
+function press(i,k,down){
+ if(mode!=='running'||i&&!lineup.duo)return
+ tick(performance.now())
+ if(mode!=='running')return
+ const fx=game().press(i,k,down)
+ if(fx)sound(fx)
+ dash.blink(i,k,down)
+ dash.draw(game(),players)
+}
+addEventListener('keydown',e=>{
+ if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
+ if(mode==='awards'&&e.code==='Escape')return back()
+ if(mode==='paused'&&e.code==='Space'){e.preventDefault();return resume()}
+ if(mode!=='running')return
+ if(e.code==='Escape'||e.code==='Space'){e.preventDefault();return pause()}
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+addEventListener('blur',pause)
+addEventListener('resize',()=>{resize();render()})
+function draw(){
+ controlsIn.poll()
+ const now=performance.now(),dt=Math.min(.1,(now-lastFrame)/1000);lastFrame=now
+ const idle=mode==='paused'||mode==='result'||$('choose').open||$('skills').open||dialog.open
+ if(idle&&idleFrame){requestAnimationFrame(draw);return}
+ idleFrame=idle
+ if(mode!=='paused')clock+=dt
+ waterClock.value=clock
+ if(mode==='preview'){if(lineup.view==='arena')sports.warmup(clock);lineup.animate(dt,clock)}
+ else if(mode==='running'){tick(now);dash.draw(game(),players);track()}
+ else if(mode==='awards')podium.frame(clock,aspect,podiumWinner===0,podiumWinner===-1)
+ balloons.forEach((m,i)=>{m.position.y=m.userData.height+Math.sin(clock*.86+i*1.4)*.49})
+ const festival=!!match?.festival
+ stage.setup(festival?kind:'',mode==='preview'&&['home','practice'].includes(lineup.view),lineup.view==='practice',clock)
+ let surface=mode==='preview'&&lineup.view==='practice'?-.213:mode==='preview'&&lineup.view==='home'?.035:sports.surface
+ if(festival){
+  const shot=stage.draw(match,aspect)
+  surface=shot.floor;parallel=shot.parallel;split.hidden=!parallel
+  if(parallel)for(const [i,p] of players.entries())set(split.children[i],p.name+'　'+Math.floor(match.sideState[i].dist)+' 米')
+ }
+ else if(match)sports.match(match,clock)
+ else if(mode!=='awards'&&mode!=='preview')sports.running(race,clock)
+ for(const a of cast)if(a.root.visible)a.ground(mode==='awards'?a.root.position.y:surface)
+ light.fit(mode,lineup.view,kind,players,camera.position)
+ render()
+ if(params.has('stats'))window.sceneCost={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,mode,kind,view:lineup.view,players:players.map(p=>[p.name,p.clip,p.frame]),phase:match?.phase,state:match?.state,duo:lineup.duo,side:match?.side,high:match?.high,power:match?.power,who:game().winner,time:game().time,beat:match?.festival?match.cue(0):undefined,pose:match?.sideState?.map(s=>[s.dist,s.earned,s.chain]),score:[...(match?.scores??race.distance)]}
+ $('loading').hidden=true
+ requestAnimationFrame(draw)
+}
+lineup.show('home')
+resize()
+if(params.has('clip'))lineup.practice(params.get('clip'))
+else if(Object.hasOwn(events,params.get('event')))start(params.get('event'))
+else if(params.get('start')==='1')start()
+draw()
+
+}
+boot().catch(e=>{
+ console.error(e)
+ $('loading').hidden=false
+ $('loading').textContent='运动场载入失败，请检查浏览器是否开启硬件加速。'+e.message
+})

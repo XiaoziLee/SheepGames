@@ -1,0 +1,65 @@
+import {T,mesh} from '../kit.js'
+
+// Keep the whole silhouettes (including horns, medals and moving fingers)
+// on the sharp pass. Only the far stands and gardens use this soft lens.
+export function depthLens(scene,renderer,main,target){
+ const env=new T.Scene(),sky=scene.children.find(o=>o.material?.uniforms?.uSun)
+ const farSky=sky.clone()
+ env.add(farSky)
+ const lights=scene.children.filter(o=>o.isLight).map(src=>{
+  const clone=src.clone()
+  clone.castShadow=false;env.add(clone)
+  if(clone.target)env.add(clone.target)
+  return {src,clone}
+ })
+ env.fog=new T.Fog(0xafe2f6,8,61)
+ env.environment=scene.environment
+ const tex=new T.WebGLRenderTarget(8,8,{colorSpace:T.SRGBColorSpace,
+   generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,depthBuffer:true})
+ const u={sky:{value:tex.texture},size:{value:new T.Vector2()}}
+ const panel=mesh(scene,new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+  depthTest:false,depthWrite:false,toneMapped:false,uniforms:u,
+  vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+  fragmentShader:`varying vec2 st;uniform vec2 size;uniform sampler2D sky;
+  void main(){
+    vec3 sum=textureLod(sky,st,1.2).rgb*.20;
+    for(int i=0;i<8;i++){
+     float a=float(i)*.785398;
+     sum+=textureLod(sky,st+vec2(cos(a),sin(a))*size,1.2).rgb*.10;
+    }
+    gl_FragColor=vec4(sum,1.);
+    #include <colorspace_fragment>
+  }`
+ }))
+ panel.frustumCulled=false;panel.renderOrder=-500;panel.visible=false
+ const backgroundLens=new T.PerspectiveCamera()
+ function draw(camera,active,home){
+  sky.visible=!active
+  panel.visible=active
+  if(active){
+   for(const {src,clone} of lights){
+    clone.position.copy(src.position)
+    if(clone.target)clone.target.position.copy(src.target.position)
+    clone.color.copy(src.color);clone.intensity=src.intensity
+    if(src.groundColor)clone.groundColor.copy(src.groundColor)
+   }
+   env.fog.color.copy(scene.fog.color);env.environmentIntensity=scene.environmentIntensity
+   const f=home?0:Math.min(18,camera.position.y)
+   env.fog.near=home?12:8+f;env.fog.far=home?52:60+f
+   const w=innerWidth,h=innerHeight,k=Math.min(.51,870/Math.max(w,h))
+   tex.setSize(Math.max(8,Math.round(w*k)),Math.max(8,Math.round(h*k)))
+   u.size.value.set((home?2.43:1.89)/tex.width,(home?2.43:1.89)/tex.height)
+   const update=renderer.shadowMap.autoUpdate,need=renderer.shadowMap.needsUpdate
+   renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false
+   backgroundLens.copy(camera)
+   if(!home){
+    backgroundLens.near=main===camera?Math.max(.3,camera.position.distanceTo(target)-4.1):.3
+    backgroundLens.updateProjectionMatrix()
+   }
+   renderer.setRenderTarget(tex);renderer.render(env,backgroundLens);renderer.setRenderTarget(null)
+   renderer.shadowMap.autoUpdate=update;renderer.shadowMap.needsUpdate=need
+  }
+  renderer.render(scene,camera)
+ }
+ return {env,draw}
+}
