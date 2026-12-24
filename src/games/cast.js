@@ -1,5 +1,7 @@
 import {athletes} from './athletes.js'
 import {boxingRig} from './ringside.js'
+import {sculptModel} from './forms.js'
+import {acting,attachMotion} from './acting.js'
 import {sizes} from './scale.js'
 import {dress,cartoon} from './fabric.js'
 import {T,PI,V,group,blob,clamp} from '../kit.js'
@@ -29,6 +31,7 @@ export async function makeCast(scene,renderer,data,progress,twilight){
   const blobStream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
   const glb=await new Response(blobStream).arrayBuffer()
   const {scene:model,animations}=await loader.parseAsync(glb,'')
+  sculptModel(model,athletes[meta.key])
   const gloves=[]
   const root=group(studio);root.add(model);model.rotation.y=PI*.5
   root.name=meta.name
@@ -51,28 +54,29 @@ export async function makeCast(scene,renderer,data,progress,twilight){
   }
   const moving=['Ball','Shuttle'].map(name=>({node:model.getObjectByName(name),scale:V(1,1,1)}))
   const rig=boxingRig(model)
-  let current='',previous='',change=0,hidden=false
+  const performer=acting(model,rig,meta)
+  attachMotion(model,performer)
+  let current='',hidden=false,fraction=0,sampled=false,frameState
   // Normalised phase is controlled by race distance, rally time or the scrubber.
   function sample(k,p,t=0,practice=false){
    rig.reset()
    if(hidden)for(const a of moving)a.node.scale.copy(a.scale)
    if(k!==current){
-    if(previous)actions[previous].stop()
-    if(current&&!practice&&t>0&&info[current].category===info[k].category){
-     previous=current;change=t
-    }else{previous='';mixer.stopAllAction()}
+    if(current)actions[current].stop()
     current=k;actions[k].reset().play()
    }
-   const a=actions[k],w=previous?clamp((t-change)/.09):1
-   if(previous){
-    if(w>=1||practice||t<change){actions[previous].stop();previous=''}
-    else actions[previous].setEffectiveWeight(1-w)
-   }
-   a.time=Math.min(a.getClip().duration-1e-6,clamp(p)*a.getClip().duration)
-   a.setEffectiveWeight(previous?w:1)
+   const a=actions[k]
+   fraction=clamp(p);sampled=true
+   a.time=Math.min(a.getClip().duration-1e-6,fraction*a.getClip().duration)
    mixer.update(0)
    hidden=!practice
    if(hidden)for(const e of moving){e.scale.copy(e.node.scale);e.node.scale.setScalar(.00001)}
+  }
+  function perform(t,match,i,owner,target,practice=false){
+   if(!sampled)return
+   const row=info[current]
+   frameState=performer.act({key:current,t,phase:fraction,beat:row.beat/row.frames,match,i,id,owner,target,practice})
+   sampled=false
   }
   for(const [k,row] of Object.entries(info)){
    if(!['排球','羽毛球'].includes(row.category))continue
@@ -146,7 +150,7 @@ export async function makeCast(scene,renderer,data,progress,twilight){
    else play('Clap',t)
   }
   cast.push({...meta,profile,id,root,model,info,get portrait(){return portraits[cartoon.value]},sample,play,pose,equip,ground,rig,
-   get clip(){return current},
+   perform,get expression(){return frameState},get clip(){return current},
    contact(k){return offset[k].clone().multiplyScalar(model.scale.x).applyQuaternion(model.quaternion)},
    get frame(){return Math.round(actions[current].time*30)}
   })

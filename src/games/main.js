@@ -402,11 +402,18 @@ function paintScene(){
  }
  else if(match)sports.match(match,clock)
  else if(mode!=='awards'&&mode!=='preview')sports.running(race,clock)
- for(const a of cast)if(a.root.visible)a.ground(mode==='awards'?a.root.position.y:surface)
+ const practice=mode==='preview'&&lineup.view==='practice'
+ const live=practice?lineup.rehearsal:mode==='preview'||mode==='awards'?null:game()
+ for(const a of cast)if(a.root.visible){
+  const i=sports.actorIndex(a)
+  a.perform(live?.time??clock,live,i,live??(mode==='awards'?mode:lineup.view),sports.lookAt(i,live),practice)
+  a.ground(mode==='awards'?a.root.position.y:surface)
+ }
  light.fit(mode,lineup.view,kind,players,camera.position)
  render()
  if(params.has('stats'))window.sceneCost={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,mode,kind,view:lineup.view,players:players.map(p=>[p.name,p.clip,p.frame]),phase:match?.phase,state:match?.state,duo:lineup.duo,side:match?.side,high:match?.high,power:match?.power,who:game().winner,time:game().time,beat:match?.festival?match.cue(0):undefined,pose:match?.sideState?.map(s=>[s.dist,s.earned,s.chain]),score:[...(match?.scores??race.distance)]}
  $('loading').hidden=true
+ if(params.has('stats'))window.sceneCost.acting=players.map(p=>p.expression)
  if(params.has('stats')&&match?.kind==='boxer')window.sceneCost.boxers=match.people.map(({x,z,move,stride,blocking,dash})=>({x,z,move,stride,blocking,dash}))
 }
 lineup.show('home')

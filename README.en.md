@@ -73,11 +73,18 @@ Choose **八项挑战赛** to compete in all eight events with the same two athl
 <p align="center">
   <a href="https://xiaozilee.github.io/SheepGames/?player=8&amp;event=swim"><img src="docs/screens/swim.jpg" width="49%" alt="Taking a breath"></a>
   <a href="https://xiaozilee.github.io/SheepGames/?player=10&amp;event=gym"><img src="docs/screens/beam.jpg" width="49%" alt="Balancing on the beam"></a>
+  <br>
+  <a href="https://xiaozilee.github.io/SheepGames/?player=4&amp;event=boxer"><img src="docs/screens/boxing.jpg" width="49%" alt="Counterpunch after a dodge"></a>
+  <a href="https://xiaozilee.github.io/SheepGames/?player=4&amp;event=volley"><img src="docs/screens/volley.jpg" width="49%" alt="Preparing for a spike"></a>
 </p>
 
 ## Athletes and practice
 
-Open **属性** to compare speed, strength, stamina, technique and reflexes, and to check what activates each athlete’s special ability. Choose an athlete below to open **动作练习**, where you can slow down a move, scrub through it or rotate the camera.
+Open **属性** to compare speed, strength, stamina, technique and reflexes, and to check what activates each athlete’s special ability.
+
+Watch the athletes track the ball, narrow their eyes before a punch and bend their knees to absorb a landing. To study a move up close, try the [Mountain Goat’s jab](https://xiaozilee.github.io/SheepGames/?player=8&clip=Jab). Select **出拳** to freeze the punch, then drag the timeline back and forth to see the athlete shift weight and return to guard.
+
+Choose an athlete below to open **动作练习**. Slow down the move or rotate the camera to see it from another angle.
 
 <table>
   <tr>

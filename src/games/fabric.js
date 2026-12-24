@@ -14,14 +14,15 @@ const celShader=`
   float w=clamp(fwidth(hemi),.014,.085);
   float faceLight=smoothstep(-.055-w,-.055+w,hemi);
   float band=smoothstep(.69-w,.69+w,hemi);
-  vec3 lightPaint=mix(vec3(.63,.65,.79),vec3(.992,.96,.93),faceLight);
+  vec3 lightPaint=mix(vec3(.635,.696,.832),vec3(1.032,1.011,.991),faceLight);
   lightPaint+=vec3(.058,.06,.077)*band;
   lightPaint*=mix(vec3(1.),vec3(.97,.80,.78),uDusk);
   vec3 celPaint=paintBase*lightPaint;
+  celPaint+=uPeach*vec3(.034,.058,.046)*mix(1.,.61,uDusk);
   celPaint*=1.-.16*coverInk;
   float feather=clamp(fwidth(angle),.018,.094);
-  float line=1.-smoothstep(.115,.115+1.45*feather,angle);
-  vec3 ink=mix(vec3(.046,.022,.037),paintBase*.09,.30);
+  float line=1.-smoothstep(.146,.146+1.38*feather,angle);
+  vec3 ink=mix(vec3(.039,.018,.032),paintBase*.071,.34);
   float gloss=dot(reflect(-toViewer,n),normalize(vec3(-.42,.48,.79)));
   celPaint+=uHard*vec3(.33,.31,.25)*smoothstep(.962,.979,gloss);
   outgoingLight=mix(outgoingLight,mix(celPaint,ink,line*.94),.967);
@@ -115,7 +116,7 @@ export function dress(mesh,contact,twilight){
   if(fleece||fur||skin||cloth)m.clearcoat=0
   if(glass||metal){m.clearcoat=glass?.46:.27;m.clearcoatRoughness=glass?.19:.28}
  }
- if(fleece){m.roughness=.91;m.color.set('#fffaff')}
+ if(fleece){m.roughness=.91;m.color.set('#fffdf8')}
  if(skin)m.roughness=.67
  if(ivory){m.roughness=.47;m.emissive.setRGB(.14,.16,.2)}
  if(fur){m.roughness=.84;if(name.includes('狼毛'))m.color.set('#74727d')}
@@ -128,7 +129,7 @@ export function dress(mesh,contact,twilight){
   if(bytes.length!==mesh.geometry.attributes.position.count)throw Error('遮蔽顶点数不一致 · '+name)
   mesh.geometry.setAttribute('cavity',new T.BufferAttribute(bytes,1,true))
  }
- if(!ao&&!type&&!glass&&!metal&&!ceramic&&!skin)return
+ if(!ao&&!type&&!glass&&!metal&&!ceramic&&!skin&&!/眼白|眼神光|瞳孔|虹膜|眼缘|眉睫|鼻头|眼线|口腔|舌尖|牙齿/.test(name))return
  const map=type&&relief(type)
  const settings={fleece:[.63,.205,.00062],fur:[.84,.28,.00077],cloth:[1.35,.34,.0008],leather:[2.19,.32,.00092]}[type]
  const declarations=(ao?'varying float vCover;\n':'')+(type?'varying vec3 vRest, vAxes;\n':'')

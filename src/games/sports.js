@@ -250,5 +250,19 @@ export function competition(scene,players,focus,cast){
   const contact=!serving&&(!point||blocked)&&m.strike
   field.burst(contact,m.elapsed,flash.position)
  }
- return {select,warmup,trackCamera,running,matchCamera,match,get surface(){return field?field.height+.003:.028}}
+ const target=V()
+ function actorIndex(a){
+  const i=players.indexOf(a)
+  if(i!==-1)return i
+  const j=partners.indexOf(a)
+  return j===-1?-1:players.length+j
+ }
+ function lookAt(i,game){
+  if(game?.kind==='boxer'&&i>=0&&i<2){
+   const other=players[1-i]
+   return other.model.getObjectByName('Head').getWorldPosition(target)
+  }
+  if((game?.kind==='bird'||game?.kind==='volley')&&field?.obj?.visible)return field.obj.getWorldPosition(target)
+ }
+ return {select,warmup,trackCamera,running,matchCamera,match,lookAt,actorIndex,get surface(){return field?field.height+.003:.028}}
 }

@@ -56,6 +56,17 @@ try{
  assert.deepEqual((await state()).score,[12,12])
  assert((await fighters())[1].z<-1&&(await fighters())[1].dash>0)
  await restart()
+ await p.keyboard.press('KeyH');await next(316)
+ const loading=(await state()).acting[0]
+ assert(loading.tension>.8&&loading.mouth==='Effort',JSON.stringify(loading))
+ await next(207)
+ const strike=await state()
+ assert.deepEqual(strike.score,[12,9])
+ assert(strike.acting.every(a=>a.mix===0))
+ assert(strike.acting[1].eye==='Blink'&&strike.acting[1].mouth==='Breath'&&strike.acting[1].squeeze>0,JSON.stringify(strike.acting))
+ await next(355)
+ assert(Math.abs((await state()).acting[1].squeeze)<.001)
+ await restart()
  const session=await p.context().newCDPSession(p)
  const point=async(sel,id,x=.5,y=.5)=>{
   const r=await p.locator(sel).boundingBox()

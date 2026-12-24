@@ -1,6 +1,6 @@
 {
   "name": "sheep-games",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "description": "羊羊运动会 · A local multiplayer 3D sports game with 50 athletes and eight events.",
@@ -8,7 +8,8 @@
   "scripts": {
     "build": "node src/games/build.mjs",
     "dev": "node src/games/play.mjs",
-    "test": "node tests/agility.mjs && node tests/boxing.mjs && node tests/impact.mjs && node tests/skills.mjs && node tests/marks.mjs && node tests/check-eight-rig.mjs && node tests/fit.mjs && node tests/project.mjs",
+    "export:models": "node src/games/export-models.mjs",
+    "test": "node tests/acting.mjs && node tests/agility.mjs && node tests/boxing.mjs && node tests/impact.mjs && node tests/skills.mjs && node tests/marks.mjs && node tests/check-eight-rig.mjs && node tests/fit.mjs && node tests/project.mjs",
     "test:boxing": "node tests/boxing-controls.mjs",
     "test:sound": "node tests/sound.mjs",
     "test:ui": "node tests/details.mjs && node tests/viewports.mjs && node tests/guests.mjs && node tests/profiles.mjs && node tests/sculpt.mjs",

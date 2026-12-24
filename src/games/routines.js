@@ -162,15 +162,21 @@ export function preview(a,id,u){
  if(['Crawl','AirTurn'].includes(id)){
   a.root.rotation.y=-.65
   a.root.position.y=.18
-  swimPose(a,id==='Crawl'?1.45+u*3.4:4.17+(u-.5)*1.54)
+  const time=id==='Crawl'?1.45+u*3.4:4.17+(u-.5)*1.54
+  swimPose(a,time)
+  return {time,festival:true,swimming:true}
  }else if(['Plunge','Pike'].includes(id)){
   a.root.rotation.y=-.56
-  const {travel}=divePose(a,u*4.16,id==='Plunge'?0:1,scores)
+  const local=u*4.16,round=id==='Plunge'?0:1
+  const {travel}=divePose(a,local,round,scores)
   a.root.position.x=(travel-2.1)*.37
   a.root.position.y=.04+.83*wave(u,.3,1)+.36*S(u,.4,.84)
+  return {time:6*round+local,festival:true,kind:'dive',round,local}
  }else{
-  const q=gymPose(a,t,['Arabesque','Somersault','Rhythm'].indexOf(id),scores)
+  const round=['Arabesque','Somersault','Rhythm'].indexOf(id)
+  const q=gymPose(a,t,round,scores)
   a.root.rotation.y+=q.yaw;a.root.position.y+=q.y;a.root.position.x=q.dx
+  return {time:6*round+t,festival:true,kind:'gym',round,local:t}
  }
 }
 export function greeting(a,t){

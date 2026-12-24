@@ -73,11 +73,18 @@
 <p align="center">
   <a href="https://xiaozilee.github.io/SheepGames/?player=8&amp;event=swim"><img src="docs/screens/swim.jpg" width="49%" alt="山羊在泳道中侧身换气"></a>
   <a href="https://xiaozilee.github.io/SheepGames/?player=10&amp;event=gym"><img src="docs/screens/beam.jpg" width="49%" alt="羚羊公主在平衡木上单脚支撑"></a>
+  <br>
+  <a href="https://xiaozilee.github.io/SheepGames/?player=4&amp;event=boxer"><img src="docs/screens/boxing.jpg" width="49%" alt="美羊羊闪避后出拳反击"></a>
+  <a href="https://xiaozilee.github.io/SheepGames/?player=4&amp;event=volley"><img src="docs/screens/volley.jpg" width="49%" alt="美羊羊准备起跳扣球"></a>
 </p>
 
 ## 选手与动作
 
-选人时打开「属性」，可以比较双方的速度、力量、耐力、技巧和反应，查看各自的特长及触发条件。点击下方选手进入「动作练习」，可减速播放、拖动进度条或旋转视角。
+选人时打开「属性」，可以比较双方的速度、力量、耐力、技巧和反应，查看各自的特长及触发条件。
+
+比赛时，选手会用眼神追球，出拳前收紧眉眼，空翻落地时屈膝缓冲。想看清动作细节，可以试试[山羊的刺拳](https://xiaozilee.github.io/SheepGames/?player=8&clip=Jab)。点「出拳」定格，再前后拖动进度条，观察从蓄力到收拳的重心变化。
+
+点击下方选手可直接进入「动作练习」，支持慢放和旋转视角。
 
 <table>
   <tr>

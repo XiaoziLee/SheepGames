@@ -13,6 +13,7 @@ export function selection(cast,players,camera,controls,focus,select,onchange,ini
  const ids=[initial,initial===8?9:initial===2?0:2]
  let duo=false,view='home',side=0,elapsed=0,action=rows[7],fraction=0,playing=true,speed=1
  let pointer=0,hero=cast[initial]
+ let rehearsal=null
 
  const ballRoutine=rhythmicBall(cast[0].root.parent)
  const cards=cast.map((p,i)=>{
@@ -113,9 +114,13 @@ export function selection(cast,players,camera,controls,focus,select,onchange,ini
    if(playing)fraction=(fraction+dt*30*speed/action.frames)%1
    hero.root.position.set(0,-.213,11.45);hero.root.rotation.y=-PI/2
    if(action.live){
-    preview(hero,action.id,fraction)
+    rehearsal=preview(hero,action.id,fraction)
     hero.root.position.y-=.246
-   }else hero.sample(action.id==='$'?hero.special:action.id,fraction,t,true)
+   }else{
+    const key=action.id==='$'?hero.special:action.id
+    rehearsal={time:fraction*action.frames/30}
+    hero.sample(key,fraction,t,true)
+   }
    ballRoutine(hero,fraction*6,action.id==='Rhythm')
    $('seek').value=Math.round(1000*fraction)
   }else{
@@ -132,11 +137,6 @@ export function selection(cast,players,camera,controls,focus,select,onchange,ini
     head.rotateY(.052*dir*Math.sin(q*1.9)+dir*.24*glance)
     head.rotateX(-.037-.025*Math.sin(3.74*q))
     head.rotateZ(.061*Math.cos(q*2.9))
-    const id=(q%3.81)
-    if(id>2.51&&id<2.625){
-     const lids=a.model.getObjectByName('Blink'),eyes=a.model.getObjectByName('Eyes')
-     if(lids&&eyes){a.rig.save(lids);a.rig.save(eyes);lids.scale.setScalar(1);eyes.scale.setScalar(.00001)}
-    }
    }
   }
  }
@@ -187,5 +187,5 @@ export function selection(cast,players,camera,controls,focus,select,onchange,ini
   action=rows.find(r=>r.id===id||r.id==='$'&&id===hero.special)||rows[2]
   show('practice')
  }
- return {show,animate,face,practice,get duo(){return duo},get view(){return view}}
+ return {show,animate,face,practice,get duo(){return duo},get view(){return view},get rehearsal(){return rehearsal}}
 }
