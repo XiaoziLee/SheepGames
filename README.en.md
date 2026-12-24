@@ -104,7 +104,7 @@ Choose **八项挑战赛** to compete in all eight events with the same two athl
 
 ## Athletes and practice
 
-Open **属性** to compare speed, strength, stamina, technique and reflexes, and to check what activates each athlete’s special ability.
+Browse the [athlete guide](docs/athletes.md) to find all 50 athletes by team. Select a name for a 3D view or a move for a demonstration. On the selection screen, open **属性** to compare speed, strength, stamina, technique and reflexes, and see what activates each athlete’s special ability.
 
 Watch the athletes track the ball, narrow their eyes before a punch and bend their knees to absorb a landing. To study a move up close, try the [Mountain Goat’s jab](https://xiaozilee.github.io/SheepGames/?player=8&clip=Jab). Select **出拳** to freeze the punch, then drag the timeline back and forth to see the athlete shift weight and return to guard.
 

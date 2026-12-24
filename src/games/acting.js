@@ -218,8 +218,8 @@ export function attachMotion(model,performer){
   const {position,skinIndex}=o.geometry.attributes,name=o.material.name
   const bones=o.skeleton.bones.map(b=>b.name)
   const regions=bones.map(b=>mouths.includes(b)?b:eyes.includes(b)&&b!=='Blink'?'eyes':b==='Body'?'body':b==='Head'?'head':'')
-  const iris=/虹膜|瞳孔|眼神光|反射|倒影|星芒/.test(name)
-  const lid=iris||/眼白|眼缘|眼线|眼睑/.test(name)
+  const iris=/虹膜|瞳孔|眼神光|反射|倒影|星芒/.test(name)||name==='细节 · 贴面 · egg'
+  const lid=iris||/眼白|眼缘|眼线|眼睑/.test(name)||name==='细节 · 造型 · redwolf'
   const cloth=/羊绒|狼毛|罗纹|绒面|蝴蝶结|裙|缎面|围巾|缎带|围嘴/.test(name)
   const brow=/眉睫|眉峰|眉 •|灰眉/.test(name)
   shapes.push({o,regions,iris,lid,cloth,brow})

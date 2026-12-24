@@ -1,0 +1,106 @@
+import {Color} from 'three'
+import {proportions} from './proportions.js'
+import {needle} from './needle.js'
+import {village} from './village-details.js'
+import {teams} from './team-details.js'
+import {pack} from './wolf-details.js'
+import {guests} from './guest-details.js'
+
+// Color families sampled separately from the supplied artwork. Shared paint
+// names have different meanings on different athletes (a horn or a vest).
+const pigments={
+ pleasant:{栗棕:0x845a3e,晴空蓝:0x1781bd,鞋面:0x167bb9,铃铛:0xffc250},
+ strong:{麦色:0xb98456,眉峰:0x331d15,运动绑带:0x145bc1,栗棕:0x875c40},
+ wolf:{烟灰:0x7b797e,南瓜橙:0xf47742,麦黄:0xffda79,炭灰:0x473842,耳内:0xf5a3a4},
+ mech:{沙杏:0xe7bc93,镜片:0x553f66,能量石:0xc73340,棕角:0x795339},
+ mei:{'波点蝴蝶结 · 野莓色':0xee789c,糖果粉:0xf7a9bd,樱桃红:0xd64872},
+ lazy:{围嘴:0xffcf43,栗棕:0x855c40,眉眼:0x53311e},
+ warm:{心袋:0xf9a5c2,糖果粉:0xf787a6,樱桃红:0xd93566,栗棕:0x896041},
+ elder:{栗棕:0x885733,黑圆眼镜:0x3b2924},
+ swimmer:{碧草绿:0x21844e,角质:0xb08a60,泳镜:0x447aab,金冠:0xffc432},
+ prince:{琥珀黄:0xffc637,角质:0x624339,金冠:0xffce4f},
+ princess:{角质:0x755042,金冠:0xffcd69,缎面:0xa381dc},
+ xiaodao:{紫檀:0x542a50,胭脂:0xde455e,角质:0x8e6743},
+ daoyang:{紫檀:0x37366c,靛蓝:0x36366b,角质:0x91673f},
+ coach:{角质:0x593344,石榴红:0x9d3959},
+ ben:{黑曜石:0x30251f,胭脂:0xb33039},
+ huyou:{黑曜石:0x493730,湖蓝:0x2585a2},
+ blackgoat:{头盔:0x634c2d,靛蓝:0x334752,精钢:0x414851},
+ ramchief:{角质:0x82593e,生长纹:0x563928},
+ ramplayer:{角质:0x925b3f,生长纹:0x59351e},
+ mechlead:{王冠:0xfbd76c,玫瑰红:0xf4676d,精钢:0x838398,角质:0x795442},
+ flower:{糖果粉:0xf6a9bd,缎带:0xe5749e},
+ angel:{湖蓝:0x3c9fc3,王冠:0xffdb72},
+ plane:{靛蓝:0x293d9e,胭脂:0xe33939,琥珀黄:0xffb235},
+ slim:{碧草绿:0x4a9456,角质:0x946849},
+ dadi:{糖果粉:0xffa1bc,樱桃红:0xe34378,角质:0x9c704c},
+ suo:{胭脂:0xcd555d,紫檀:0x592d56,角质:0x855b40},
+ ying:{角质:0x976846,生长纹:0x744831},
+ redwolf:{石榴红:0xc90836,王冠:0xffcc3f,侧毛:0x79777c,内耳:0xb8aeb4},
+ littlewolf:{背带裤:0x176ba6,侧毛:0x8b8a8c,内耳:0xb1aeb8},
+ banana:{侧毛:0x747478,胸腹绒:0x9a979c,靛蓝:0x45346a},
+ night:{角质:0x945a36,侧毛:0x636372,铃口:0x382535},
+ uncle:{琥珀黄:0xb47d46,精钢:0x535152,内耳:0xaaa2a6},
+ boxwolf:{石榴红:0xdf4322,王冠:0xffc553,靛蓝:0x362536},
+ whitewolf:{包头:0xf9f7f1,琥珀黄:0xd59117},
+ wizard:{紫檀:0x633962,靛蓝:0x3e2648},
+ knives:{侧毛:0x747479,镀银:0xb1b9be},
+ fork:{胭脂:0x921e28,靛蓝:0x490c11},
+ elephant:{碧草绿:0x318350,青苹果绿:0xafd34b,角质:0x805734,生长纹:0x684633},
+ duck:{云白:0xe1ba82,糖果粉:0xe76591,碧草绿:0x478260,王冠:0xffce49,琥珀黄:0xeb993a},
+ rabbit:{墨绿:0x183b4a,精钢:0x94a5b6},
+ egg:{王冠:0xffe52d,湖蓝:0x2ac1f5},
+ toad:{浅腹:0xf0daa4,王冠:0xe4b416,角质:0x756035},
+ tiger:{靛蓝:0x39344c,鼻头:0x35221b},
+ bull:{吻部:0x434347,角质:0x716347,铃铛:0xecbd4b},
+ boar:{吻部:0x875333,角质:0xa57454},
+ hippo:{吻部:0xc4cfd0,胭脂:0xb4273b},
+ rhino:{吻部:0xb0aeb2,白瓷:0xf6efde},
+ frog:{蛙腹:0xdff8e7,斑纹:0x51ad9c,王冠:0xffdb69,唇珠:0xdf4866}
+}
+
+function tint(o,key){
+ const m=o.material,n=m.name
+ const swatch=pigments[key]?.[n]||pigments[key]?.[n.split(/[ ·•]/)[0]]
+ if(swatch&&!/拳套|运动 ·|排球 ·|拍线/.test(n)){
+  const mixed=m.color.clone().lerp(new Color(swatch),.72)
+  m.color.copy(mixed);m.userData.recolored=true
+ }
+ const a=o.geometry.attributes.color
+ if(!n.includes('杏桃')||!a)return
+ // Move the modal color, preserving the painter's local blush and shading.
+ const hist=new Map()
+ let peak=0,pivot=0
+ for(let i=0;i<a.count;i++){
+  const j=i*a.itemSize,code=a.array[j]*4294967296+a.array[j+1]*65536+a.array[j+2]
+  const count=(hist.get(code)||0)+1;hist.set(code,count)
+  if(count>peak){peak=count;pivot=j}
+ }
+ const rgb=new Color(proportions[key].at(-1)).toArray()
+ const shift=rgb.map((v,j)=>v*65535-a.array[pivot+j])
+ for(let i=0;i<a.array.length;i+=4)for(let j=0;j<3;j++)
+  a.array[i+j]=Math.max(0,Math.min(65535,Math.round(a.array[i+j]+shift[j])))
+ a.needsUpdate=true
+}
+
+export function embroider(model,key,height){
+ const pieces=[]
+ model.traverse(o=>{
+  if(!o.isSkinnedMesh)return
+  pieces.push(o);tint(o,key)
+  // The headband and both stars were grouped with the smiling mouth in
+  // this rig. Keep them visible through all three mouth poses.
+  if(key==='egg'){
+   const names=o.skeleton.bones.map(b=>b.name)
+   const {position:p,skinIndex:j}=o.geometry.attributes
+   const head=names.indexOf('Head'),smile=names.indexOf('Smile')
+   for(let i=0;i<j.count;i++)if(j.getX(i)===smile&&p.getY(i)>.75*height)j.setX(i,head)
+   j.needsUpdate=true
+  }
+ })
+ const tools=needle(pieces,height,key)
+ const design=village[key]||teams[key]||pack[key]||guests[key]
+ if(!design)throw Error('Missing fitting for '+key)
+ design(tools)
+ tools.finish()
+}

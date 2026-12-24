@@ -1,3 +1,5 @@
+import {portrait,proportions} from './proportions.js'
+import {embroider} from './tailoring.js'
 import {shellContour,glaze} from './shells.js'
 import {tailor} from './egg-details.js'
 // Continuous, bind-space contour edits. The face, sideburns, eyelids and all
@@ -74,11 +76,11 @@ function contour(key,h){
 }
 // Transform normals with the cofactor of the local deformation gradient.
 // This preserves deliberately split edges on gold trim, wool and ink lines.
-export function sculptPrimitive(profile,bones,positions,normals,joints,name='',colors){
+function sculptPrimitive(profile,bones,positions,normals,joints,name='',colors,second=false){
  const h=2.39*profile.height/100/(.86*profile.scale)
  const shell=profile.key==='sun'||profile.key==='dark'
- const map=shell?shellContour(profile.key):contour(profile.key,h),q=new Float64Array(12),e=.00018
- const parts=bones.map(b=>heads.has(b)||shell&&/^(Body|Arm|Elbow|Hand|Thigh|Shin|Foot)/.test(b)?1:b==='Body'?2:0)
+ const map=second?portrait(profile.key,h):shell?shellContour(profile.key):contour(profile.key,h),q=new Float64Array(12),e=.00018
+ const parts=bones.map(b=>heads.has(b)||shell&&/^(Body|Arm|Elbow|Hand|Thigh|Shin|Foot)/.test(b)?1:b==='Body'?(second?1:2):0)
  if(shell)glaze(profile.key,name,colors,positions)
  let changed=0
  for(let j=0,i=0;j<positions.length;j+=3,i+=4){
@@ -112,15 +114,22 @@ export function sculptPrimitive(profile,bones,positions,normals,joints,name='',c
 }
 export function sculptModel(model,profile){
  let count=0
- model.traverse(o=>{
-  if(!o.isSkinnedMesh)return
-  const g=o.geometry,{position,normal,skinIndex}=g.attributes
-  const changed=sculptPrimitive(profile,o.skeleton.bones.map(b=>b.name),position.array,normal.array,skinIndex.array,o.material.name,g.attributes.color?.array)
-  if(!changed)return
-  position.needsUpdate=normal.needsUpdate=true
-  g.computeBoundingBox();g.computeBoundingSphere()
-  count+=changed
- })
+ function pass(second){
+  model.traverse(o=>{
+   if(!o.isSkinnedMesh)return
+   const g=o.geometry,{position,normal,skinIndex}=g.attributes
+   const changed=sculptPrimitive(profile,o.skeleton.bones.map(b=>b.name),position.array,normal.array,skinIndex.array,o.material.name,g.attributes.color?.array,second)
+   if(!changed)return
+   position.needsUpdate=normal.needsUpdate=true
+   g.computeBoundingBox();g.computeBoundingSphere()
+   count+=changed
+  })
+ }
+ pass(false)
+ if(proportions[profile.key]){
+  embroider(model,profile.key,2.39*profile.height/100/(.86*profile.scale))
+  pass(true)
+ }
  if(profile.key==='sun'||profile.key==='dark')tailor(model,profile.key)
  return count
 }

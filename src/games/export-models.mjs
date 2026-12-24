@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {athletes} from './athletes.js'
-import {sculptModel,sculptPrimitive} from './forms.js'
+import {sculptModel} from './forms.js'
 import {placeArms} from './shells.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import manifest from '../../assets/athletes/manifest.json' with {type:'json'}
@@ -12,9 +12,9 @@ const output=new URL('dist/SheepGames-Models/',root)
 fs.mkdirSync(output,{recursive:true})
 let vertices=0
 
-// These two athletes use new topology. Replace only the mesh tail of the
-// source GLB, keeping all original bone and animation indices unchanged.
-async function shellBuffers(source,g,binary,key){
+// Rebuild the mesh tail after all the same edits used in the live game.
+// Original bone indices and animation samplers stay in their original order.
+async function modelBuffers(source,g,binary,key){
  const {scene,animations}=await new GLTFLoader().parseAsync(source.buffer.slice(source.byteOffset,source.byteOffset+source.length),'')
  sculptModel(scene,athletes[key])
  const root=g.nodes[g.scenes[0].nodes[0]],first=g.nodes.findIndex(n=>n.mesh!==undefined)
@@ -42,7 +42,7 @@ async function shellBuffers(source,g,binary,key){
   if(bounds){aOut.min=bounds.min.toArray();aOut.max=bounds.max.toArray()}
   return g.accessors.push(aOut)-1
  }
- for(const {clip,bone,values} of placeArms(animations,key)){
+ for(const {clip,bone,values} of (key==='sun'||key==='dark'?placeArms(animations,key):[])){
   const a=g.animations.find(a=>a.name===clip)
   const channel=a.channels.find(c=>g.nodes[c.target.node].name===bone&&c.target.path==='translation')
   const sampler=a.samplers[channel.sampler]
@@ -59,6 +59,7 @@ async function shellBuffers(source,g,binary,key){
   }
   const mat=materials.find(a=>a.name===name)||{name,doubleSided:true,pbrMetallicRoughness:{
    baseColorFactor:[...m.color.toArray(),1],metallicFactor:m.metalness,roughnessFactor:m.roughness}}
+  if(m.userData.recolored)mat.pbrMetallicRoughness.baseColorFactor=[...m.color.toArray(),1]
   const material=g.materials.push(mat)-1
   const mesh=g.meshes.push({name,primitives:[{attributes,indices:store(geo.index),material}]})-1
   root.children.push(g.nodes.push({name,skin:0,mesh})-1)
@@ -70,37 +71,7 @@ async function shellBuffers(source,g,binary,key){
 for(const [key,filename] of Object.entries(manifest)){
  const source=fs.readFileSync(new URL('assets/athletes/'+filename,root))
  const size=source.readUInt32LE(12),g=JSON.parse(source.subarray(20,20+size))
- let binary=source.subarray(28+size)
- if(key==='sun'||key==='dark'){
-  binary=await shellBuffers(source,g,binary,key)
- }else{
-  const names=g.skins[0].joints.map(i=>g.nodes[i].name)
-  const data=id=>{
-   const a=g.accessors[id],view=g.bufferViews[a.bufferView]
-   const type={5121:Uint8Array,5123:Uint16Array,5126:Float32Array}[a.componentType]
-   assert(type&&!view.byteStride&&!a.sparse)
-   return new type(binary.buffer,binary.byteOffset+(view.byteOffset||0)+(a.byteOffset||0),a.count*(a.type==='VEC4'?4:3))
-  }
-  const seen=new Set()
-  let changed=0
-  for(const m of g.meshes)for(const {attributes:a,material} of m.primitives){
-   if(seen.has(a.POSITION))continue
-   seen.add(a.POSITION)
-   const points=data(a.POSITION)
-   const n=sculptPrimitive(athletes[key],names,points,data(a.NORMAL),data(a.JOINTS_0),
-    g.materials[material].name,a.COLOR_0===undefined?null:data(a.COLOR_0))
-   if(!n)continue
-   changed+=n
-   const bounds=g.accessors[a.POSITION]
-   bounds.min=[Infinity,Infinity,Infinity];bounds.max=bounds.min.map(x=>-x)
-   for(let j=0;j<points.length;j++){
-    bounds.min[j%3]=Math.min(bounds.min[j%3],points[j])
-    bounds.max[j%3]=Math.max(bounds.max[j%3],points[j])
-   }
-  }
-  assert(changed>0)
-  vertices+=changed
- }
+ const binary=await modelBuffers(source,g,source.subarray(28+size),key)
  assert.equal(g.animations.length,33)
  const json=Buffer.from(JSON.stringify(g)),padding=Buffer.alloc((4-json.length%4)%4,32)
  const chunk=source.subarray(20+size,28+size)

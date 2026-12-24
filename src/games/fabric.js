@@ -130,10 +130,10 @@ export function dress(mesh,contact,twilight){
   if(fleece||fur||skin||cloth)m.clearcoat=0
   if(glass||metal){m.clearcoat=glass?.46:.27;m.clearcoatRoughness=glass?.19:.28}
  }
- if(fleece){m.roughness=.91;m.color.set('#fffdf8')}
+ if(fleece){m.roughness=.91;if(!m.userData.recolored)m.color.set('#fffdf8')}
  if(skin)m.roughness=.67
  if(ivory){m.roughness=.47;m.emissive.setRGB(.14,.16,.2)}
- if(fur){m.roughness=.84;if(name.includes('狼毛'))m.color.set('#74727d')}
+ if(fur){m.roughness=.84;if(name.includes('狼毛')&&!m.userData.recolored)m.color.set('#74727d')}
  if(cloth)m.roughness=.75
  if(leather)m.roughness=.43
  if(glass)m.roughness=.19
@@ -143,7 +143,7 @@ export function dress(mesh,contact,twilight){
   if(bytes.length!==mesh.geometry.attributes.position.count)throw Error('遮蔽顶点数不一致 · '+name)
   mesh.geometry.setAttribute('cavity',new T.BufferAttribute(bytes,1,true))
  }
- if(!ao&&!type&&!glass&&!metal&&!ceramic&&!skin&&!/眼白|眼神光|瞳孔|虹膜|眼缘|眉睫|鼻头|眼线|口腔|舌尖|牙齿|蛋壳/.test(name))return
+ if(!ao&&!type&&!glass&&!metal&&!ceramic&&!skin&&!/眼白|眼神光|瞳孔|虹膜|眼缘|眉睫|鼻头|眼线|口腔|舌尖|牙齿|蛋壳|^细节/.test(name))return
  const map=type&&relief(type)
  const settings={fleece:[.63,.205,.00062],fur:[.84,.28,.00077],cloth:[1.35,.34,.0008],leather:[2.19,.32,.00092]}[type]
  const declarations=(ao?'varying float vCover;\n':'')+(type?'varying vec3 vRest, vAxes;\n':'')

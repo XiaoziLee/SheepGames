@@ -44,7 +44,7 @@ export async function makeCast(scene,renderer,data,progress,twilight){
    o.layers.enable(2)
    o.frustumCulled=false
    if(o.material.name.includes('拳套'))gloves.push([o.material,o.material.color.clone(),new T.Color(o.material.name.includes('酒红')?0x073a82:0x1984e9)])
-   o.castShadow=o.receiveShadow=!/眼白|眼缘|眼神光|次级反光|鼻尖|瞳仁|眉睫|瞳孔|虹膜|口腔|笑弧|眼线|舌尖|牙齿|涡纹|镜面|颊红|柔光|灰眉|唇线/.test(o.material.name)
+   o.castShadow=o.receiveShadow=!/眼白|眼缘|眼神光|次级反光|鼻尖|瞳仁|眉睫|瞳孔|虹膜|口腔|笑弧|眼线|舌尖|牙齿|涡纹|镜面|颊红|柔光|灰眉|唇线|^细节 · 贴面/.test(o.material.name)
    dress(o,meta.contact,twilight)
   })
   delete meta.contact
