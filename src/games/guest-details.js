@@ -1,16 +1,11 @@
 import {boar} from './boar.js'
-const sides=[-1,1],milk=0xfffbec,shadow=0x513725,honey=0xf6c547
-
-function crown({bead,ring},y,z,r){
- ring(0xb8771e,0,y,z,r*1.16,r,.39)
- bead(0xbe293a,0,y,z+.17,r,r*.86,.78)
- bead(0xffc6ae,-r*.41,y+r*.32,z+.91,r*.28,.31,.23,.54)
-}
+import {raisedEyes,tiara} from './pond.js'
+const sides=[-1,1],milk=0xfffbec
 
 // A curved hem with the same scallops on both sides. All layers use the
 // same profile, so the bands remain stitched to the moving skirt.
 function dress({bind,patch,bead,lock}){
- const pink=0xfaadd7,rose=0xde659e,light=0xffdaef
+ const pink=0xffc2dd,rose=0xe980af,light=0xfff7fb
  const section=(u,v,offset)=>{
   const a=u*2*Math.PI,s=Math.sin(a),c=Math.cos(a)
   const pleat=.72*Math.cos(12*a)*v
@@ -19,16 +14,21 @@ function dress({bind,patch,bead,lock}){
  }
  bind('Body','裙摆')
  patch(pink,60,16,(u,v)=>section(u,v,0))
- for(const [t,width,color] of [[.36,.11,light],[.75,.085,light],[.968,.033,rose]]){
+ for(const [t,width,color] of [[.395,.093,light],[.765,.092,light],[.968,.033,rose]]){
   patch(color,60,3,(u,v)=>{
    const wave=Math.sin(u*Math.PI*2)
-   return section(u,t+width*v+(t<.9?.14*Math.abs(wave):0),.24)
+   return section(u,t+width*v+(t<.9?.101*Math.abs(wave)+.021*Math.cos(u*32*Math.PI):0),.24)
   })
  }
  // Roll the edge underneath. Keep the interior open above the knees.
  patch(rose,60,4,(u,v)=>{
   const [x,y,z]=section(u,1,0)
   return [x*(1-v*.175),y+v*v*2.41,z*(1-v*.175)]
+ })
+ // Ruffled collar stands clear of the jaw when she turns her head.
+ for(const color of [rose,light])patch(color,96,6,(u,v)=>{
+  const a=u*Math.PI*2,t=Math.cos(16*a),r=14.34+(4.61+.85*t)*v
+  return [r*Math.sin(a),41.24+v*(5.71+t)-(color===rose?1.02:0),.89*r*Math.cos(a)]
  })
  for(const s of sides){
   bind('Body','蝴蝶结')
@@ -132,28 +132,34 @@ export const guests={
   // The dot eyes and smile use the same expression bones as the base mesh.
   bind('Eyes','贴面')
   for(const s of sides){
-   oval(0x453637,s*15.37,61.82,1.05,1.25,0,1.15)
-   oval(milk,s*15.37-.33,62.32,.31,.37,0,1.24)
+   oval(0x201b1b,s*16.26,58.88,1.04,1.38,0,.63)
+   oval(milk,s*16.26-.32,59.36,.32,.43,0,.82)
+   bind('Focus','贴面')
+   oval(0x1e1418,s*16.26,58.88,1.1,1.31,0,.67)
+   line(0x533528,[[s*14.13,60.17,.18],[s*16.33,60.83,.32],[s*17.68,61.9,.12]],.69)
+   bind('Blink','贴面')
+   line(0x553427,[[s*14.41,58.91,.16],[s*16.29,58.21,.29],[s*18.2,59.01,.11]],.66)
+   bind('Eyes','贴面')
   }
-  bind('Smile','贴面')
-  line(0x743c25,[[-3.23,41.14,.09],[-2.14,40.49,.37],[.26,40.2,.4],[2.1,40.51,.38],[3.26,41.23,.08]],.61)
  },
  toad(t){
   const {bind,oval,line,bead,lock}=t
-  crown(t,89.07,9.21,1.97)
+  tiara(t,false)
+  raisedEyes(t,false)
+  bind('Body')
+  bead(0xa69959,0,43.31,0,23.9,17.86,17.32)
   for(const s of sides){
    bind('Head','贴面')
    for(const [x,y,r] of [[19,70,1.2],[22.17,66,.87],[23.65,61.46,1.33],[20.98,54.76,.73]]){
     oval(0x877938,s*x,y,r,r*1.09,.14*s,.46)
     oval(0xb2a264,s*x-.09,y+.33,r*.91,r*.91,0,.58)
    }
-   line(0x7f703c,[[s*3,70.65,.07],[s*6.83,68.84,.44],[s*10.43,69.63,.06]])
-   line(0x5a4927,[[s*1.69,67.1,.08],[s*3.48,66.38,.41],[s*3.27,65.23,.1]])
-   bind('Focus','眼睑')
-   bead(0xa19359,s*6.79,82.3,17.79,6.96,4.28,5.29,.41*s)
-   bind('Eyes','眼睑')
-   bead(0x9d925b,s*6.96,82.67,16.89,6.58,4.54,5.34,s*.16)
-   lock(0x473e25,[[s*.75,79.85,19,.07],[s*5.55,79.34,22.68,.37],[s*10.64,80.3,21.31,.28],[s*13.11,81.56,18.21,.08]],.74)
+   for(const j of [0,1]){
+    const y=70.03-j*1.68
+    line(0x766532,[[s*2.51,y,.07],[s*6.7,y-1.24,.29],[s*(12.41-j*1.6),y+.49,.04]],.49)
+   }
+   oval(0x2c201b,s*2.07,64.73,.69,.63,.34*s,.42)
+   line(0x5a4927,[[s*3.16,66.4,.08],[s*4.23,64.99,.32],[s*3.94,63.55,.09]],.49)
    bind('Body','贴面')
    for(const [x,y] of [[19,31],[18.65,27],[20.33,32.85]]){
     oval(0x8b7a45,s*x,y,1.11,1.44,0,.48)
@@ -211,15 +217,19 @@ export const guests={
   }
  },
  rhino({bind,lock,bead,line,patch}){
-  lock(0xe8e6e0,[[0,68,29,2.81],[-.24,73.72,33,3.12],[-.32,80.96,34,1.69],[.16,86.75,32,.31]],.69)
-  bind('Head','贴面')
+  // One broad horn set into the bridge. Both nostrils sit below its base.
+  bind('Head','角质')
+  lock(0xe0dfda,[[0,65,21,3.41],[0,68.36,24.59,5.26],[0,75.19,27.18,3.95],[0,84.61,29.34,1.43],[0,86.38,29.52,.09]],1,25)
+  lock(0xf3f3e9,[[-2.12,68.63,29,.15],[-1.93,71.7,30.46,.44],[-.65,82.31,30.84,.06]],.76)
   for(const s of sides){
-   line(0x878385,[[s*4.56,73.42,.11],[s*7.11,73.67,.42],[s*9.72,72.3,.07]])
+   bind('Head','造型')
+   bead(0x271820,s*5.36,66.53,23.12,1.76,3.21,1.17,s*.56)
+   lock(0xcccace,[[s*19.5,89.67,0,3.23],[s*24.61,92.51,0,4.65],[s*28.5,95.93,-.53,3.53],[s*31.94,99.36,-1.51,.16]],.76)
+   lock(0xaba7a9,[[s*22,90.64,2,.34],[s*25,92.93,3.01,2.13],[s*28.13,95.27,2,.91],[s*30.67,98,0,.15]],.52)
   }
-  line(0x635453,[[14.41,64.16,.05],[17.61,69.56,.37],[20.23,75.31,.11]],.62)
-  for(const y of [68.44,71])line(0x635453,[[14.51,y+1.31,.09],[17.77,y,.36],[20,y-1.51,.07]],.68)
-  bind('Smile','唇线')
-  line(0x44333b,[[-13.13,59.11,.11],[-8.34,60.51,.48],[0,61.05,.51],[8.34,60.51,.48],[13.13,59.11,.11]],.67)
+  bind('Head','贴面')
+  line(0x756563,[[19.21,66.12,.12],[22.35,72.98,.44],[24.81,78.73,.1]],.51)
+  for(const y of [71.35,74.26])line(0x756563,[[19.82,y+1.51,.11],[22.32,y,.39],[25.16,y-1.23,.08]],.61)
   bind('Body','贴面')
   for(const s of sides)line(0xd57b10,[[s*17.2,48.23,.22],[s*14,42,.89],[s*10,35,.08]])
   bind('Body')
@@ -228,41 +238,30 @@ export const guests={
   lock(0xffcc17,[[-19,48,3,1.91],[-11.73,51.68,14.5,3.01],[0,51.78,19.22,3.23],[11.73,51.68,14.5,3.01],[19,48,3,1.91]])
   for(const s of sides){
    bind(s>0?'ArmR':'ArmL')
-   bead(0xc7c6c5,23.83*s,45,2.41,9.14,8.61,8.54)
+   bead(0xc9c8c7,23.83*s,45,2.41,10.04,9.75,9.54)
    bind(s>0?'ArmR':'ArmL','贴面')
    // The three blades are tangent to the outside of the shoulder.
    for(let j=0;j<3;j++)patch(0x767273,12,5,(u,v)=>{
     const a=(2*Math.PI/3)*j+u*1.61-.17
     const r=1.73+u*3.92+(1-u)*v*3.1
-    const q=r*Math.cos(a),y=r*Math.sin(a),d=Math.sqrt(1-(r/8.55)**2)*9.25
+    const q=r*Math.cos(a),y=r*Math.sin(a),d=Math.sqrt(1-(r/9.63)**2)*10.16
     return [s*(23.83+.849*d-.528*q),45+y,2.41+.528*d+.849*q]
    })
   }
  },
  frog(t){
-  const {bind,oval,bead,line,lock}=t
-  crown(t,87.41,10.23,2.13)
+  const {bind,oval,line}=t
+  tiara(t,true)
+  raisedEyes(t,true)
   for(const s of sides){
-   bind('Head')
-   lock(0xeabb45,[[s*1.99,87.5,10.04,.34],[s*7.19,94,6,.69],[s*11.65,97.42,3.54,.37]])
-   bead(0xffdb74,s*11.75,97.62,3.64,1.16)
    bind('Head','贴面')
-   oval(0xf7bbca,18.76*s,63.29,4.13,2.43,.13*s,.44)
-   oval(0xffd5dd,18.47*s,64.11,2.19,.92,.15*s,.58)
-   for(const [x,y,r] of [[21.01,68,.74],[23.43,65.83,.67],[22.9,60.46,1.21],[20,59.76,.69],[25.6,62,.61]]){
-    oval(0x91bcb2,x*s,y,r,r,.21*s,.52)
-    oval(0xbfe6df,x*s,y+.32,r*.95,r*.93,.19*s,.64)
+   for(const j of [0,1]){
+    const x=20.31+2.49*j,y=65.83-3.21*j
+    line(0x62b2a9,[[s*(x-2.77),y-1.51,.32],[s*x,y,1.16],[s*(x+2.75),y+1.84,.46]],.43)
    }
-   line(0x4d7f77,[[s*1.31,63.99,.12],[s*2.94,63.61,.46],[s*3.31,62.26,.12]],.51)
-   bind('Focus','眼睑')
-   bead(0xf2abc1,s*9,79.12,18.82,8.6,4.91,4.41,.38*s)
-   lock(0x442a35,[[s*1.37,74.79,20.34,.11],[s*9.11,76.22,22.61,.52],[s*15.72,79.18,20.08,.48],[s*19,81.71,15.42,.07]],.82)
-   bind('Eyes','眼睑')
-   bead(0xf2b0c3,s*9,79.02,18.52,8.31,4.78,4.03,.21*s)
-   lock(0x56323d,[[s*.84,75.64,20.46,.18],[s*8,76.25,22.56,.39],[s*15.77,78.48,20.43,.47],[s*18.84,80.26,16.54,.06]],.73)
-   for(const n of [0,1])lock(0x312b30,[[s*(14.45+n),78.61-n,19.61,.31],[s*(17.57+n),80-n*1.41,18.4,.45],[s*(19+n*1.83),82-n*1.66,16.23,.05]],.6)
-   bind('Smile')
-   bead(0xe5667e,s*1.39,58.98,23.83,2.41,.85,.7,.14*s)
+   oval(0xffb0bd,14.61*s,61.67,4.22,1.84,.06*s,.39)
+   oval(0xffeaea,14.43*s-.54,62.19,1.34,.53,.08*s,.59)
+   oval(0x386960,s*1.37,63.36,.51,.76,.35*s,.45)
   }
   dress(t)
  }

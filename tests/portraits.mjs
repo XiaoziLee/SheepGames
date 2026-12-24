@@ -10,12 +10,14 @@ import {guests} from '../src/games/guest-details.js'
 // Sample the moving arm relative to its own convex host in bind space.
 function checkReach(actor){
  const {model,root,sample,profile}=actor
- const boar=profile.key==='boar',paint=boar?'暖杏':'杏桃',glove=boar?'暖杏':'眼白'
+ const torso=profile.key!=='egg'
+ const paint=profile.key==='banana'?'侧毛':torso?'暖杏':'杏桃'
+ const glove=torso?'暖杏':'眼白'
  let host
  model.traverse(o=>{if(o.isSkinnedMesh&&o.material.name.startsWith(paint))host=o})
  assert(host)
  const {bones,boneInverses}=host.skeleton
- const joint=bones.findIndex(b=>b.name===(boar?'Body':'Head'))
+ const joint=bones.findIndex(b=>b.name===(torso?'Body':'Head'))
  const {position,skinIndex}=host.geometry.attributes,index=host.geometry.index.array
  const origin=v(),ray=new Ray(origin,v())
  let points=0
@@ -51,15 +53,15 @@ function checkReach(actor){
   return {palm,wrist:bones[joint],shoulder:model.getObjectByName('Arm'+side),elbow:model.getObjectByName('Elbow'+side)}
  })
  const clips=['Idle','Walk','Run','Sprint','Jump','Finish','Start','Bend']
- if(boar)clips.push('Ready','Victory')
+ if(torso)clips.push('Ready','Victory')
  for(const clip of clips){
   let inner=-Infinity,outer=Infinity
-  const steps=boar?96:24
+  const steps=torso?96:24
   for(let i=0;i<steps;i++){
    sample(clip,i/steps);root.updateMatrixWorld(true)
    offset.multiplyMatrices(bones[joint].matrixWorld,boneInverses[joint]).invert()
    for(const {palm,wrist,shoulder,elbow} of arms){
-    if(boar)assert(clearance(elbow.getWorldPosition(hand).applyMatrix4(offset))>0,'Boar elbow hidden in '+clip)
+    if(torso)assert(clearance(elbow.getWorldPosition(hand).applyMatrix4(offset))>0,profile.key+' elbow hidden in '+clip)
     const reach=clearance(hand.copy(palm).applyMatrix4(wrist.matrixWorld).applyMatrix4(offset))
     const base=clearance(shoulder.getWorldPosition(hand).applyMatrix4(offset))
     outer=Math.min(outer,reach)
@@ -128,7 +130,9 @@ for(const actor of portraits){
   for(const b of ['Eyes','Focus','Blink','Smile','Effort','Breath','FootL','FootR'])assert(probes.has(b),b)
   checkReach(actor)
  }
- if(key==='frog'||key==='toad')for(const bone of ['Eyes','Focus','Smile'])assert(probes.has(bone),key+' '+bone)
+ if(key==='banana'||key==='toad')checkReach(actor)
+ if(['frog','toad','rhino','egg'].includes(key))
+  for(const bone of ['Eyes','Focus','Blink','Smile','Effort','Breath'])assert(probes.has(bone),key+' '+bone)
  if(key==='frog'||key==='rhino'||key==='suo'||key==='ying')assert(probes.has('ArmR')&&probes.has('ArmL'),key+' sleeves')
  if(key==='toad')assert(probes.has('FootR')&&probes.has('FootL'))
  if(key==='redwolf')assert(probes.has('Eyes')&&probes.has('Smile'))

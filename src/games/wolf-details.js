@@ -60,17 +60,17 @@ export const pack={
   const {bind,line,lock,patch,depth}=t
   for(const s of sides){
    bind('Head')
-   lock(grey,[[s*18,66,4,4.04],[s*23,64.89,9.6,4.98],[s*27.95,61.5,8.51,2.67],[s*32.91,60.7,6,.12]],.88)
-   lock(grey,[[s*20,63,4,3.77],[s*24.11,59.41,9.73,3.43],[s*29.82,56.37,7,.17]],.72)
-   bind('Head','贴面')
-   for(let i=0;i<3;i++)line(0x524c52,[[s*(19.47+i),80.44-i*.69,.06],[s*(20.55+i),79.28-i*.78,.24],[s*(20.77+i),78.36-i*.69,.07]],.42)
+   // Short notches at the widest point of a continuous cheek.
+   const fur=0x737275
+   lock(fur,[[s*17,64,4,6.11],[s*22.8,63,6,5.15],[s*26.7,60.83,6.13,2.68],[s*28.41,59.75,5,.09]],1)
+   lock(fur,[[s*19,61,4,4.23],[s*23.71,58.64,7,2.79],[s*26.83,57.16,5.84,.12]],.85)
   }
   bind('Body','贴面')
   // Project the belly onto the torso to avoid an intersection between
   // two almost concentric ellipsoids during the breathing cycle.
-  patch(0x9e9da0,40,24,(u,v)=>{
+  patch(0x949396,40,24,(u,v)=>{
    const a=(u-.5)*Math.PI
-   const x=16.91*Math.sin(a),y=27.68+18.43*(2*v-1)*Math.cos(a)
+   const x=15.55*Math.sin(a),y=27.68+18.91*(2*v-1)*Math.cos(a)
    return [x,y,depth(x,y)+.4]
   })
  },

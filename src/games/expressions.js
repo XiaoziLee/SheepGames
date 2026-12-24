@@ -5,7 +5,7 @@ import {BufferAttribute} from 'three'
 const gaze={
  // half-spacing, eye line, white radii, pupil radius, gaze x/y, upper lid, inclination
  swimmer:[9.8,59.4,6.9,5.83,1.98,1.24,1.12,.34,.16],
- coach:[10.82,54,7.2,4,1.46,0,-.15,.13,.79],
+ coach:[11.49,55.49,5.02,4.21,1.06,0,-1.39,.041,.46],
  ramchief:[8.44,60.8,4.43,4.74,1.94,-.2,.1],
  flower:[10.62,60.35,7.6,8.03,5.57,.13,-.09],
  angel:[8.24,57,6.24,6.44,2.14,-1.2,-.8],
@@ -22,7 +22,7 @@ const gaze={
  rabbit:[11.2,64.57,5.52,5.31,2.29,.17,-.3,.18,2.1]
 }
 const closed=new Set(['daoyang','banana','suo','ying','hippo','blackgoat','wizard'])
-const mouths=new Set(['swimmer','princess','daoyang','coach','ramchief','mechlead','flower','angel','plane','slim','dadi','littlewolf','banana','night','uncle','boxwolf','whitewolf','wizard','knives','fork','rabbit','egg','hippo','boar','toad','rhino','suo','ying'])
+const mouths=new Set(['swimmer','princess','daoyang','coach','ramchief','mechlead','flower','angel','plane','slim','dadi','littlewolf','banana','night','uncle','boxwolf','whitewolf','wizard','knives','fork','rabbit','egg','hippo','boar','toad','rhino','suo','ying','frog'])
 const sides=[-1,1],ink=0x261b24,fur=0x513529,snow=0xfffdfa
 const squint=new Set(['wizard','banana','hippo','blackgoat'])
 // Closed, clenched and panting mouths are sized to each muzzle. The last
@@ -35,7 +35,7 @@ const exertion={
  boxwolf:[52.06,9.24,3.57,3.88],whitewolf:[52.81,8.86,2.92,1.32],
  wizard:[51.93,10.71,2.71,.82],fork:[51.48,7.47,2.25,.92],
  knives:[51.81,4.54,2.54,.28],rabbit:[43.01,8.84,1.56,.19],
- blackgoat:[51.79,9.44,2.14,1.4],toad:[57.86,13.94,3.27,3.36],
+ egg:[36.98,4.08,3.55,0],blackgoat:[51.79,9.44,2.14,1.4],toad:[57.28,15.24,3.74,3.74],frog:[55.76,8.24,3.42,.1],
  redwolf:[45.93,3.82,1.33,.06],slim:[46.63,4.03,2.83,.11]
 }
 
@@ -48,6 +48,10 @@ export function prepare(model,key,height){
   const g=o.geometry,n=o.material.name,bones=o.skeleton.bones.map(b=>b.name)
   const j=g.attributes.skinIndex
   const keep=b=>{
+   if((key==='frog'||key==='toad'||key==='rhino')&&/^(Eyes|Focus|Blink)$/.test(b))return false
+   if(key==='rhino'&&(b==='Breath'||b==='Effort'))return false
+   if((key==='suo'||key==='ying'||key==='coach'||key==='egg')&&/^(Focus|Blink)$/.test(b))return false
+   if(key==='suo'&&b==='Body'&&n.startsWith('铃铛'))return false
    if(b==='Eyes'&&(gaze[key]||closed.has(key)||key==='egg'))return false
    if(b==='Focus'&&(gaze[key]||squint.has(key)))return false
    if(b==='Blink'&&(squint.has(key)||key==='boar'))return false
@@ -61,8 +65,10 @@ export function prepare(model,key,height){
    if(key==='banana'&&b==='Body'&&/靛蓝|胸腹绒/.test(n))return false
    if(key==='rhino'&&b==='Body'&&/眉睫|靛蓝/.test(n))return false
    if(b!=='Head')return true
-   if(key==='toad'&&n.startsWith('角质'))return false
-   if(key==='frog'&&n.startsWith('斑纹'))return false
+   if(key==='coach'&&n.startsWith('铃铛'))return false
+   if(key==='ying'&&/角质|生长纹/.test(n))return false
+   if((key==='toad'||key==='frog')&&/^(王冠|铃铛|石榴红|角质|斑纹|暖杏|趾垫|眉睫)/.test(n))return false
+   if(key==='rhino'&&/^(眉睫|白瓷|吻部|暖杏)/.test(n))return false
    if(key==='egg'&&n.startsWith('王冠'))return false
    if(key==='duck'&&n.startsWith('云白'))return false
    if(key==='rabbit'&&/鼻头|眼神光|眼白/.test(n))return false
@@ -106,9 +112,9 @@ const arch=t=>sqrt(max(0,1-t*t))
 function painter(t){
  const {bind,skin,patch}=t
  // A single unbroken envelope for a curved lid, a lip or a row of teeth.
- function region(bone,type,color,x,y,w,low,high,d,steps=26,left=-1,right=1){
+ function region(bone,type,color,x,y,w,low,high,d,steps=26,left=-1,right=1,rows=8){
   bind(bone,type)
-  patch(color,steps,8,(u,v)=>{
+  patch(color,steps,rows,(u,v)=>{
    const f=left+(right-left)*(.5+.5*sin(PI*(u-.5))),X=x+w*f,Y=y+low(f)*(1-v)+high(f)*v
    return [X,Y,skin(X,Y)+d]
   })
@@ -149,7 +155,7 @@ function painter(t){
    region(b,kind,color,X,Y,a,low,top,base+d,26,limit(-1),limit(1))
   }
   if(key==='coach'){
-   region(b,'眼睑',0x8c5949,x,y-.53,w+1.62,k=>-h*1.22*arch(k),k=>.86*arch(k)+s*k*tilt,.19)
+   region(b,'眼睑',0x8c5949,x,y-.51,w+1.81,k=>-h*1.39*arch(k),k=>.86*arch(k)+s*k*tilt,.19)
   }
   disc('眼缘',key==='flower'||key==='dadi'?0x6c394e:0x503532,x,y,w+.25,h+.29,0)
   disc('眼白',snow,x,y,w,h,.09)
@@ -166,12 +172,12 @@ function painter(t){
  function smile(y,w,rise=.9,weight=.35,color=fur){
   mark('Smile','唇线',color,0,y,w,k=>k*k*rise,weight)
  }
- function laugh(y,w,h,tooth=0,color=0x64242d){
+ function laugh(y,w,h,tooth=0,color=0x64242d,d=0){
   const bottom=k=>-h*arch(k),upper=k=>h*(.19+.11*k*k)*arch(k)
-  region('Smile','口腔',0x49202b,0,y,w,k=>bottom(k)-.32*arch(k),k=>upper(k)+.32*arch(k),.36)
-  region('Smile','口腔',color,0,y,w*.958,bottom,upper,.46)
-  region('Smile','舌尖',0xf78781,0,y,w*.69,k=>bottom(k*.69)+.12,k=>bottom(k*.69)+.12+arch(k)*h*.43,.58)
-  if(tooth)region('Smile','牙齿',snow,0,y,w*.91,k=>upper(k*.91)-tooth*arch(k),k=>upper(k*.91),.64)
+  region('Smile','口腔',0x49202b,0,y,w,k=>bottom(k)-.32*arch(k),k=>upper(k)+.32*arch(k),d+.36)
+  region('Smile','口腔',color,0,y,w*.958,bottom,upper,d+.46)
+  region('Smile','舌尖',0xf78781,0,y,w*.69,k=>bottom(k*.69)+.12,k=>bottom(k*.69)+.12+arch(k)*h*.43,d+.58)
+  if(tooth)region('Smile','牙齿',snow,0,y,w*.91,k=>upper(k*.91)-tooth*arch(k),k=>upper(k*.91),d+.64)
  }
  return {region,mark,dot,eye,smile,laugh}
 }
@@ -181,7 +187,7 @@ function brows(p,key,s,e='Eyes'){
  const brow=(x,y,w,thick,rise,tilt,paint=ink)=>mark(e,b,paint,s*x,y,w,k=>tilt*s*k+rise*(1-k*k),thick)
  switch(key){
   case 'coach':
-   mark(e,b,ink,s*10.5,58.68,6.37,k=>2.68*k*s+.88*arch(k),1.66,.54);break
+   p.region(e,b,0x1b0d17,s*10.76,59.43,4.89,k=>2.8*k*s+.55-k*k-1.13,k=>2.8*k*s+.55-k*k+1.26,.54);break
   case 'ramchief':brow(8.4,69,4.67,1.55,-.63,1.24,snow);break
   case 'daoyang':
    brow(10.1,56.4,4.67,.62,1.36,.23,0x6c4733)
@@ -217,8 +223,9 @@ function brows(p,key,s,e='Eyes'){
    dot(e,b,0x190f1e,s*10.12,65.66,1.51,1.18,.68)
    break
   case 'banana':
-   dot(e,'瞳孔',0x120f12,s*4.28,68.29,1.01,1.1,.45)
-   brow(5.14,69.34,5.17,.22,-.21,.37,0x40383f);break
+   dot(e,'瞳孔',0x120f12,s*3.63,68.55,.93,1.04,.45)
+   if(s>0)mark(e,b,ink,0,70.13,7.8,k=>k*k*.53,.21,.48)
+   break
   case 'night':
    mark(e,b,ink,s*10.51,74.72,6.53,k=>s*k*2.76,1.87,.5);break
   case 'uncle':
@@ -239,6 +246,21 @@ function movement(t,p,key){
   if(gaze[key]){
    p.eye(key,s,gaze[key],'Focus')
    brows(p,key,s,'Focus')
+  }
+  if(key==='suo'||key==='ying'){
+   const x=9.64*s
+   p.eye(key,s,[9.64,60.24,4.29,4.39,2.33,-.37,.19,.92,.1],'Focus')
+   if(key==='ying'){
+    for(const b of ['Focus','Blink'])mark(b,'眉睫',snow,x,67.3,4.79,k=>-.78*arch(k)+(b==='Focus'?1.28:-1.26)*k*s,1.48,.57)
+   }else{
+    mark('Focus','眉睫',0x965755,x,66.3,3.49,k=>.97*k*s+.77*arch(k),.39)
+    mark('Blink','眉睫',0x965755,x,66.3,3.49,k=>-.81*k*s-.77*arch(k),.31)
+   }
+   mark('Blink','眼线',ink,x,59.58,2.82,k=>-.53*arch(k),.35)
+  }
+  if(key==='coach'){
+   brows(p,key,s,'Blink')
+   mark('Blink','眼线',0x251713,11.45*s,54,4.94,k=>-1.57*arch(k)+s*k*.47,.42)
   }
   if(!squint.has(key))continue
   if(key==='blackgoat'){
@@ -269,13 +291,44 @@ function movement(t,p,key){
   const slope=key==='whitewolf'?2.91:key==='fork'?-.51:0
   const at=k=>slope*k+(pant?.63:-.81)*k*k
   const hi=k=>at(k)+height*.6*arch(k),lo=k=>at(k)-height*arch(k)
-  const d=key==='uncle'?1.01:.48
+  const d=key==='uncle'?1.01:key==='egg'?.85:.48
   region(b,'口腔',key==='redwolf'?0x9a1431:0x401824,0,y,w,lo,hi,d)
   if(pant&&teeth<h)region(b,'舌尖',0xec8a81,0,y,w*.73,k=>lo(k*.73)+.14,k=>lo(k*.73)+.14+height*.52*arch(k),d+.21)
   if(teeth>.22)region(b,'牙齿',snow,0,y,w*.9,k=>hi(k*.9)-.14-min(teeth,height*1.32)*arch(k),k=>hi(k*.9)-.14,d+.31)
   if(key==='banana')for(const s of sides)
    region(b,'牙齿',snow,s*w*.92,y+.26,1.04,k=>at(s*.92),k=>at(s*.92)+2.5*(1-abs(k)),d+.33)
  }
+}
+
+function rhinoFace({region,mark,dot}){
+ // The upper stroke is the lid. It swings down towards the nose when the
+ // athlete bears down. Lift the outer hook without adding a second brow.
+ for(const s of sides){
+  for(const b of ['Eyes','Focus']){
+   const tense=b==='Focus',x=s*12.38,y=79.4,w=7.33
+   const edge=k=>s*k*(tense?3.76:2.88)+.66-1.31*arch(k)
+   const lower=k=>edge(k)-(tense?4.86:6.19)*arch(k)
+   if(tense)region(b,'眼睑',0xde7a70,x,y,w,edge,k=>edge(k)+3.66*arch(k),.25)
+   region(b,'眼缘',0x654a4b,x,y,w,k=>lower(k)-.33*arch(k),edge,.28)
+   region(b,'眼白',0xfffdf7,x,y,w,lower,edge,.43)
+   dot(b,'瞳孔',0x1c1319,s*10.41,tense?75.81:75.43,1.42,1.58,.61)
+   mark(b,'眼线',0x201218,x,y,w*1.09,edge,.73,.69)
+   mark(b,'眼线',0x201218,19.72*s,y+(tense?3.84:3.11),1.37,k=>.91*s*k+.27*k*k,.28,.7)
+  }
+  mark('Blink','眼线',ink,12.11*s,76.81,6.99,k=>2.48*s*k-2.21*arch(k),.62,.48)
+ }
+ mark('Smile','唇线',ink,0,60.08,19.54,k=>-1.63*k*k,.47,.56)
+ mark('Smile','唇线',0x726467,0,57.87,4.71,k=>.39*arch(k),.24,.49)
+ const top=k=>1.24-1.92*k*k
+ const low=k=>top(k)-4.04*arch(k)
+ region('Effort','口腔',ink,0,61.35,18.82,k=>low(k)-.65*arch(k),k=>top(k)+.62*arch(k),.32)
+ region('Effort','牙齿',snow,0,61.35,18.36,low,top,.53)
+ for(let i=-3;i<=3;i++){
+  const x=i*4.39,t=x/18.36
+  region('Effort','牙缝',0x866f71,x,61.35,.13,()=>low(t),()=>top(t),.76,4)
+ }
+ region('Breath','口腔',0x4e2330,0,60.43,12.76,k=>-3.4*arch(k),k=>2.22*arch(k),.52)
+ region('Breath','舌尖',0xe89488,0,60.43,8.61,k=>-3.25*arch(k*.68),k=>-3.25*arch(k*.68)+1.68*arch(k),.72)
 }
 
 export function drawExpression(t,key){
@@ -287,31 +340,45 @@ export function drawExpression(t,key){
  }
  switch(key){
   case 'egg':
-   dot('Head','贴面',0xffd52b,0,51.39,23.77,22.14,.22)
-   dot('Head','贴面',0xffeb32,0,52.6,23.69,20.99,.31)
-   for(const s of sides)mark('Head','贴面',0x604933,s*15,71.35,2.89,k=>1.61*(1-k*k)-.33*s*k,.21,.63)
+   // Dense rows around the yolk keep the lower edge flush on the curved shell.
+   region('Head','贴面',0xffd22f,0,48.65,24.15,k=>-23.68*arch(k),k=>23.68*arch(k),.21,48,-1,1,30)
+   region('Head','贴面',0xffe644,0,49.36,23.94,k=>-22.63*arch(k),k=>22.63*arch(k),.33,48,-1,1,30)
+   for(const s of sides)mark('Head','贴面',0x604933,s*16.29,69.29,2.6,k=>1.76*(1-k*k)-.44*s*k,.23,.63)
+   laugh(36.94,3.7,3.41,0,0x974c41,.34)
    break
   case 'swimmer':smile(44.1,9.45,.71,.27);break
   case 'princess':smile(40.02,3.35,.44,.32,0xbb5668);break
   case 'daoyang':laugh(43.48,5.78,3.93);break
   case 'coach':
-   smile(37.34,3.13,.16,.16,0x683d32)
+   smile(37.34,4.67,-.53,.23,0x683d32)
    for(const s of sides){
     for(const [x,y] of [[8.23,38.71],[9.9,39.66],[11.39,38.88],[12.77,40.29],[7.02,37.44],[5.6,38.73],[3.5,36.6]])
      dot('Head','贴面',0x824e36,s*x,y,.19,.21,.36)
    }
-   mark('Head','贴面',0xab715e,15.61,48.37,6.14,k=>1.69*k+.98*k*k,1.29,.24)
+   region('Head','贴面',0xa7786e,16.14,48.93,5.92,k=>2.74*k*k+1.13*k-1.68*arch(k),k=>2.74*k*k+1.13*k+1.96*arch(k),.27)
    break
   case 'suo':
-   dot('Smile','唇线',0xe58b8f,0,46.37,3.4,.73,.34)
-   smile(46.57,5.29,.31,.16,0x8e5656);break
+   laugh(46.68,4.46,3.47,0,0x943d48);break
   case 'ying':
-   mark('Smile','唇线',0x985b48,0,46,6.24,k=>k*.59+.53*k*k,.22)
-   dot('Smile','唇线',0xc88160,1,44.45,1.56,.27,.36);break
+   laugh(47.12,6.12,4.07,0,0x893838);break
+  case 'rhino':rhinoFace(p);break
   case 'toad':
-   smile(58.71,19.11,-.38,.36,0x372e1f)
-   for(const s of sides)mark('Smile','唇线',0x473d28,18.99*s,58.28,.64,k=>k*3.24*s,.35)
+   smile(57.32,18.23,-.94,.34,0x342a1c)
+   for(const s of sides)mark('Smile','唇线',0x514329,18.16*s,56.29,.56,k=>3.01*k*s,.31)
+   mark('Smile','唇线',0x665133,0,54.61,5.36,k=>-.22*(1-k*k),.23)
    break
+  case 'frog':{
+   const bottom=k=>-7.79*(1-k*k)
+   const upper=k=>1.18*(1-k*k)
+   region('Smile','唇线',0xd95673,0,57.43,18.89,k=>bottom(k)-.97*arch(k),k=>upper(k)+.94*arch(k),.42)
+   region('Smile','口腔',0x892c47,0,57.43,18.62,bottom,upper,.56)
+   region('Smile','舌尖',0xff9b8a,0,57.43,12.17,k=>bottom(k*.65)+.19,k=>bottom(k*.65)+.19+4.63*arch(k),.77)
+   for(const s of sides){
+    dot('Smile','唇线',0xe95c7a,1.43*s,59.11,2.23,.93,.67)
+    mark('Smile','唇线',0x96324c,18.71*s,57.28,.76,k=>1.48*k*s+.3*arch(k),.28,.54)
+   }
+   break
+  }
   case 'ramchief':smile(45,6.61,-.65,.33);break
   case 'mechlead':smile(46.33,5.33,-.12,.35);break
   case 'flower':laugh(48.38,10.13,6.94,1.03);break
@@ -321,8 +388,8 @@ export function drawExpression(t,key){
   case 'dadi':laugh(48.32,4.94,7.14,1.51);break
   case 'littlewolf':laugh(51.03,10.98,6.74);break
   case 'banana':
-   smile(50.62,14.62,1.68,.22,0x3b2d39)
-   for(const s of sides)region('Smile','牙齿',snow,11.96*s,51.75,1.07,k=>k*s*.22,k=>k*s*.22+3.42*(1-abs(k)),.72)
+   smile(50.92,13.18,-.87,.27,0x372b33)
+   for(const s of sides)region('Smile','牙齿',snow,10.96*s,50.34,1.13,k=>k*s*.22,k=>k*s*.22+3.42*(1-abs(k)),.72)
    break
   case 'night':laugh(52.71,3.53,4.37);break
   case 'uncle':

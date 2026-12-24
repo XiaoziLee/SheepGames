@@ -17,7 +17,7 @@ export const proportions={
  princess: [51,35, .997,1.068,.932,.967,1.10,-1.86,.907,.958,0xcd9a7d],
  xiaodao:  [52,34, .936,1.045,.978,.956,1.101,-1.81,.944,.963,0xffdcbb],
  daoyang:  [56,37, 1.044,1.081,.915,.968,1.048,-1.09,1.083,1.065,0xc69572],
- coach:    [53,35, 1.035,1.078,1.215,.924,1.101,-1.28,1.04,1.043,0xd09a72],
+ coach:    [53,35, .954,1.018,1.145,.924,1.009,-.26,1.065,1.05,0xc59a7c],
  ben:      [55,37, .942,.989,.895,.966,1.071,-.53,.915,1.063,0xb19071],
  huyou:    [56,39, 1.048,1.063,.946,.944,1.047,-1.56,1.028,.964,0xc09676],
  blackgoat:[76,45, 1.038,1.061,1.071,.974,1.024,-1.04,.989,1.072,0x60564f],
@@ -29,12 +29,12 @@ export const proportions={
  plane:    [56,37, .926,.943,.931,.963,.959,-2.38,.941,.98,0xffd0aa],
  slim:     [59,40, .924,.904,.89,.937,.935,-1.12,.86,.926,0xffdcb9],
  dadi:     [61,39, .96,1.06,1.035,.96,1.057,-1.88,.971,.992,0xffddbc],
- suo:      [62,40, 1.025,.981,.929,.979,1.019,-1.36,1.077,1.052,0xffd5ae],
- ying:     [62,39, .92,.993,.987,.94,.994,-2.21,1.038,1.016,0xdaaa84],
+ suo:      [62,40, .97,.959,.983,.961,.976,-1.14,1.028,1.013,0xffd9c1],
+ ying:     [62,39, .962,.994,1.036,.96,.978,-1.83,1.004,1.015,0xecba94],
 
  redwolf:  [60,39, .919,.934,.914,.941,.952,-1.82,.872,.967,0x7e7c82],
  littlewolf:[64,38,.98,1.052,1.065,.976,1.136,-3.75,1.03,1.045,0x908d95],
- banana:   [68,45, 1.036,1.104,1.187,1.021,1.048,-2.82,1.29,1.173,0x76747a],
+ banana:   [68,45, 1.026,1.114,1.168,.981,1.063,-2.67,1.466,1.445,0x727276],
  night:    [66,44, .945,.987,.9,.965,1.046,-2.26,.94,1.046,0x79767b],
  uncle:    [67,45, 1.013,1.054,1.071,.952,.99,-2.51,1.111,1.053,0x797578],
  boxwolf:  [66,46, .959,1.034,1.045,.991,1.064,-1.17,.933,1.128,0x7a7678],
@@ -52,7 +52,7 @@ export const proportions={
  bull:     [74,49, 1.097,.985,1.072,1.033,1.053,-1.4,.953,1.132,0x514f50],
  boar:     [71,43, .801,1.005,.911,1.008,1.046,-2.06,1.36,1.17,0xa36d3d],
  hippo:    [79,54, 1.023,1.067,1.119,.986,1.08,-2.28,1.096,1.059,0xb2bfc0],
- rhino:    [79,54, .971,1.037,1.068,1.012,.934,-1.66,.992,1.096,0xc1bfc2],
+ rhino:    [79,54, .971,1.037,1.068,1.012,.934,-1.66,1.044,1.096,0xcccace],
  frog:     [74,43, .873,.89,.963,.955,.974,-1.61,1.08,1.02,0xbfe6df]
 }
 
@@ -70,7 +70,7 @@ export function portrait(key,h,name){
  const horn=/角质|栗棕|棕角|生长纹/.test(name)
  const helmet=/镀银|精钢|生长纹|头盔/.test(name)
  const fleece=name.startsWith('云白')
- const noseScale=({suo:.88,ying:1.04,pleasant:1.05,strong:1.21,wolf:1.11,warm:1.11,swimmer:1.22,princess:1.22,daoyang:1.53,coach:1.44,ben:1.39,huyou:1.54,ramchief:1.2,redwolf:.79,littlewolf:.92,banana:1.035,uncle:1.29,night:1.27,boxwolf:1.32,whitewolf:1.29,wizard:1.15,knives:1.2,fork:1.19,tiger:1.44})[key]||1
+ const noseScale=({suo:.752,ying:.979,pleasant:1.05,strong:1.21,wolf:1.11,warm:1.11,swimmer:1.22,princess:1.22,daoyang:1.53,coach:1.27,ben:1.39,huyou:1.54,ramchief:1.2,redwolf:.79,littlewolf:.92,banana:1.081,uncle:1.29,night:1.27,boxwolf:1.32,whitewolf:1.29,wizard:1.15,knives:1.2,fork:1.19,tiger:1.44})[key]||1
  return (out,k,X,Y,Z,bone)=>{
   const x=X/scale,y=Y/scale,z=Z/scale,r=abs(x)
   if(key==='boar'&&/^(Arm|Elbow|Hand|Thigh|Shin)/.test(bone)){
@@ -154,8 +154,12 @@ export function portrait(key,h,name){
    case 'daoyang':
     w+=.085*edge*hill((y-48)/15);dy-=1.3*low;dz+=1.79*muzzle;break
    case 'coach':
-    dy+=1.34*hill((y-46)/10)*edge;dz+=1.47*muzzle;w+=.112*high+.104*low
-    if(nose)dy-=1.83
+    // Keep the cheek plane tall. The mouth sits below the two separated curls.
+    dy+=1.08*hill((y-46)/10)*edge+1.31*fringe
+    dz+=1.27*muzzle;w+=.083*high+.128*low
+    if(nose)dy-=2.13
+    if(fleece)w*=1-.107*edge*hill((y-57)/19)
+    if(horn)w*=1-.093*ramp((y-77)/18)
     break
    case 'ben':
     dy-=2.35*fringe*(.7+.3*sin(x*.73));w+=.101*edge*high+.22*low;break
@@ -185,21 +189,26 @@ export function portrait(key,h,name){
    case 'dadi':
     sx-=1.98*fringe;dy-=1.74*fringe*hill((x+9)/14);break
    case 'suo':
-    w+=.034*edge*hill((y-53)/15);dy+=1.64*edge*muzzle;break
+    if(fleece)w*=1+.05*edge*hill((y-64)/23)
+    if(name.startsWith('杏桃'))w*=1-.175*ramp((r-21)/11)
+    dy+=1.14*edge*muzzle;dz+=1.21*hill((y-45)/10)*front
+    if(horn){w*=1.011;dy+=.52*edge}
+    break
    case 'ying':
-    w-=.09*edge*high;dy+=1.12*edge*hair;dz+=1.3*muzzle
-    if(horn){
-     w*=.934;dz+=4.51*edge;dy+=.293*(98-y)*edge
-     if(!name.startsWith('细节'))dz-=3.4*hill((r-19)/6)
-    }
-    if(fleece)dy-=1.3*edge*face
+    w-=.047*edge*high;dy+=.83*edge*hair;dz+=.87*muzzle
+    if(fleece){dy-=1.3*edge*face;w*=1-.058*edge}
+    if(name.startsWith('杏桃'))w*=1-.22*ramp((r-24)/10)
     break
    case 'redwolf':
     w+=.111*edge;dy+=1.77*edge*face;dz+=2.08*muzzle;break
    case 'littlewolf':
     dy-=3.54*edge*hair+.87*muzzle;sx-=1.91*fringe;dz+=1.29*face;w+=.086*low;break
    case 'banana':
-    dy-=3.4*edge*hair;w+=.156*low+.1*edge*face;dz+=1.25*muzzle
+    dy-=5.88*edge*hair;w+=.17*low+.074*edge*face;dz+=1.22*muzzle
+    if(fleece||name.startsWith('侧毛')||name==='内耳'){
+     w*=1-.117*ramp((y-76)/14)
+     dy-=5.9*ramp((y-80)/18)
+    }
     if(nose){dy+=1.39+.18*(y-59);dz+=.91}
     if(name.startsWith('眼神光'))sx+=5.42
     break
@@ -233,13 +242,15 @@ export function portrait(key,h,name){
     if(bone==='Eyes'||bone==='Focus'||bone==='Blink')dz+=2.66*front
     break
    case 'egg':{
-    w=1.385-.187*(y-59)/40
-    dy=0;dz=.49*face
+    // The headband and its lettering follow the same circular section.
+    w=1.37-.148*(y-59)/40-.038*hill((y-54)/10)*ramp((r-26)/8)
+    dy=-4.45*ramp((54-y)/33)+1.19*hill((y-91)/7)
+    if(y>76)dy+=hill((y-82)/8)*(.042*x+.0015*x*x-.72)
+    dz=.49*face
     break
    }
    case 'toad':
-    dy+=4.85*low;w+=.117*edge*low;dz+=1.11*face
-    if(bone==='Eyes'||bone==='Blink'||bone==='Focus'){dy+=2;w*=.879;dz+=.65}
+    dy+=1.85*low;w+=.122*edge*low;dz+=1.11*face
     break
    case 'tiger':
     dy+=2.04*edge*face;w+=.054*edge*low;dz+=1.35*muzzle
@@ -262,11 +273,13 @@ export function portrait(key,h,name){
     if(name.startsWith('吻部'))dy+=.17*(y-69)*hill((y-66)/14)
     break
    case 'rhino':
-    sx-=1.1*ramp((z-25)/9);dz+=3.26*ramp((z-20)/11);dy+=1.96*face;break
+    // Narrow the temples and retain a broad, uninterrupted lower jaw.
+    w*=1+.092*ramp((84-y)/16)-.068*high
+    dy+=1.32*face
+    dz+=1.66*muzzle
+    break
    case 'frog':
-    w+=.032*low;dy+=1.83*face*hill(x/18)+5.65*low;dz+=1.11*front
-    if(/王冠|铃铛/.test(name))w*=.89
-    if(bone==='Eyes'||bone==='Blink'||bone==='Focus'){w*=.834;dy+=.84+.12*(y-74);dz+=.57}
+    w+=.052*low;dy+=1.27*face*hill(x/18)+2.38*low;dz+=1.11*front
     break
   }
   out[k]=(x*w+sx)*scale

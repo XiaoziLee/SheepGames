@@ -9,10 +9,10 @@ const ready={
  strong:[.99,1.69,.31],
  lazy:[.86,.48,.05],
  warm:[.43,2.19,1.23],
- coach:[.64,-1.99,.63,0,.21],
- suo:[.09,-1.03,1.23,0,.68],
- ying:[.18,-1.22,1.37,0,.83],
- banana:[.19,-.82,.49,0,.36],
+ coach:[.66,-1.78,.71,0,.28],
+ suo:[.01,-1.04,1.16,.02,.86],
+ ying:[.14,-1.08,1.15,.015,.8],
+ banana:[.31,-.63,.57,.014,.41,.07],
  prince:[1.61,.32,.1],
  daoyang:[1.56,.33,.12],
  plane:[.57,.66,.34],
@@ -21,19 +21,23 @@ const ready={
  boxwolf:[-.21,.37,2.29],
  whitewolf:[.44,.61,.41],
  duck:[.78,.27,.21],
- egg:[1.22,-.14,0,.194,0,.072],
- toad:[-.12,-1.44,.92,0,1.27],
+ egg:[1.15,-.32,.06,.189,0,.071],
+ toad:[.33,-.57,.46,.015,.39,.024],
  boar:[.13,-.56,.45,0,.67,.028],
- rhino:[.16,-.79,.86,0,.46],
+ rhino:[.24,-.65,.66,.008,.49],
  frog:[.37,-.51,.35,0,.61]
 }
 const z=new Vector3(0,0,1),x=new Vector3(1,0,0)
-// Refit both segments to the recorded wrist path. In the boar's bind
-// frame the upper arm and forearm are .308 and .256 units long. The
-// elbow bends out and back, so the arm can pass beside the round belly.
-function boarSwing(upper,fore,side,position,times,glove,shift){
+// Lengths in each rig's bind frame. Fit the wrist to a horizontal section
+// of the torso before solving for the outward bend of the elbow.
+const strideFit={
+ boar:{upper:.308,forearm:.256,radius:.759,depth:1.26,rise:-.018,width:.036},
+ banana:{upper:.332,forearm:.292,radius:1.043,depth:.94,rise:-.018,width:.101},
+ toad:{upper:.324,forearm:.268,radius:.805,depth:1.36,rise:-.012,width:.031}
+}
+function fitSwing(upper,fore,side,position,times,glove,shift,fit){
  const anchor=position.createInterpolant(),shoulder=new Vector3(),palm=new Quaternion()
- const a=.308,b=.256
+ const {upper:a,forearm:b,radius,depth}=fit
  const arm=new Quaternion(),wrist=new Quaternion(),turn=new Quaternion()
  const hand=new Vector3(),elbow=new Vector3(),tip=new Vector3()
  const out=new Vector3(side,0,0),down=new Vector3(0,-1,0)
@@ -47,7 +51,7 @@ function boarSwing(upper,fore,side,position,times,glove,shift){
   if(glove)palm.fromArray(glove,i).premultiply(wrist)
   shoulder.fromArray(anchor.evaluate(times[i/4]))
   hand.add(shoulder).sub(shift)
-  const rim=.759-1.26*hand.z**2-.75*Math.max(0,hand.y-.04)**2
+  const rim=radius-depth*hand.z**2-.75*Math.max(0,hand.y-.04)**2
   hand.x=side*Math.max(rim,side*hand.x)
   hand.sub(shoulder)
   const length=Math.min(a+b-.003,Math.max(a-b+.003,hand.length()))
@@ -74,10 +78,11 @@ export function stylePoses(animations,profile){
   // During locomotion the egg's round shell extends well beyond its rig.
   // Move both shoulders to the rim while retaining the recorded arm swing.
   const swing=key==='egg'&&/^(Walk|Run|Sprint|Jump|Finish|Start|Bend)$/.test(clip.name)
-  const stride=key==='boar'&&/^(Walk|Run|Sprint|Jump|Finish|Start|Bend|Victory|Ready)$/.test(clip.name)
+  const fit=strideFit[key]
+  const stride=fit&&/^(Walk|Run|Sprint|Jump|Finish|Start|Bend|Victory|Ready)$/.test(clip.name)
   if(!swing&&!stride&&!/^(Idle|Portrait|Breathe)$/.test(clip.name))continue
   const bendLean=swing&&clip.name==='Bend'
-  const [spread,flex,reach,rise,pitch,width=0]=stride?[0,0,0,-.018,0,.036]:swing?[0,0,0,.107,0,bendLean?.164:.192]:ready[key]
+  const [spread,flex,reach,rise,pitch,width=0]=stride?[0,0,0,fit.rise,0,fit.width]:swing?[0,0,0,.107,0,bendLean?.164:.192]:ready[key]
   for(const side of ['R','L']){
    const arm='Arm'+side,elbow='Elbow'+side,d=side==='R'?1:-1
    const upper=clip.tracks.find(t=>t.name===arm+'.quaternion')
@@ -101,8 +106,8 @@ export function stylePoses(animations,profile){
     if(stride){
      const palm=clip.tracks.find(t=>t.name==='Hand'+side+'.quaternion')
      const glove=/^(Run|Sprint|Start|Bend|Finish)$/.test(clip.name)?track(palm,'Hand','rotation'):null
-     boarSwing(track(upper,'Arm','rotation'),track(fore,'Elbow','rotation'),d,
-      position,upper.times,glove,new Vector3(shift,rise*unit,0))
+     fitSwing(track(upper,'Arm','rotation'),track(fore,'Elbow','rotation'),d,
+      position,upper.times,glove,new Vector3(shift,rise*unit,0),fit)
     }
    }
    if(swing||stride)continue

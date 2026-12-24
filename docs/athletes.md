@@ -6,7 +6,7 @@
 
 [经典阵容](#经典阵容) · [山羊与羚羊](#山羊与羚羊) · [劲旅](#劲旅) · [羊村亲友](#羊村亲友) · [狼堡一家](#狼堡一家) · [狼族高手](#狼族高手) · [赛会嘉宾](#赛会嘉宾) · [草原伙伴](#草原伙伴)
 
-每位选手都有两条试玩链接和一份造型参考。打开羊羊百科的文件页可以查看原图，标有集数与时间的链接会跳到对应的动画片段。
+「造型参考」列收录了羊羊百科的角色资料和动画片段。点击片名旁的时间，即可从对应镜头看起。
 
 ## 经典阵容
 
@@ -30,7 +30,7 @@
 | [羚羊公主](https://xiaozilee.github.io/SheepGames/?player=10&clip=Idle) | 皇冠中央的红宝石、垂到耳边的卷发 | [燕式平衡](https://xiaozilee.github.io/SheepGames/?player=10&clip=Arabesque) | [羚羊公主配图](https://xyy.huijiwiki.com/wiki/文件:羚羊公主.png) |
 | [小刀羊](https://xiaozilee.github.io/SheepGames/?player=11&clip=Idle) | 三色编织头带、瞳孔里的星芒 | [跳跃](https://xiaozilee.github.io/SheepGames/?player=11&clip=Jump) | [小刀羊配图](https://xyy.huijiwiki.com/wiki/文件:小刀羊.png) |
 | [西域刀羊](https://xiaozilee.github.io/SheepGames/?player=12&clip=Idle) | 头顶的小红花、交叉疤痕和长须 | [摆拳](https://xiaozilee.github.io/SheepGames/?player=12&clip=Hook) | [西域刀羊配图](https://xyy.huijiwiki.com/wiki/文件:新画风刀羊.png) |
-| [羚羊领队](https://xiaozilee.github.io/SheepGames/?player=13&clip=Idle) | 叉腰站姿、卷须和绿绳上的蓝哨 | [鼓掌](https://xiaozilee.github.io/SheepGames/?player=13&clip=Clap) | [羚羊领队配图](https://xyy.huijiwiki.com/wiki/文件:羚羊领队.jpg) |
+| [羚羊领队](https://xiaozilee.github.io/SheepGames/?player=13&clip=Idle) | 一高一低的角环、上翘的卷须和绿绳上的蓝哨 | [鼓掌](https://xiaozilee.github.io/SheepGames/?player=13&clip=Clap) | [羚羊领队配图](https://xyy.huijiwiki.com/wiki/文件:羚羊领队.jpg) · [《胜者为王》 08:51](https://www.youtube.com/watch?v=JDRapMFPBsg&t=531s) · [睁眼 08:31](https://www.youtube.com/watch?v=JDRapMFPBsg&t=511s) |
 | [奔羊羊](https://xiaozilee.github.io/SheepGames/?player=14&clip=Idle) | 长短交错的额发、红色领巾 | [冲刺](https://xiaozilee.github.io/SheepGames/?player=14&clip=Sprint) | [奔羊羊配图](https://xyy.huijiwiki.com/wiki/文件:奔羊羊.png) |
 | [忽悠老羊](https://xiaozilee.github.io/SheepGames/?player=15&clip=Idle) | 覆在眼前的长绒、系着蓝绳的双股胡须 | [鞠躬](https://xiaozilee.github.io/SheepGames/?player=15&clip=Bow) | [忽悠老羊配图](https://xyy.huijiwiki.com/wiki/文件:忽悠老羊.png) |
 
@@ -42,7 +42,7 @@
 | [盘羊领队](https://xiaozilee.github.io/SheepGames/?player=17&clip=Idle) | 小圆眼、白胡子和红领结 | [鼓掌](https://xiaozilee.github.io/SheepGames/?player=17&clip=Clap) | [盘羊领队配图](https://xyy.huijiwiki.com/wiki/文件:盘羊领队_新版.png) |
 | [盘羊队员](https://xiaozilee.github.io/SheepGames/?player=18&clip=Idle) | 向脸侧回弯的盘角、绿色领口和臂带 | [预备](https://xiaozilee.github.io/SheepGames/?player=18&clip=Ready) | [《决战斗角场》封面](https://xyy.huijiwiki.com/wiki/文件:决战斗角场_封面.jpg) |
 | [机械羊领队](https://xiaozilee.github.io/SheepGames/?player=19&clip=Idle) | 金边红镜片、眉心的指示灯 | [扣球](https://xiaozilee.github.io/SheepGames/?player=19&clip=Spike) | [机械羊领队配图](https://xyy.huijiwiki.com/wiki/文件:金色眼镜机械羊_新版.png) |
-| [英伟叔](https://xiaozilee.github.io/SheepGames/?player=26&clip=Idle) | 向下弯的白眉、盘角和斜肩绶带 | [鞠躬](https://xiaozilee.github.io/SheepGames/?player=26&clip=Bow) | [英伟叔配图](https://xyy.huijiwiki.com/wiki/文件:英伟叔.jpg) |
+| [英伟叔](https://xiaozilee.github.io/SheepGames/?player=26&clip=Idle) | 厚实的盘角、额前小卷、白眉和斜襟 | [鞠躬](https://xiaozilee.github.io/SheepGames/?player=26&clip=Bow) | [英伟叔配图](https://xyy.huijiwiki.com/wiki/文件:英伟叔.jpg) · [《请你们告诉我真相吧》 12:03](https://www.youtube.com/watch?v=_fp1aj2RMYQ&t=723s) |
 
 ## 羊村亲友
 
@@ -53,7 +53,7 @@
 | [小飞机](https://xiaozilee.github.io/SheepGames/?player=22&clip=Idle) | 蓝白拼色帽檐、橙黄色螺旋桨 | [冲刺](https://xiaozilee.github.io/SheepGames/?player=22&clip=Sprint) | [小飞机配图](https://xyy.huijiwiki.com/wiki/文件:小飞机_全新.png) |
 | [瘦羊羊](https://xiaozilee.github.io/SheepGames/?player=23&clip=Idle) | 绿色帽子的接缝、领巾垂下的一角 | [弯道跑](https://xiaozilee.github.io/SheepGames/?player=23&clip=Bend) | [瘦羊羊配图](https://xyy.huijiwiki.com/wiki/文件:瘦羊羊_羊羊运动会.png) |
 | [大迪羊](https://xiaozilee.github.io/SheepGames/?player=24&clip=Idle) | 爱心发夹、扎住双辫的粉色发圈 | [反手](https://xiaozilee.github.io/SheepGames/?player=24&clip=Backhand) | [大迪羊配图](https://xyy.huijiwiki.com/wiki/文件:大迪羊_羊运会.png) |
-| [锁姨](https://xiaozilee.github.io/SheepGames/?player=25&clip=Idle) | 粉边刘海、紫色围巾和微微眯起的笑眼 | [鼓掌](https://xiaozilee.github.io/SheepGames/?player=25&clip=Clap) | [锁姨配图](https://xyy.huijiwiki.com/wiki/文件:锁姨.jpg) |
+| [锁姨](https://xiaozilee.github.io/SheepGames/?player=25&clip=Idle) | 向左扫的粉边额发、弯起的笑眼和紫色围巾 | [鼓掌](https://xiaozilee.github.io/SheepGames/?player=25&clip=Clap) | [锁姨配图](https://xyy.huijiwiki.com/wiki/文件:锁姨.jpg) · [《请你们告诉我真相吧》 12:01](https://www.youtube.com/watch?v=_fp1aj2RMYQ&t=721s) |
 
 ## 狼堡一家
 
@@ -61,7 +61,7 @@
 | --- | --- | --- | --- |
 | [红太狼](https://xiaozilee.github.io/SheepGames/?player=27&clip=Idle) | 三束上睫毛、脸侧的痣和白绒衣领 | [正手](https://xiaozilee.github.io/SheepGames/?player=27&clip=Forehand) | [红太狼配图](https://xyy.huijiwiki.com/wiki/文件:红太狼_形象图_2025母亲节.png) |
 | [小灰灰](https://xiaozilee.github.io/SheepGames/?player=28&clip=Idle) | 向下折的耳尖、额前短毛和背带裤的口袋 | [跳跃](https://xiaozilee.github.io/SheepGames/?player=28&clip=Jump) | [小灰灰配图](https://xyy.huijiwiki.com/wiki/文件:小灰灰A.png) |
-| [蕉太狼](https://xiaozilee.github.io/SheepGames/?player=29&clip=Idle) | 细眉下的小眼睛、两颗尖牙和灰白的圆肚子 | [庆祝](https://xiaozilee.github.io/SheepGames/?player=29&clip=Victory) | [蕉太狼配图](https://xyy.huijiwiki.com/wiki/文件:蕉太狼新.png) |
+| [蕉太狼](https://xiaozilee.github.io/SheepGames/?player=29&clip=Idle) | 连成一线的细眉、小尖牙和浅灰圆肚皮 | [庆祝](https://xiaozilee.github.io/SheepGames/?player=29&clip=Victory) | [蕉太狼配图](https://xyy.huijiwiki.com/wiki/文件:蕉太狼新.png) · [《蕉太狼的真面目》 06:56](https://www.youtube.com/watch?v=v8JBXQAeqUI&t=416s) |
 | [夜太狼](https://xiaozilee.github.io/SheepGames/?player=30&clip=Idle) | 向内打卷的额发、翘起的鬓角和皮马甲 | [闪避](https://xiaozilee.github.io/SheepGames/?player=30&clip=Dodge) | [夜太狼配图](https://xyy.huijiwiki.com/wiki/文件:新画风夜太狼.png) |
 | [灰二太太狼](https://xiaozilee.github.io/SheepGames/?player=31&clip=Idle) | 额角的井字纹、深色胡茬和条纹背心 | [摆拳](https://xiaozilee.github.io/SheepGames/?player=31&clip=Hook) | [灰二太太狼配图](https://xyy.huijiwiki.com/wiki/文件:新画风灰二太太狼.png) |
 
@@ -84,9 +84,11 @@
 | [黑大帅](https://xiaozilee.github.io/SheepGames/?player=39&clip=Idle) | 高礼帽、螺旋镜片和身后的披风 | [冲刺](https://xiaozilee.github.io/SheepGames/?player=39&clip=Sprint) | [黑大帅配图](https://xyy.huijiwiki.com/wiki/文件:黑大帅.png) |
 | [扁嘴伦](https://xiaozilee.github.io/SheepGames/?player=40&clip=Idle) | 绿框眼镜、分层的鸭喙和西服领口 | [发球](https://xiaozilee.github.io/SheepGames/?player=40&clip=BirdServe) | [扁嘴伦配图](https://xyy.huijiwiki.com/wiki/文件:扁嘴伦新.png) |
 | [变形兔](https://xiaozilee.github.io/SheepGames/?player=41&clip=Idle) | 长耳、护目圈和头盔两侧的通风孔 | [跳杀](https://xiaozilee.github.io/SheepGames/?player=41&clip=Smash) | [变形兔配图](https://xyy.huijiwiki.com/wiki/文件:变形兔_新版.png) |
-| [蛋蛋](https://xiaozilee.github.io/SheepGames/?player=42&clip=Idle) | 蓝发带上的「加油」、椭圆蛋黄和平伸的双臂 | [刺拳](https://xiaozilee.github.io/SheepGames/?player=42&clip=Jab) | [发带配图](https://xyy.huijiwiki.com/wiki/文件:蛋蛋.png) · [第 8 集 09:50](https://www.youtube.com/watch?v=Rhk-yTEhXXc&t=590s) |
-| [蛤蟆国王](https://xiaozilee.github.io/SheepGames/?player=43&clip=Idle) | 微垂的眼皮、平直的嘴角和宽大的蹼足 | [庆祝](https://xiaozilee.github.io/SheepGames/?player=43&clip=Victory) | [蛤蟆国王](https://xyy.huijiwiki.com/wiki/蛤蟆国王) · [第 29 集 05:57](https://www.youtube.com/watch?v=fbzvbFdHVfA&t=357s) |
-| [青蛙公主](https://xiaozilee.github.io/SheepGames/?player=49&clip=Idle) | 粉色眼睑、泡泡袖和胸前的蝴蝶结 | [跳跃](https://xiaozilee.github.io/SheepGames/?player=49&clip=Jump) | [蛤蟆公主](https://xyy.huijiwiki.com/wiki/蛤蟆公主) · [第 29 集 06:08](https://www.youtube.com/watch?v=fbzvbFdHVfA&t=368s) |
+| [蛋蛋](https://xiaozilee.github.io/SheepGames/?player=42&clip=Idle) | 蓝色「加油」头带、圆蛋黄和细短的腿 | [刺拳](https://xiaozilee.github.io/SheepGames/?player=42&clip=Jab) | [发带配图](https://xyy.huijiwiki.com/wiki/文件:蛋蛋.png) · [第 8 集 09:50](https://www.youtube.com/watch?v=Rhk-yTEhXXc&t=590s) · [《宠宠训练营》 02:44](https://www.youtube.com/watch?v=XK8mx5rVNFw&t=164s) · [蓝头带 04:10](https://www.youtube.com/watch?v=p-mjgbJM8o8&t=250s) |
+| [蛤蟆国王](https://xiaozilee.github.io/SheepGames/?player=43&clip=Idle) | 三尖金冠、圆眼下的两道褶和宽大的蹼足 | [庆祝](https://xiaozilee.github.io/SheepGames/?player=43&clip=Victory) | [蛤蟆国王](https://xyy.huijiwiki.com/wiki/蛤蟆国王) · [第 29 集 05:57](https://www.youtube.com/watch?v=fbzvbFdHVfA&t=357s) · [《蛤蟆国王》 07:30](https://www.youtube.com/watch?v=mP-t4mvlI1k&t=450s) |
+| [青蛙公主](https://xiaozilee.github.io/SheepGames/?player=49&clip=Idle) | 三点眼神光、两颊的青绿斜纹和双层花边裙 | [跳跃](https://xiaozilee.github.io/SheepGames/?player=49&clip=Jump) | [蛤蟆公主](https://xyy.huijiwiki.com/wiki/蛤蟆公主) · [第 29 集 06:08](https://www.youtube.com/watch?v=fbzvbFdHVfA&t=368s) · [《青蛙公主》 05:32](https://www.youtube.com/watch?v=WAmU5WqhAao&t=332s) · [侧脸 05:18](https://www.youtube.com/watch?v=WAmU5WqhAao&t=318s) |
+
+蛋蛋的蓝色「加油」头带沿用羊羊百科配图的造型。《宠宠训练营》也有红头带的版本。
 
 游戏沿用「青蛙公主」这个名字，羊羊百科的角色条目名为「蛤蟆公主」。在[《乌盆洗手》06:20](https://www.youtube.com/watch?v=fbzvbFdHVfA&t=380s) 可以看到她和国王同框。
 
@@ -98,4 +100,4 @@
 | [水牛](https://xiaozilee.github.io/SheepGames/?player=45&clip=Idle) | 向外翻起的双角、鼻环和斜挎绳 | [抱架](https://xiaozilee.github.io/SheepGames/?player=45&clip=Guard) | [草原三恶霸合照](https://xyy.huijiwiki.com/wiki/文件:草原三恶霸.png) |
 | [野猪](https://xiaozilee.github.io/SheepGames/?player=46&clip=Idle) | 卷耳、四角疤痕和一尖一平的獠牙 | [起跑](https://xiaozilee.github.io/SheepGames/?player=46&clip=Start) | [草原三恶霸合照](https://xyy.huijiwiki.com/wiki/文件:草原三恶霸_经典.jpg) · [《爱心小天使》03:09](https://www.youtube.com/watch?v=AeKX75USc0I&t=189s) |
 | [河马](https://xiaozilee.github.io/SheepGames/?player=47&clip=Idle) | 红头巾的侧结、宽吻部和两颗短门牙 | [垫球](https://xiaozilee.github.io/SheepGames/?player=47&clip=Dig) | [河马配图](https://xyy.huijiwiki.com/wiki/文件:河马.jpg) |
-| [犀牛](https://xiaozilee.github.io/SheepGames/?player=48&clip=Idle) | 弯起的独角、橙色连帽衫和肩头的旋纹 | [拦网](https://xiaozilee.github.io/SheepGames/?player=48&clip=Block) | [犀牛配图](https://xyy.huijiwiki.com/wiki/文件:犀牛.png) |
+| [犀牛](https://xiaozilee.github.io/SheepGames/?player=48&clip=Idle) | 宽下颌、单角下的两只鼻孔和肩头旋纹 | [拦网](https://xiaozilee.github.io/SheepGames/?player=48&clip=Block) | [犀牛配图](https://xyy.huijiwiki.com/wiki/文件:犀牛.png) · [《红太狼入侵》 11:29](https://www.youtube.com/watch?v=lBhj9EtqYdU&t=689s) · [侧脸 11:22](https://www.youtube.com/watch?v=lBhj9EtqYdU&t=682s) |
