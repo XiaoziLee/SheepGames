@@ -20,9 +20,9 @@ export function festivalStage(scene,env,players,camera,twilight,stadium,focus){
  const stages={},splash=[spray(extra),spray(extra)],balls=[rhythmicBall(extra),rhythmicBall(extra,1)],sparks=[stars(extra),stars(extra)]
  extra.visible=false
  let active='',on=true,split=false
- function setup(key,front,training,clock){
-  if(on!==(!key&&!front)){
-   on=!key&&!front
+ function setup(key,front,training,clock,roaming=false){
+  if(on!==(!key&&!front&&!roaming)){
+   on=!key&&!front&&!roaming
    for(const o of stadium)o.visible=on
   }
   if(key!==active){
@@ -59,6 +59,7 @@ export function festivalStage(scene,env,players,camera,twilight,stadium,focus){
    return {x,z,power:launch,amount:t>.8&&fin<.5?1:0}
   })
   stage.draw(t,points)
+  if(!m.duo)return null
   const gap=Math.abs(a.dist-b.dist),x=(a.dist+b.dist)*.5-25.12
   const offset=S(t,-1.88,1.38)
   const at=V(x,L(2.16,.16,offset),0)
@@ -86,6 +87,7 @@ export function festivalStage(scene,env,players,camera,twilight,stadium,focus){
    return {x,z,power:clamp(1-age*.49)*S(age,-.06,.15),amount:0}
   })
   stage.draw(m.time,points)
+  if(!m.duo)return
   const fall=S(t,2.12,4.47),opening=S(t,-1.7,1.36)
   const target=V(0,L(8.58,.18,fall)+.72*Math.sin(PI*clamp((t-1.22)/2.45)),L(-3.79,.8,S(t,1.22,4.27)))
   const h=Math.max(L(6.93,8.51,opening)-1.74*fall,8.48/aspect)
@@ -110,6 +112,7 @@ export function festivalStage(scene,env,players,camera,twilight,stadium,focus){
    balls[i](p,t,round===2,grades[3]===0)
    sparks[i](p,s.earned===10?m.time-s.last:-1,camera,deck+y)
   })
+  if(!m.duo)return deck
   const up=round===1?Math.sin(PI*clamp((t-2.03)/2.86)):round===2?Math.sin(PI*clamp((t-1.92)/3.15)):0
   const ray=V(.125*Math.cos(t*.93),.154+.08*Math.cos(.61*t),1)
   const h=Math.max((innerHeight<500?6.32:5.56)+1.21*up,8.2/aspect)

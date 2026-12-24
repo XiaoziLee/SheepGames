@@ -79,7 +79,7 @@ export class Festival{
     impact(this,boost?'surge':breath?'breath':'stroke',i,boost?.67:perfect?.4:.22,perfect)
     s.strokeAt=this.time
    }
-   if(pts)s.impulse=Math.min(3,s.impulse+pts*.104*(fast?1.28:1)*(.8+.2*p.tank))
+   if(pts)s.impulse=Math.min(3.6,s.impulse+pts*.13*(fast?1.28:1)*(.8+.2*p.tank))
    return !pts?'miss':boost?'power':breath?'breath':'stroke'
   }
   if(c.regal&&perfect)trigger(this,i)
@@ -121,8 +121,8 @@ export class Festival{
    }
    if(!this.swimming||this.time<=0)return
    const span=Math.min(dt,this.time),launch=Math.max(0,Math.min(this.time,.91)-Math.max(0,t))
-   const decay=Math.exp(-span*1.46)
-   const d=1.84*span+1.76*launch+s.impulse*(1-decay)/1.46+.72*Math.min(span,s.surge)
+   const decay=Math.exp(-span*1.65)
+   const d=1.84*span+2.04*launch+s.impulse*(1-decay)/1.65+.96*Math.min(span,s.surge)
    const v=d/span
    s.impulse*=decay
    s.surge=Math.max(0,s.surge-span)

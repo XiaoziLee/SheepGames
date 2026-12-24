@@ -1,6 +1,6 @@
 import {gamepads} from './gamepad.js'
 // Track analog movement separately so walking and punching can overlap.
-export function bindInput(canvas,duo,playing,key,pause,steer){
+export function bindInput(canvas,duo,playing,key,pause,steer,explorer){
  const held=new Map()
  const codes=['KeyA','KeyS','KeyD','ArrowLeft','ArrowDown','ArrowRight']
  const boxing=()=>document.getElementById('hud').dataset.sport==='boxer'
@@ -74,7 +74,7 @@ export function bindInput(canvas,duo,playing,key,pause,steer){
   const k=Math.abs(dx)>Math.abs(dy)?2:dy>0?1:0
   key(0,k,true);key(0,k,false)
  })
- const poll=gamepads(duo,playing,pause,edge,axis,boxing)
+ const poll=gamepads(duo,playing,pause,edge,axis,boxing,explorer)
  function clear(){held.clear();drag.clear();pointers.clear();for(const v of vectors)v.clear()}
  return {poll,clear,rumble:poll.rumble}
 }

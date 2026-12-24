@@ -64,7 +64,7 @@ export function ranges(parent,twilight){
  return peaks
 }
 
-function windmill(parent,x,z,scale){
+export function windmill(parent,x,z,scale){
  const tower=group(parent,x,0,z)
  tower.scale.setScalar(scale)
  rod(tower,'#e4dbb5',0,1.29,0,.49,.71,2.65,16)
@@ -136,15 +136,16 @@ function terrace(parent){
 }
 
 // Bending at the tip only keeps every root attached to the uneven ground.
-function wildflowers(parent,t,twilight){
+export function wildflowers(parent,t,twilight,field){
  const coords=[],pigment=[],bends=[],R=random(14052)
  function vertex(x,y,z,c,bend){
   coords.push(x,y,z);pigment.push(c.r,c.g,c.b);bends.push(bend)
  }
- for(let n=0;n<6400;n++){
-  const a=TAU*R(),r=2.66+9.56*R(),x=r*sin(a),z=center-r*cos(a)
-  if(z>11.63&&abs(x)<2.95)continue
-  const y=floor(x,z)-.035,k=.11+R()*.22
+ for(let n=0;n<(field?21600:6400);n++){
+  const a=TAU*R(),r=field?Math.sqrt(25+884*R()):2.66+9.56*R()
+  const x=r*sin(a),z=(field?0:center)-r*cos(a)
+  if(field?field.road(x,z)<.24:z>11.63&&abs(x)<2.95)continue
+  const y=(field?field.lawn:floor)(x,z)-.035,k=.11+R()*.22
   const c=hue('#4f9854','#c7d75b',.46+.25*cos(x*1.22+z*.62)+.25*R())
   for(let i=0;i<3;i++){
    const px=x+R()*.19,w=.018+R()*.038,h=k*(.67+.54*R())

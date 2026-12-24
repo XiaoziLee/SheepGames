@@ -14,7 +14,7 @@ export function approach(p,start,end,input){
  const s=smooth(p,start,end)
  if(!input?.q||p<=input.when||input.when>=end)return s
  const u=clamp((p-input.when)/(end-input.when))
- return s+(1-s)*.76*smooth(u,0,.72)
+ return s+(1-s)*.91*smooth(u,0,.57)
 }
 export function runWeight(t,r,angle,lap,v){
  const charge=r.charge===null?0:smooth(t-r.charge,0,.34)
@@ -175,7 +175,7 @@ export function competition(scene,players,focus,cast){
    const b=m.previous[i],d=m.dest[i],side=i%2,front=i>1
    const next=m.to.actor===i,last=m.from.actor===i
    const input=m.keys[side],defend=front&&side!==m.side&&st==='spike'&&input?.q
-   const start=defend?input.when:last?.19:.02,stop=defend?1:serving?.63:.92
+   const start=defend?input.when:last?.14:0,stop=defend?1:serving?.57:.81
    const stride=approach(p,start,stop,!serving&&(next||defend)?input:null)
    const x=mix(b.x,d.x,stride),z=mix(b.z,d.z,stride)
    const dx=(d.x-b.x)*(side?1:-1),dz=d.z-b.z,path=Math.hypot(dx,dz)
@@ -266,5 +266,6 @@ export function competition(scene,players,focus,cast){
   }
   if((game?.kind==='bird'||game?.kind==='volley')&&field?.obj?.visible)return field.obj.getWorldPosition(target)
  }
- return {select,warmup,trackCamera,running,matchCamera,match,lookAt,actorIndex,get surface(){return field?field.height+.003:.028}}
+ return {select,warmup,trackCamera,running,matchCamera,match,lookAt,actorIndex,
+  ropes:eye=>field.ropes(eye),get surface(){return field?field.height+.003:.028}}
 }

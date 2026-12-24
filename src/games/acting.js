@@ -153,6 +153,13 @@ export function acting(model,rig,meta){
   // so dragging backwards gives exactly the same pose as slow playback.
   const exact=practice&&!match?.festival&&(key==='Idle'||key==='Portrait')
   const c=cues(key,t,phase,beat,match,i,id,practice)
+  if(owner==='roam'&&stepKeys.has(key)){
+   const cycle=phase*4*PI
+   c.squeeze+=.038*Math.cos(cycle)
+   c.trail=.36*Math.cos(cycle-.77)-.32
+   c.nod=.024*Math.sin(cycle)
+   if(key==='Sprint'){c.eye='Focus';c.mouth='Effort'}
+  }
   const pose=match?.festival&&!match.swimming?match.kind+match.round:key
   const mix=bridge(pose,t,owner,c.lock,practice)
   const head=nodes.Head
@@ -196,7 +203,7 @@ export function acting(model,rig,meta){
   body.set(springScale,c.trail*k,c.joy,c.breath)
   return {eye,mouth,mix,squeeze:springScale,look:look.x,trail:c.trail,tension:expression.x}
  }
- return {act,face,body,expression}
+ return {act,face,body,expression,key:meta.key}
 }
 
 // A four-byte mask per affected vertex keeps the eye artwork together.
@@ -232,6 +239,7 @@ export function attachMotion(model,performer){
    const tag=regions[skinIndex.getX(n)]
    if(!tag)continue
    const x=position.getX(n),y=position.getY(n),z=position.getZ(n),s=n*4
+   if(tag==='head'&&brow&&performer.key==='dark')continue
    if((tag==='head'||tag==='eyes')&&brow){
     mask[s]=-64
     mask[s+1]=Math.round(clamp((Math.abs(x)-.27)*5,-1,1)*127)

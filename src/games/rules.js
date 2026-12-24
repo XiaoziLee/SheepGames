@@ -95,7 +95,8 @@ export class Track{
     if(this.lap)r.stamina=clip(r.stamina+s*athlete.paceTank*(t-r.last>.52?recovering?.156:.12:.029))
     const base=this.lap?5.25+4.8*r.power*(.64+.36*clip(r.stamina*4.8))*(.5+.5*athlete.run):5.21+5.11*r.power*athlete.run
     const goal=t<r.penalty?0:base*(stride?1.02:1)+(r.burst>0?2.3*athlete.drive:0)+r.launch*3.85*clip(1-t/1.18)+(r.lean?1.8:0)
-    const v=this.speed[i],next=goal+(v-goal)*Math.exp(-s*(r.lean?10:4.3))
+    const v=this.speed[i],response=r.lean?14:r.burst>0?11.4:goal>v?8.8:5.7
+    const next=goal+(v-goal)*Math.exp(-s*response)
     const step=(v+next)*s*.5,left=this.length-this.distance[i]
     // The run animation covers one left/right pair every 4.72 metres.
     const phase=this.distance[i]/2.36+.5
@@ -113,7 +114,7 @@ export class Track{
  }
 }
 
-const dashTime=.18
+const dashTime=.145
 const glide=t=>.5-.5*Math.cos(Math.PI*clip(t/dashTime))
 function fighter(x,limit){return {x,z:0,limit,dx:0,dz:0,vx:0,vz:0,hx:-Math.sign(x),hz:0,
  neutral:true,tap:-5,tapX:0,tapZ:0,dash:-5,dashX:0,dashZ:0,leanX:0,leanZ:0,plant:0,
@@ -135,18 +136,28 @@ export class Boxing{
   const f=this.people[i],b=this.people[1-i],x=b.x-f.x,z=b.z-f.z
   return x*f.hx+z*f.hz>0&&Math.hypot(x,z)<=this.reach(f.move)&&Math.abs(z*f.hx-x*f.hz)<.76*this.scale
  }
- steer(i,x,z){
+ // A held strafe follows the opponent around a complete circle. Only
+ // the quick step is committed to a world direction at takeoff.
+ motion(i,x,z){
+  if(!this.people[i].follow)return [x,z]
+  const a=this.people[i],b=this.people[1-i],r=this.gap
+  const u=(b.x-a.x)/r,v=(b.z-a.z)/r
+  return [-z*u-x*v,-z*v+x*u]
+ }
+ steer(i,x,z,follow=false,quick=false){
   const f=this.people[i],length=Math.hypot(x,z),n=Math.max(1,length)
+  f.follow=follow
   const fresh=length>=.62&&f.neutral
   if(length<.3)f.neutral=true
   if(fresh)f.neutral=false
   f.dx=x/n;f.dz=z/n
-  if(!fresh||this.time<0||this.finish!==null||(i&&!this.duo))return
+  if(!fresh&&!quick||!length||this.time<0||this.finish!==null||(i&&!this.duo))return
   const ux=x/length,uz=z/length,t=this.time
-  const twice=t-f.tap<=.26&&ux*f.tapX+uz*f.tapZ>.83
+  const twice=quick||t-f.tap<=.26&&ux*f.tapX+uz*f.tapZ>.83
   f.tapX=ux;f.tapZ=uz;f.tap=twice?-5:t
-  if(!twice||f.blocking||f.stamina<.16||t<f.cool||t-f.dash<.65)return
-  f.dash=t;f.dashX=ux;f.dashZ=uz;f.stamina-=.13
+  if(!twice||f.blocking||f.stamina<.16||t<f.cool||t-f.dash<.51)return
+  const [dx,dz]=this.motion(i,ux,uz)
+  f.dash=t;f.dashX=dx;f.dashZ=dz;f.stamina-=.13
   f.vx=f.vz=0
   this.say(f,'快步');f.until=t+.31
   this.onImpact?.({type:'dash',side:i,force:.38,at:t})
@@ -154,21 +165,24 @@ export class Boxing{
  stop(){
   for(const f of this.people){
    f.dx=f.dz=f.vx=f.vz=f.walk=f.leanX=f.leanZ=f.plant=0
-   f.tap=f.dash=-5;f.neutral=true
+   f.tap=f.dash=-5;f.neutral=true;f.queued=null
   }
  }
  walk(dt){
   // A floating-point remainder cannot provide a reliable velocity sample.
   if(dt<1e-8)return
   const [a,b]=this.people
-  const next=this.people.map(f=>{
+  const next=this.people.map((f,i)=>{
    const age=this.time-f.dash
    // Integrate a short burst even when press and release fall between frames.
    const jump=age<dashTime+dt?1.14*this.scale*(glide(age)-glide(age-dt)):0
-   const speed=age<dashTime?0:3.22*(f.blocking?.54:this.time<f.cool?.14:1)
-   const braking=f.dx*f.vx+f.dz*f.vz<=0
-   const ease=1-Math.exp(-dt*(braking?42:31))
-   f.vx+=(f.dx*speed-f.vx)*ease;f.vz+=(f.dz*speed-f.vz)*ease
+   const [dx,dz]=this.motion(i,f.dx,f.dz)
+   const pace=4.62*this.profiles[i].run
+   const recover=this.time<f.cool?(this.time<f.impact?.42:.71):1
+   const speed=age<dashTime?0:pace*(f.blocking?.74:recover)
+   const braking=dx*f.vx+dz*f.vz<=0
+   const ease=1-Math.exp(-dt*(braking?63:44))
+   f.vx+=(dx*speed-f.vx)*ease;f.vz+=(dz*speed-f.vz)*ease
    const bound=x=>Math.max(-f.limit,Math.min(f.limit,x))
    return {x:bound(f.x+dt*f.vx+jump*f.dashX),z:bound(f.z+dt*f.vz+jump*f.dashZ)}
   })
@@ -187,7 +201,7 @@ export class Boxing{
    const dx=x-f.x,dz=z-f.z,d=Math.hypot(dx,dz)
    f.x=x;f.z=z
    const weight=clip(d/Math.max(dt*1.6,1e-8))
-   const speed=Math.max(dt*3.22,d*.46,1e-8)
+   const speed=Math.max(dt*4.62,d*.46,1e-8)
    const brake=clip(Math.hypot(f.leanX,f.leanZ)-d/speed)
    f.plant=Math.max(brake,f.plant*Math.exp(-dt*15))
    const response=1-Math.exp(-dt*(brake>.25?26:17))
@@ -197,7 +211,7 @@ export class Boxing{
    f.stepX=dx/d;f.stepZ=dz/d
    const step=Math.floor(f.stride)
    const quick=this.time-f.dash<dashTime
-   f.stride+=d/((quick?.72:.51)*(this.profiles[i].scale??1))
+   f.stride+=d/((quick?.79:.62)*(this.profiles[i].scale??1))
    if(Math.floor(f.stride)!==step&&f.walk>.38)this.onImpact?.({type:'step',side:i,force:quick?.55:.26,at:this.time})
   })
  }
@@ -209,7 +223,11 @@ export class Boxing{
  press(i,k,down=true){
   const t=this.time,f=this.people[i],other=this.people[1-i],athlete=this.profiles[i]
   if(!down){if(k===1)f.held=f.blocking=false;return}
+  if((!i||this.duo)&&k!==1&&this.finish===null&&t>=0&&t<f.cool&&f.cool-t<=.105){
+   f.queued={k,until:t+.11};return
+  }
   if(this.finish!==null||t<0||t<f.cool||f.stamina<=.02)return
+  f.queued=null
   if(k===1){
    if(f.held)return
    f.held=true
@@ -231,7 +249,7 @@ export class Boxing{
   f.dam=counter?athlete.counter:heavy?3:1
   if(!counter&&(heavy?athlete.heavy<1:athlete.perk==='jab'))trigger(this,i)
   f.counter=-1;f.since=t;f.impact=t+(counter?.23:heavy?.47:.195)
-  f.span=counter?.58:heavy?.83:.425;f.cool=t+f.span;f.landed=false
+  f.span=counter?.49:heavy?.705:.355;f.cool=t+f.span;f.landed=false
   return 'swish'
  }
  think(){
@@ -288,6 +306,10 @@ export class Boxing{
    for(let i=0;i<2;i++){
     const f=this.people[i],tank=this.profiles[i].tank
     if(t>=f.since+f.span){f.move='Guard';f.dam=0}
+    if(f.queued&&t>=f.cool){
+     const q=f.queued;f.queued=null
+     if(t<=q.until)this.press(i,q.k)
+    }
     const cover=f.blocking&&this.profiles[i].perk==='defense'
     if(cover)trigger(this,i)
     f.stamina=clip(f.stamina+d*(f.blocking?-(cover?.052:.104)/tank:(t>f.cool&&t-f.dash>=dashTime?.34:.042)*tank))

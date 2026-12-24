@@ -13,7 +13,22 @@
 <div id="menu"><nav><button data-cam="0" class="on">全场</button><button data-cam="1">弯道</button><button data-cam="2">起点</button><button data-cam="3">终点</button><button data-cam="4">看台</button><button data-cam="5">入口</button></nav>
  </div>
 <section id="lineup"><div id="duel"><button id="human"></button><button id="compare" aria-label="对比选手属性和特长" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M5 19v-7m7 7V5m7 14V9"/></svg>属性</button><button id="cpu"></button></div><nav id="teams" aria-label="选择队伍"></nav><div id="roster"></div>
- <div class="entries"><button id="drill"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2"/><path d="m4 10 5-3 5 2 4 4 3-1m-8-4-4 7H3m7-1 5 3-1 5"/></svg>动作练习</button><button id="play">游泳 50 米 <svg viewBox="0 0 24 24"><path d="m5 5 7 7-7 7m8-14 7 7-7 7"/></svg></button><button id="sports"><svg viewBox="0 0 24 24"><path d="M6 4h12v5a6 6 0 1 1-12 0zm6 11v5m-5 1h10M6 6H2q0 6 5 6m11-6h4q0 6-5 6"/></svg>比赛项目</button></div></section>
+ <div class="entries"><button id="drill"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2"/><path d="m4 10 5-3 5 2 4 4 3-1m-8-4-4 7H3m7-1 5 3-1 5"/></svg>动作练习</button><button id="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7 17 3-7 7-3-3 7Z"/></svg>自由探索</button><button id="play">游泳 50 米 <svg viewBox="0 0 24 24"><path d="m5 5 7 7-7 7m8-14 7 7-7 7"/></svg></button><button id="sports"><svg viewBox="0 0 24 24"><path d="M6 4h12v5a6 6 0 1 1-12 0zm6 11v5m-5 1h10M6 6H2q0 6 5 6m11-6h4q0 6-5 6"/></svg>比赛项目</button></div></section>
+<section id="roam" hidden aria-label="原野自由探索">
+ <div class="trailTools"><button id="toLineup" aria-label="返回选人"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-8-8 8 8 8"/></svg><span>选人</span></button><button id="trailHelp" aria-label="探索帮助与设置">?</button></div>
+ <button id="waypoint" aria-haspopup="dialog"><svg id="heading" viewBox="0 0 24 24"><path d="M12 3 21 21l-9-5-9 5Z"/></svg><span>场馆地图</span><b>⌄</b></button>
+ <button id="radar" aria-label="查看场馆地图" aria-haspopup="dialog"><canvas width="310" height="310"></canvas><span>★ 0 / 8</span></button>
+ <div id="trailKeys">WASD 移动　Shift 冲刺　空格跳跃 · 空中再按一次可二段跳　拖动转向</div>
+ <div id="trailStick" aria-label="拖动摇杆移动"><b></b></div>
+ <button id="trailRun">冲刺</button><button id="trailJump">跳跃</button>
+ <button id="enterGate" hidden></button><output id="prize" hidden></output>
+</section>
+<dialog id="routes" aria-labelledby="mapTitle">
+ <div class="choiceHead"><h2 id="mapTitle">原野地图</h2><button id="closeRoutes" aria-label="关闭地图">×</button></div>
+ <p>选一座场馆，镜头会转向入口。跟着金色箭头前进，到门口就能报名。</p>
+ <div id="trailList"></div>
+ <button id="clearRoute">自由漫游</button>
+</dialog>
 <section id="practice">
  <div id="rowTop"><select id="actor" aria-label="练习选手"></select><div id="cats"></div></div>
  <div id="clips"></div>

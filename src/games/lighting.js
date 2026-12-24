@@ -92,6 +92,7 @@ export function daylightRig(scene,renderer,twilight){
   const a=pair[0].root.position,b=pair[1].root.position
   let half
   if(wide){at.set(0,0,0);half=86}
+  else if(mode==='roam'){at.copy(a);at.y=1.5;half=13}
   else if(mode==='awards'){at.set(0,1,-14);half=6}
   else if(visit){at.set(-25,1,24);half=7.6}
   else if(mode==='preview'){at.set(0,1,11.45);half=5.6}

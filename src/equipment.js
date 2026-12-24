@@ -99,26 +99,42 @@ function court(parent,bird,sizes){
  tube(parent,white,points(bottom),.019,24,8)
 }
 function boxingRing(parent,teamColors){
+ // Independent rail sections let a shoulder camera cross the ropes without
+ // hiding a jab. Keep the shared side view for two local players.
+ const sides=[]
+ function side(x,z){
+  const g=group(parent)
+  sides.push({g,x,z});return g
+ }
  for(const s of [-1,1]){
   const col=teamColors?s<0?blue:red:s<0?red:blue
   for(const z of [-2.98,2.98]){
-   const post=group(parent,3.05*s,0,z)
+   const post=group(side(s,Math.sign(z)),3.05*s,0,z)
    rod(post,navy,0,.84,0,.089,.111,1.8)
    ball(post,gold,0,1.74,0,.114)
    box(post,satin(col),-s*.072,.965,0,.33,1.51,.37,.107,3)
    for(let j=0;j<2;j++)box(post,white,-s*.072,.492+j*.935,0,.344,.09,.38,.041)
   }
+  const end=side(s,0),long=side(0,s)
   for(let i=0;i<3;i++){
    const h=.46+i*.49
-   line(parent,[blue,white,red][i],[s*3.05,h,-3],[s*3.05,h,3],.035)
-   if(s===-1)line(parent,[blue,white,red][i],[-3.05,h,-3],[3.05,h,-3],.035)
-   else line(parent,'#163f66',[-3.05,-.11,3.39],[3.05,-.11,3.39],.047)
+   line(end,[blue,white,red][i],[s*3.05,h,-3],[s*3.05,h,3],.035)
+   line(long,[blue,white,red][i],[-3.05,h,s*3],[3.05,h,s*3],.035)
   }
-  for(let j=-1;j<=1;j++)line(parent,white,[s*3.05,.42,j*1.37],[s*3.05,1.48,j*1.37],.032)
+  for(let j=-1;j<=1;j++)line(end,white,[s*3.05,.42,j*1.37],[s*3.05,1.48,j*1.37],.032)
  }
- // Camera-side ropes are still modelled but fade to keep both feet visible.
+ line(parent,'#163f66',[-3.05,-.11,3.39],[3.05,-.11,3.39],.047)
+ const ghost=group(parent)
  const front=new T.MeshStandardMaterial({color:white,transparent:true,opacity:.14,depthWrite:false})
- for(let i=0;i<3;i++)line(parent,front,[-3.05,.46+i*.49,3],[3.05,.46+i*.49,3],.026)
+ for(let i=0;i<3;i++)line(ghost,front,[-3.05,.46+i*.49,3],[3.05,.46+i*.49,3],.026)
+ for(const {g} of sides)batch(g,true)
+ function update(eye){
+  ghost.visible=!eye
+  const sx=eye?eye.x/parent.scale.x:0,sz=eye?eye.z/parent.scale.z:0
+  for(const {g,x,z} of sides)g.visible=eye?sx*x<3.04&&sz*z<2.99:!!x||z!==1
+ }
+ update(null)
+ return update
 }
 function volante(g){
  ball(g,white,0,-.114,0,.127,.139,.127,20)
@@ -182,10 +198,10 @@ export function ground(scene,kind,finish,sizes){
  box(base,boxing?blue:'#efc881',0,-.067,0,w,.114,d,.042)
  const floor=sheet(base,(finish??matPrint)(kind,w,d),0,.003,0,w-.04,d-.04,true)
  floor.receiveShadow=true
- if(boxing)boxingRing(base,!!finish)
- else court(base,bird,sizes)
+ if(!boxing)court(base,bird,sizes)
  fence(base,boxing,!!finish)
  batch(base,true,true)
+ const ropes=boxing?boxingRing(base,!!finish):null
  if(boxing&&sizes){
   const factor=sizes.ring/6.8
   base.scale.set(factor,1,factor)
@@ -216,5 +232,5 @@ export function ground(scene,kind,finish,sizes){
   rod(p,paint(i%2?gold:white,'lit'),0,.51,0,.008,.066,.33,6)
  }
  batch(flash)
- return {root,height,obj,ballShadow,landing,flash}
+ return {root,height,obj,ballShadow,landing,flash,ropes}
 }

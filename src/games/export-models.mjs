@@ -22,11 +22,12 @@ for(const [key,filename] of Object.entries(manifest)){
  }
  const seen=new Set()
  let changed=0
- for(const m of g.meshes)for(const {attributes:a} of m.primitives){
+ for(const m of g.meshes)for(const {attributes:a,material} of m.primitives){
   if(seen.has(a.POSITION))continue
   seen.add(a.POSITION)
   const points=data(a.POSITION)
-  const n=sculptPrimitive(athletes[key],names,points,data(a.NORMAL),data(a.JOINTS_0))
+  const n=sculptPrimitive(athletes[key],names,points,data(a.NORMAL),data(a.JOINTS_0),
+   g.materials[material].name,a.COLOR_0===undefined?null:data(a.COLOR_0))
   if(!n)continue
   changed+=n
   const bounds=g.accessors[a.POSITION]

@@ -19,7 +19,7 @@
   <a href="https://github.com/XiaoziLee/SheepGames/releases/latest/download/SheepGames-50.zip"><img src="docs/brand/download.svg" width="126" alt="下载离线试玩 ZIP"></a>
 </p>
 
-<p align="center"><a href="#开始比赛">开始比赛</a>　·　<a href="#操作指南">操作指南</a>　·　<a href="#八项挑战赛">八项挑战赛</a>　·　<a href="#选手与动作">选手与动作</a></p>
+<p align="center"><a href="#开始比赛">开始比赛</a>　·　<a href="#自由探索">自由探索</a>　·　<a href="#操作指南">操作指南</a>　·　<a href="#八项挑战赛">八项挑战赛</a>　·　<a href="#选手与动作">选手与动作</a></p>
 
 <p align="center">
   <a href="https://xiaozilee.github.io/SheepGames/">
@@ -39,7 +39,27 @@
 
 第一次玩可以从 [50 米游泳](https://xiaozilee.github.io/SheepGames/?player=8&event=swim) 开始。白线进入金色区域时，按下高亮的键。蓝方每轮按 <kbd>A</kbd> <kbd>D</kbd> <kbd>A</kbd> <kbd>D</kbd> <kbd>S</kbd>，前四拍划水，第五拍换气。连续命中五拍，就能在换气时加速。
 
+## 自由探索
+
+选好角色，点「自由探索」走进原野。可以沿着小路跑到场馆，也可以跳上石台，寻找散落在八条小路之间的星星。想先试试手感，可以直接[跟潇洒哥去原野](https://xiaozilee.github.io/SheepGames/?player=38&explore=1)。
+
+<p align="center">
+  <a href="https://xiaozilee.github.io/SheepGames/?player=38&amp;explore=1"><img src="docs/screens/park.jpg" width="49%" alt="跟随潇洒哥跑向场馆"></a>
+  <a href="https://xiaozilee.github.io/SheepGames/?player=39"><img src="docs/screens/shells.jpg" width="49%" alt="潇洒哥和黑大帅的选人画面"></a>
+</p>
+
+| 在原野上 | 键盘与鼠标 | 触屏 |
+| --- | --- | --- |
+| 跑动与冲刺 | WASD 或方向键移动，按住 Shift 冲刺 | 拖动左摇杆，推到外圈冲刺 |
+| 跳跃 | 轻点空格小跳，长按跳高，空中再按一次二段跳 | 点按或长按「跳跃」，空中可再跳一次 |
+| 转动镜头 | 拖动画面，按 Q 回到角色身后 | 拖动画面 |
+| 寻找场馆 | 按 G 选目的地，跑到入口按 E 参赛 | 点地图选场馆，到入口点「参加」 |
+
+双人同屏时由蓝方带路，红方在比赛开始时加入。赛后选「返回原野」，就能从同一入口继续出发。已收集的星星和完成的项目保留到本次探索结束。
+
 ## 操作指南
+
+单人比赛采用第三人称跟拍。拳击时，镜头从我方肩后看向对手。按 <kbd>W</kbd> 贴近、<kbd>S</kbd> 后撤、<kbd>A</kbd> 或 <kbd>D</kbd> 绕步，按 <kbd>Shift</kbd> 向当前方向快速跨步。双人同屏时共享拳台视角，双方按屏幕方向移动。
 
 | 操作 | 蓝方 | 红方 |
 | --- | :---: | :---: |

@@ -16,7 +16,9 @@ for(const side of [0,1]){
  for(const step of [[side?-1:1,0],[0,1],[0,-1]]){
   const m=fight(),events=[]
   m.onImpact=e=>events.push(e)
-  m.press(side,2);m.steer(1-side,...step);m.advance(.48)
+  // Start late enough to stay inside heavy-punch range on a lateral
+  // sidestep. A full wind-up of travel now also clears the reach radius.
+  m.press(side,2);m.advance(.16);m.steer(1-side,...step);m.advance(.32)
   assert.deepEqual(m.scores,[12,12])
   assert(!m.strike&&events.every(e=>e.type==='step'))
   if(step[1])assert(m.gap<m.reach('Cross'),'lateral miss within reach')
@@ -34,7 +36,7 @@ for(const side of [0,1]){
 }
 {
  const m=fight()
- m.steer(1,1,0);m.advance(.13);m.steer(1,0,0);m.advance(.4)
+ m.steer(1,1,0);m.advance(.094);m.steer(1,0,0);m.advance(.4)
  assert(m.gap>m.reach('Jab')&&m.gap<m.reach('Cross'))
  m.press(0,0);m.advance(.44);assert.equal(m.scores[1],12)
  m.press(0,2);m.advance(.49);assert.equal(m.scores[1],9)

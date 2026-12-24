@@ -1,3 +1,4 @@
+import {shellContour,glaze} from './shells.js'
 // Continuous, bind-space contour edits. The face, sideburns, eyelids and all
 // alternate mouths use the same deformation so they stay on the cheek surface.
 // Dimensions are fractions of each athlete's standing height, not screen pixels.
@@ -72,10 +73,12 @@ function contour(key,h){
 }
 // Transform normals with the cofactor of the local deformation gradient.
 // This preserves deliberately split edges on gold trim, wool and ink lines.
-export function sculptPrimitive(profile,bones,positions,normals,joints){
+export function sculptPrimitive(profile,bones,positions,normals,joints,name='',colors){
  const h=2.39*profile.height/100/(.86*profile.scale)
- const map=contour(profile.key,h),q=new Float64Array(12),e=.00018
- const parts=bones.map(b=>heads.has(b)?1:b==='Body'?2:0)
+ const shell=profile.key==='sun'||profile.key==='dark'
+ const map=shell?shellContour(profile.key,name):contour(profile.key,h),q=new Float64Array(12),e=.00018
+ const parts=bones.map(b=>heads.has(b)||shell&&/^(Body|Arm|Elbow|Hand|Thigh|Shin|Foot)/.test(b)?1:b==='Body'?2:0)
+ if(shell)glaze(profile.key,name,colors)
  let changed=0
  for(let j=0,i=0;j<positions.length;j+=3,i+=4){
   const region=parts[joints[i]]
@@ -90,7 +93,8 @@ export function sculptPrimitive(profile,bones,positions,normals,joints){
    const b=ny*a-da*(nx*x+nz*z),len=Math.sqrt(nx*nx+b*b+nz*nz)||1
    normals[j]=nx/len;normals[j+1]=b/len;normals[j+2]=nz/len
   }else{
-   map(q,0,x,y,z);map(q,3,x+e,y,z);map(q,6,x,y+e,z);map(q,9,x,y,z+e)
+   const bone=bones[joints[i]]
+   map(q,0,x,y,z,bone);map(q,3,x+e,y,z,bone);map(q,6,x,y+e,z,bone);map(q,9,x,y,z+e,bone)
    for(let m=0;m<3;m++){
     positions[j+m]=q[m]
     for(let n=m+3;n<12;n+=3)q[n]-=q[m]
@@ -110,7 +114,7 @@ export function sculptModel(model,profile){
  model.traverse(o=>{
   if(!o.isSkinnedMesh)return
   const g=o.geometry,{position,normal,skinIndex}=g.attributes
-  const changed=sculptPrimitive(profile,o.skeleton.bones.map(b=>b.name),position.array,normal.array,skinIndex.array)
+  const changed=sculptPrimitive(profile,o.skeleton.bones.map(b=>b.name),position.array,normal.array,skinIndex.array,o.material.name,g.attributes.color?.array)
   if(!changed)return
   position.needsUpdate=normal.needsUpdate=true
   g.computeBoundingBox();g.computeBoundingSphere()

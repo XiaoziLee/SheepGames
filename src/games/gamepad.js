@@ -22,10 +22,10 @@ function menu(){
   }
   const base=dialog||document.body
   const choices=[...base.querySelectorAll('button,select')].filter(visible)
-  if(!choices.includes(focus))put(dialog?dialog.id==='box'?$('again'):dialog.id==='skills'?$('closeSkills'):$('series'):home?$('play'):visible($('replay'))?$('replay'):$('back'))
+  if(!choices.includes(focus))put(dialog?dialog.id==='box'?$('again'):dialog.id==='skills'?$('closeSkills'):dialog.id==='routes'?$('trailList').firstElementChild:$('series'):home?$('play'):visible($('replay'))?$('replay'):$('back'))
   if(input==='back'){
    if(dialog?.id==='box')return (visible($('home'))?$('home'):$('again')).click()
-   if(dialog?.id==='skills')return dialog.close()
+   if(dialog?.id==='skills'||dialog?.id==='routes')return dialog.close()
    if(dialog)return $('exit').click()
    if(visible($('back')))return $('back').click()
    if(visible($('leave')))return $('leave').click()
@@ -81,7 +81,7 @@ function menu(){
  }
  return {move,clear}
 }
-export function gamepads(duo,playing,pause,edge,axis,boxing){
+export function gamepads(duo,playing,pause,edge,axis,boxing,explorer){
  const status=document.createElement('div')
  status.id='padStatus';status.hidden=true;status.setAttribute('role','status')
  document.body.append(status)
@@ -92,7 +92,7 @@ export function gamepads(duo,playing,pause,edge,axis,boxing){
   if(!state)return
   last.delete(index)
   if(state.i===0||duo()&&state.i===1){
-   if(playing())pause()
+   if(playing()||explorer?.active())pause()
    for(let k=0;k<3;k++)edge('pad'+index+'/'+k,0,k,false)
   }
  }
@@ -126,7 +126,7 @@ export function gamepads(duo,playing,pause,edge,axis,boxing){
    layout=signature
    slots.forEach((pad,i)=>$('controls'+i).toggleAttribute('data-gamepad',!!pad))
   }
-  const inGame=playing()
+  const inGame=playing(),outside=explorer?.active()
   for(const [i,pad] of slots.entries()){
    if(!pad)continue
    const down=n=>!!pad.buttons[n]?.pressed
@@ -136,9 +136,12 @@ export function gamepads(duo,playing,pause,edge,axis,boxing){
    const face=[down(2),down(0)||down(3),down(1)]
    const buttons=box?face:[keys.left||face[0],keys.down||keys.up||face[1],keys.right||face[2]]
    const before=last.get(pad.index)||{keys:{},buttons:[]}
-   last.set(pad.index,{keys,buttons,i})
+   last.set(pad.index,{keys:{...keys,map:!!pad.buttons[3]?.pressed},buttons,i})
    if(i&&!duo())continue
-   if(inGame){
+   if(outside){
+    ui.clear()
+    if(!i)explorer.pad(pad,keys,before.keys)
+   }else if(inGame){
     ui.clear()
     if(keys.start&&!before.keys.start){pause();continue}
     if(box){

@@ -24,6 +24,8 @@ import {recoil} from './impact.js'
 import {cartoon} from './fabric.js'
 import {appearance,meadow,venuePaint} from './theme.js'
 import {ranges} from './meadow.js'
+import {explorer} from './explore.js'
+import {followShot} from './follow.js'
 
 const $=id=>document.getElementById(id)
 async function boot(){
@@ -189,6 +191,7 @@ function resize(){
  renderer.setPixelRatio(Math.max(.83,Math.min(Math.max(1.42,devicePixelRatio),2.36,Math.sqrt(4410000/(innerWidth*innerHeight)))))
  renderer.setSize(innerWidth,innerHeight,false)
  if(mode==='awards')podium.frame(clock,aspect,podiumWinner===0,podiumWinner===-1)
+ else if(mode==='roam')trail.frame()
  else if(mode==='preview'){if(lineup.view==='arena')select(shot);else lineup.face()}
  else track()
  camera.updateProjectionMatrix()
@@ -196,6 +199,7 @@ function resize(){
 const lenses=[camera.clone(),camera.clone()],split=$('split')
 let parallel=null
 function track(){
+ if(!lineup.duo)return
  if(match?.festival)return
  if(match)return sports.matchCamera(kind,aspect,match)
  const layout=sports.trackCamera(race,aspect)
@@ -217,6 +221,7 @@ function render(){
   // Cool valley haze behind the playable area, clear air on the court.
   scene.fog.far=scene.fog.near+(match?.festival?37:mode==='preview'?132:75)
  }
+ if(mode==='roam'){scene.fog.near=19;scene.fog.far=84}
  if(!parallel){
   const kick=mode==='running'&&cameraMotion()&&recoil(game())
   if(kick){
@@ -250,9 +255,12 @@ const dash=dashboard(press)
 function steer(i,x,z){
  if(mode!=='running'||kind!=='boxer'||i&&!lineup.duo)return
  tick(performance.now())
- if(mode==='running')match.steer(i,x,z)
+ if(mode==='running')match.steer(i,x,z,!lineup.duo)
 }
-const controlsIn=bindInput(canvas,()=>lineup.duo,()=>mode==='running',press,()=>mode==='paused'||mode==='result'?resume():pause(),steer)
+let fromPark=false
+const trail=explorer({scene,twilight,canvas,camera,players,focus,pause,quit:back,
+ race:k=>{fromPark=true;start(k)},rumble:force=>controlsIn.rumble(0,force)})
+const controlsIn=bindInput(canvas,()=>lineup.duo,()=>mode==='running',press,()=>mode==='paused'||mode==='result'||dialog.open?resume():pause(),steer,trail)
 const pending=[]
 function flushContacts(){
  const m=game()
@@ -281,12 +289,24 @@ const dialog=$('box')
 function message(title,desc,next){
  set($('label'),title);set($('copy'),desc)
  set($('again'),next)
- set($('home'),results?'退出挑战':'返回选人')
+ set($('home'),results?'退出挑战':fromPark?'返回原野':'返回选人')
  $('home').hidden=mode==='preview'
  dialog.showModal()
  $('again').focus({preventScroll:true})
 }
+function explore(reset=true){
+ unlock();controlsIn.clear();pending.length=0
+ mode='roam';fromPark=false;parallel=null;split.hidden=true
+ $('hud').hidden=true
+ for(const el of [document.querySelector('header'),$('menu'),$('hint')])el.hidden=true
+ lineup.show('roam');canvas.style.cursor='grab'
+ sceneSound('preview');idleFrame=false
+ trail.show(reset);light.shadow.needsUpdate=true
+ lastFrame=performance.now()
+}
+$('explore').onclick=()=>explore()
 function start(next='sprint'){
+ if(mode==='roam')trail.hide()
  unlock();dialog.close()
  sceneSound('running');pending.length=0
  kind=next
@@ -307,16 +327,21 @@ function start(next='sprint'){
  dash.draw(game(),players)
 }
 function back(){
+ if(mode==='roam')trail.hide()
+ controlsIn.clear()
  sceneSound('preview')
  if(podium)podium.root.visible=false
  $('awards').hidden=true;results=null
  dialog.close()
- race=new Track();match=null;kind='sprint';mode='preview';running(false)
+ race=new Track();match=null;kind='sprint';mode='preview'
  sports.select('sprint');balloons.update('100 m')
+ if(fromPark)return explore(false)
+ running(false)
  light.shadow.needsUpdate=true
  lineup.face()
 }
 function finish(){
+ if(fromPark)trail.finish(kind)
  mode='result'
  sceneSound(mode)
  const m=game(),w=m.winner,tie=w===-1,local=lineup.duo
@@ -346,6 +371,11 @@ function tick(now){
  if(game().done)finish()
 }
 function pause(){
+ if(mode==='roam'){
+  if(!trail.active())return
+  trail.clear();sceneSound('paused')
+  return message('自由探索','用 WASD 或方向键移动，按住 Shift 冲刺。轻点空格小跳，长按跳高，空中再按一次可二段跳。跳上石台收集八颗星星。\n\n拖动画面或按 J / L 转动视角，按 Q 看向前方。按 G 打开地图，在入口按 E 或点「参加」报名。\n\n触屏拖动左摇杆，推到外圈就能冲刺。手柄用左右摇杆移动和转向，下键跳跃、左键冲刺、上键看地图，右肩键参赛。','继续探索')
+ }
  if(mode!=='running')return
  tick(performance.now())
  if(mode!=='running')return
@@ -359,6 +389,7 @@ function pause(){
  message('比赛暂停',events[kind].how+'\n\n'+keysHelp(),'继续比赛')
 }
 function resume(){
+ if(mode==='roam'){trail.clear();sceneSound('preview');lastFrame=performance.now()}
  if(mode==='result'){
   if(!results)start(kind)
   else if(results.length===tour.length)celebrate()
@@ -373,10 +404,10 @@ $('play').onclick=()=>start($('play').dataset.event||'swim');$('pause').onclick=
 $('home').onclick=back;$('again').onclick=resume
 function keysHelp(){
  const connected=!$('padStatus').hidden&&$('padStatus').textContent.includes('×')
- if(kind==='boxer'&&mode==='paused')return (lineup.duo?'蓝方用 WASD 移动，F / G / H 刺拳、防守、重拳。红方用方向键移动，J / K / L 出招。':'用 WASD 或方向键移动。F / G / H 或 J / K / L 分别为刺拳、防守、重拳。')+'\n触屏拖动圆盘移动，在同一方向点两下可快步。手柄用左摇杆或方向键移动，左、下、右面键出招。'
+ if(kind==='boxer'&&mode==='paused')return (lineup.duo?'蓝方用 WASD 移动，F / G / H 刺拳、防守、重拳。红方用方向键移动，J / K / L 出招。':'W 靠近对手，S 后撤，A / D 绕步，也可用方向键。按 Shift 快步。F / G / H 或 J / K / L 分别为刺拳、防守、重拳。')+'\n触屏拖动圆盘移动，在同一方向点两下可快步。手柄用左摇杆或方向键移动，左、下、右面键出招。'
  return (connected?'手柄用 ← ↓ → 或面键的左、下、右。开始键暂停或继续。\n':'')+(lineup.duo?'蓝方用 A S D，红方用 ← ↓ →。也可各点一组屏幕按钮。':'左、中、右对应 A S D 或 ← ↓ →，也可直接点按。单人打羽毛球时，上划高远，横划轻吊，下划跳杀。')
 }
-$('tip').onclick=()=>message('怎么玩','选单人挑战或双人同屏，再点蓝方或红方挑选角色。\n\n拳击用 WASD 移动，F / G / H 刺拳、防守、重拳。红方用方向键移动，J / K / L 出招。触屏可拖动圆盘移动。快速连按两次同一方向可快步。\n\n其他项目\n'+keysHelp()+'\n\n游泳、跳水和体操看节拍条，白线进入金区时按下高亮的键。跑步按住中键蓄力，发令松开。球类在绿区内按键，金区效果最佳。\n\n按空格暂停并查看本项规则。','知道了')
+$('tip').onclick=()=>message('怎么玩','选好角色后点「自由探索」，用 WASD 移动，按住 Shift 冲刺，空格跳跃。按 G 查看地图，到入口按 E 参赛。也可直接选比赛项目。\n\n单人拳击用 W / S 进退、A / D 绕步，Shift 快步，F / G / H 刺拳、防守、重拳。红方用方向键移动，J / K / L 出招。触屏可拖动圆盘移动。快速连按两次同一方向可快步。\n\n其他项目\n'+keysHelp()+'\n\n游泳、跳水和体操看节拍条，白线进入金区时按下高亮的键。跑步按住中键蓄力，发令松开。球类在绿区内按键，金区效果最佳。\n\n按空格暂停并查看本项规则。','知道了')
 lobby(start)
 function press(i,k,down){
  if(mode!=='running'||i&&!lineup.duo)return
@@ -393,6 +424,14 @@ addEventListener('keydown',e=>{
  if(mode==='awards'&&e.code==='Escape')return back()
  if(mode==='paused'&&e.code==='Space'){e.preventDefault();return resume()}
  if(mode!=='running')return
+ if(kind==='boxer'&&!lineup.duo&&(e.code==='ShiftLeft'||e.code==='ShiftRight')){
+  tick(performance.now())
+  if(mode!=='running')return
+  const {dx,dz}=match.people[0]
+  match.steer(0,dx,dx||dz?dz:-1,true,true)
+  if(!dx&&!dz)match.steer(0,0,0,true)
+  return
+ }
  if(e.code==='Escape'||e.code==='Space'){e.preventDefault();return pause()}
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
@@ -401,12 +440,13 @@ addEventListener('resize',()=>{resize();render()})
 function draw(){
  controlsIn.poll()
  const now=performance.now(),dt=Math.min(.1,(now-lastFrame)/1000);lastFrame=now
- const idle=mode==='paused'||mode==='result'||$('choose').open||$('skills').open||dialog.open||$('mixer').open
+ const idle=mode==='paused'||mode==='result'||$('choose').open||$('skills').open||dialog.open||$('mixer').open||$('routes').open
  if(idle&&idleFrame){requestAnimationFrame(draw);return}
  idleFrame=idle
  if(mode!=='paused')clock+=dt
  waterClock.value=clock
  if(mode==='preview'){if(lineup.view==='arena')sports.warmup(clock);lineup.animate(dt,clock)}
+ else if(mode==='roam')trail.update(dt)
  else if(mode==='running'){tick(now);dash.draw(game(),players);track()}
  else if(mode==='awards')podium.frame(clock,aspect,podiumWinner===0,podiumWinner===-1)
  paintScene()
@@ -416,34 +456,42 @@ function paintScene(){
  balloons.forEach((m,i)=>{m.position.y=m.userData.height+Math.sin(clock*.86+i*1.4)*.49})
  const festival=!!match?.festival
  const front=mode==='preview'&&['home','practice'].includes(lineup.view)
- stage.setup(festival?kind:'',front,lineup.view==='practice',clock)
- mountains.visible=!front&&!festival&&!!meadow.value
- clouds.visible=distantHills.visible=!front&&!festival&&!meadow.value
+ const roaming=mode==='roam'
+ stage.setup(festival?kind:'',front,lineup.view==='practice',clock,roaming)
+ mountains.visible=!roaming&&!front&&!festival&&!!meadow.value
+ clouds.visible=distantHills.visible=!roaming&&!front&&!festival&&!meadow.value
  let surface=mode==='preview'&&lineup.view==='practice'?-.213:mode==='preview'&&lineup.view==='home'?.035:sports.surface
- if(festival){
+ if(roaming)surface=trail.floor
+ else if(festival){
   const shot=stage.draw(match,aspect)
-  surface=shot.floor;parallel=shot.parallel;split.hidden=!parallel
+  surface=shot.floor;parallel=lineup.duo?shot.parallel:null;split.hidden=!parallel
   if(parallel)for(const [i,p] of players.entries())set(split.children[i],p.name+'　'+Math.floor(match.sideState[i].dist)+' 米')
  }
  else if(match)sports.match(match,clock)
  else if(mode!=='awards'&&mode!=='preview')sports.running(race,clock)
  const practice=mode==='preview'&&lineup.view==='practice'
- const live=practice?lineup.rehearsal:mode==='preview'||mode==='awards'?null:game()
+ const live=practice?lineup.rehearsal:roaming||mode==='preview'||mode==='awards'?null:game()
  for(const a of cast)if(a.root.visible){
   const i=sports.actorIndex(a)
-  a.perform(live?.time??clock,live,i,live??(mode==='awards'?mode:lineup.view),sports.lookAt(i,live),practice)
+  a.perform(live?.time??clock,live,i,live??(mode==='awards'?mode:lineup.view),roaming?null:sports.lookAt(i,live),practice)
   a.ground(mode==='awards'?a.root.position.y:surface)
  }
+ if(live&&!practice&&!lineup.duo){
+  followShot(focus,players,live,aspect,innerHeight<490,sports.lookAt(0,live))
+ }
+ if(live?.kind==='boxer'&&!practice)sports.ropes(lineup.duo?null:camera.position)
  light.fit(mode,lineup.view,kind,players,camera.position)
  render()
  if(params.has('stats'))window.sceneCost={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,mode,kind,view:lineup.view,players:players.map(p=>[p.name,p.clip,p.frame]),phase:match?.phase,state:match?.state,duo:lineup.duo,side:match?.side,high:match?.high,power:match?.power,who:game().winner,time:game().time,beat:match?.festival?match.cue(0):undefined,pose:match?.sideState?.map(s=>[s.dist,s.earned,s.chain]),score:[...(match?.scores??race.distance)]}
  $('loading').hidden=true
  if(params.has('stats'))window.sceneCost.acting=players.map(p=>p.expression)
+ if(params.has('stats')&&roaming)window.sceneCost.trail=trail.stats()
  if(params.has('stats')&&match?.kind==='boxer')window.sceneCost.boxers=match.people.map(({x,z,move,stride,blocking,dash})=>({x,z,move,stride,blocking,dash}))
 }
 lineup.show('home')
 resize()
-if(params.has('clip'))lineup.practice(params.get('clip'))
+if(params.get('explore')==='1')explore()
+else if(params.has('clip'))lineup.practice(params.get('clip'))
 else if(Object.hasOwn(events,params.get('event')))start(params.get('event'))
 else if(params.get('start')==='1')start()
 draw()

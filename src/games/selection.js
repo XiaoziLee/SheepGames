@@ -76,7 +76,7 @@ export function selection(cast,players,camera,controls,focus,select,onchange,ini
  }
  function face(){
   if(view==='arena')return select(0)
-  if(view==='live')return
+  if(view==='live'||view==='roam')return
   const training=view==='practice'
   const head=document.querySelector('header').getBoundingClientRect()
   const bottom=$(training?'practice':'lineup').getBoundingClientRect().top
@@ -102,7 +102,7 @@ export function selection(cast,players,camera,controls,focus,select,onchange,ini
   controls.enabled=k==='arena'||k==='practice'
   controls.maxDistance=k==='arena'?395:16
   camera.clearViewOffset()
-  for(const [j,a] of players.entries()){a.root.visible=!j||k!=='practice';a.equip(j)}
+  for(const [j,a] of players.entries()){a.root.visible=!j||k!=='practice'&&k!=='roam';a.equip(j)}
   elapsed=0
   if(k==='practice')use(action)
   else face()
@@ -170,7 +170,7 @@ export function selection(cast,players,camera,controls,focus,select,onchange,ini
  $('drill').onclick=()=>show('practice')
  $('browse').onclick=()=>show('arena')
  addEventListener('keydown',e=>{
-  if(e.repeat||document.querySelector('dialog[open]')||view==='live')return
+  if(e.repeat||document.querySelector('dialog[open]')||view==='live'||view==='roam')return
   if(e.code==='Escape'&&view!=='home')show('home')
   else if(view==='home'&&/^[1-8]$/.test(e.key))cards.filter(b=>!b.hidden)[Number(e.key)-1]?.click()
   else if(view==='home'&&['BracketLeft','BracketRight'].includes(e.code))teams[(groups.indexOf(currentGroup)+groups.length+(e.code==='BracketLeft'?-1:1))%groups.length].click()

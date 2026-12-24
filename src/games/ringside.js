@@ -84,8 +84,8 @@ export function boxingRig(model){
    if(cycle){
     const phase=(cycle.stride+i)%2,u=phase%1
     // The shoe on the mat travels backwards relative to the moving hips.
-    const sweep=(phase<1?.5-u:smooth(u,0,1)-.5)*cycle.walk*.51
-    const lift=phase<1?0:Math.sin(PI*u)*.143*cycle.walk
+    const sweep=(phase<1?.5-u:smooth(u,0,1)-.5)*cycle.walk*(cycle.step??.51)
+    const lift=phase<1?0:Math.sin(PI*u)*.166*cycle.walk
     goal.add(V(cycle.stepX*sweep,lift,cycle.stepZ*sweep))
    }
    const axis=goal.clone().sub(a),dist=clamp(axis.length(),Math.abs(upper-lower)+.0001,upper+lower-.0001)
@@ -181,7 +181,7 @@ export function ringside(m,t,field,players){
   const drive=.115*w,land=Math.min(1,f.plant)
   const compress=(.034+.021*Math.cos(f.stride*PI*2))*f.walk+.067*land
   q.rig.balance(f.leanX*drive,f.leanZ*drive,compress*w*size,
-   {walk:f.walk*size,stride:f.stride,stepX:f.stepX,stepZ:f.stepZ})
+   {walk:f.walk*size,stride:f.stride,stepX:f.stepX,stepZ:f.stepZ,step:m.time-f.dash<.145?.79:.62})
  }
  if(age>=0&&age<.19&&m.attacker>=0&&field.contactTime!==m.impact){
   field.contactTime=m.impact

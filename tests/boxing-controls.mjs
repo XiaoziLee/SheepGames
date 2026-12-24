@@ -102,12 +102,16 @@ try{
  assert(left.x<original[0].x-.72&&left.move==='Guard')
  await p.evaluate(()=>{pads[0].axes=[0,0];pads[0].buttons[12].pressed=true})
  await next(32);await next(322)
- assert((await fighters())[0].z<-.6&&!(await fighters())[0].blocking)
+ const up=(await fighters())[0]
+ assert(up.z<-.6&&!up.blocking)
  for(const y of [0,1,0,1,0]){
   await p.evaluate(y=>{pads[0].buttons[12].pressed=false;pads[0].axes=[0,y]},y);await next(36)
  }
  await next(180)
- assert((await fighters())[0].dash>0&&(await fighters())[0].z>0)
+ // Test the quick step itself, independent of how far the preceding
+ // analogue hold carried the fighter from the centre of the ring.
+ const down=(await fighters())[0]
+ assert(down.dash>0&&down.z-up.z>1,JSON.stringify({up,down}))
  await p.evaluate(()=>{pads[0].buttons[2].pressed=true});await next(32);await next(50)
  assert.equal((await fighters())[0].move,'Jab')
  await p.evaluate(()=>pads.pop());await next(36)

@@ -19,7 +19,7 @@
   <a href="https://github.com/XiaoziLee/SheepGames/releases/latest/download/SheepGames-50.zip"><img src="docs/brand/download-en.svg" width="126" alt="Download the offline ZIP"></a>
 </p>
 
-<p align="center"><a href="#getting-started">Getting started</a>　·　<a href="#controls">Controls</a>　·　<a href="#eight-event-cup">Eight-event cup</a>　·　<a href="#athletes-and-practice">Athletes and practice</a></p>
+<p align="center"><a href="#getting-started">Getting started</a>　·　<a href="#exploring-the-meadow">Exploring the meadow</a>　·　<a href="#controls">Controls</a>　·　<a href="#eight-event-cup">Eight-event cup</a>　·　<a href="#athletes-and-practice">Athletes and practice</a></p>
 
 <p align="center">
   <a href="https://xiaozilee.github.io/SheepGames/">
@@ -39,7 +39,27 @@ Sheep Games is a 3D sports game for one or two players in a web browser. Take on
 
 For a first race, try the [50 m swim](https://xiaozilee.github.io/SheepGames/?player=8&event=swim). Press the highlighted key as the white marker crosses the gold zone. Blue uses <kbd>A</kbd> <kbd>D</kbd> <kbd>A</kbd> <kbd>D</kbd> <kbd>S</kbd> for four strokes and a breath. Hit all five beats for a burst of speed.
 
+## Exploring the meadow
+
+Choose an athlete and select **自由探索**, or [start in the meadow](https://xiaozilee.github.io/SheepGames/?player=38&explore=1). Follow a path to a venue or jump across the stones to collect eight stars.
+
+<p align="center">
+  <a href="https://xiaozilee.github.io/SheepGames/?player=38&amp;explore=1"><img src="docs/screens/park.jpg" width="49%" alt="Running towards a venue"></a>
+  <a href="https://xiaozilee.github.io/SheepGames/?player=39"><img src="docs/screens/shells.jpg" width="49%" alt="潇洒哥 and 黑大帅 on the selection screen"></a>
+</p>
+
+| Action | Keyboard and mouse | Touch |
+| --- | --- | --- |
+| Run and sprint | Move with WASD or the arrow keys. Hold Shift to sprint. | Drag the left stick to its outer edge to sprint. |
+| Jump | Tap Space to hop, hold it to jump higher or press again in the air. | Tap or hold 跳跃. Tap again for a double jump. |
+| Look around | Drag the scene. Press Q to look forward. | Drag the scene. |
+| Enter an event | Press G to pick a destination. Press E at the gate. | Tap the map, choose a venue and tap 参加 at the gate. |
+
+In two-player mode, Blue explores and Red joins at the start of the event. Select **返回原野** after a match to return to the gate. Stars and completed events stay on your map until you leave the meadow.
+
 ## Controls
+
+In single player, the camera follows your athlete. In boxing, press W to close the gap, S to retreat or A and D to circle your opponent. Tap Shift for a quick step. In two-player boxing, both players share a ringside view and move in screen directions.
 
 | Action | Blue | Red |
 | --- | :---: | :---: |

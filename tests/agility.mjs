@@ -69,6 +69,22 @@ for(const input of [{q:0,when:.21},{q:1,when:.435},{q:2,when:.67},{q:1,when:.96}
 }
 assert(approach(.63,.02,.92,{q:2,when:.51})>approach(.63,.02,.92))
 const runner={charge:null,launch:0,burst:0,foot:-1}
+// Test camera-relative footwork on every build and keep the second input
+// across the recovery window without shortening the first contact.
+for(const {profile:p} of actors){
+ const m=new Boxing(true,Math.random,[p,p]);m.advance(2.61)
+ const a=m.people[0],d=m.gap
+ m.steer(0,0,1,true);m.advance(.13)
+ assert(Math.hypot(a.vx,a.vz)>4.3&&m.gap>d+.4,p.name)
+ m.steer(0,0,-1,true);m.advance(.15)
+ assert(m.gap<d+.13,p.name)
+ m.steer(0,1,0,true);m.advance(.13)
+ assert(a.z>.32,p.name)
+ m.stop();m.press(0,0);m.advance(.293);m.press(0,2)
+ assert.equal(a.move,'Jab')
+ m.advance(.08)
+ assert(['Cross','Hook'].includes(a.move),p.name)
+}
 const bank=runWeight(2,runner,Math.PI*.5,true,9)
 assert(bank.x<-.13&&Math.abs(bank.z)<.001)
 near(runWeight(1,runner,0,false,10).x,0)

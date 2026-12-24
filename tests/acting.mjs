@@ -22,7 +22,8 @@ async function checkExport(model,file){
  for(const [index,mesh] of cooked.entries()){
   const original=live[index]
   assert.deepEqual(mesh.skeleton.bones.map(b=>b.name),original.skeleton.bones.map(b=>b.name))
-  for(const k of ['position','normal','skinIndex','skinWeight']){
+  for(const k of ['position','normal','skinIndex','skinWeight','color']){
+   if(!mesh.geometry.attributes[k]&&!original.geometry.attributes[k])continue
    const a=mesh.geometry.attributes[k].array,b=original.geometry.attributes[k].array
    assert(a.length===b.length&&a.every((v,i)=>v===b[i]&&Number.isFinite(v)),file+' '+k)
   }
