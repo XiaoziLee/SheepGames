@@ -87,11 +87,20 @@ for(const actor of portraits){
  const {profile,model,animations,root}=actor
  const key=profile.key,probes=new Map()
  let band=0,goggles=0
+ const attachments=new Map(),shoes=new Set()
  model.traverse(o=>{
   if(!o.isSkinnedMesh)return
   const name=o.material.name,g=o.geometry
   const {skinWeight,skinIndex:j,position:p,normal,color}=g.attributes
   const names=o.skeleton.bones.map(b=>b.name)
+  if(key==='dadi'&&name.startsWith('糖果粉')){
+   for(let i=0;i<p.count;i++)shoes.add(names[j.getX(i)])
+  }
+  if((key==='swimmer'||key==='dadi')&&name.startsWith('云白')){
+   // The new beard and tied ends replace only the low, detached tufts.
+   const height=2.39*profile.height/100/(.86*profile.scale)
+   for(let i=0;i<p.count;i++)if(names[j.getX(i)]==='Head')assert(p.getY(i)>.4*height,name)
+  }
   if(key==='swimmer'&&name.startsWith('泳镜 ·')){
    // Keep the crown and medal out of the glass pass. Both lenses should
    // retain their highlights without multiplying two blue gradients.
@@ -119,6 +128,11 @@ for(const actor of portraits){
   assert.equal(p.count,normal.count)
   for(let i=0;i<p.count;i++){
    const bone=names[j.getX(i)]
+   if(key==='swimmer'||key==='dadi'){
+    const part=name.split(' · ')[1]
+    if(!attachments.has(part))attachments.set(part,new Set())
+    attachments.get(part).add(bone)
+   }
    if(key==='ramplayer'&&(bone==='ElbowL'||bone==='ElbowR')){
     // These wristbands sit just above the hands. A swapped left/right
     // binding looks normal at rest but jumps across the chest on a jab.
@@ -157,7 +171,15 @@ for(const actor of portraits){
   for(const bone of ['Eyes','Focus','Blink','Smile','Effort','Breath'])assert(probes.has(bone),key+' '+bone)
  if(key==='frog'||key==='rhino'||key==='suo'||key==='ying')assert(probes.has('ArmR')&&probes.has('ArmL'),key+' sleeves')
  if(key==='ramplayer')assert(probes.has('ElbowL')&&probes.has('ElbowR'),'both wristbands')
- if(key==='swimmer')assert.equal(goggles,2,'paired goggle lenses')
+ if(key==='swimmer'){
+  assert.equal(goggles,2,'paired goggle lenses')
+  for(const part of ['镜桥','下颌须'])assert.deepEqual(attachments.get(part),new Set(['Head']),part)
+ }
+ if(key==='dadi'){
+  assert.deepEqual(shoes,new Set(['FootL','FootR']))
+  for(const part of ['心形发卡','辫梢'])assert.deepEqual(attachments.get(part),new Set(['Head']),part)
+  assert.deepEqual(attachments.get('花边领'),new Set(['Body']))
+ }
  if(key==='toad')assert(probes.has('FootR')&&probes.has('FootL'))
  if(key==='redwolf')assert(probes.has('Eyes')&&probes.has('Smile'))
  if(key==='strong')assert(probes.has('ArmL')&&probes.has('ArmR'))

@@ -74,7 +74,10 @@ try {
     const orig=o.material,key=orig.name
     if(!map.has(key)){
      const id=map.size+1
-     const rgb=(32+(id%6)*36)*65536+(32+(Math.floor(id/6)%6)*36)*256+32+Math.floor(id/36)*36
+     // Scatter material IDs across RGB. On the old regular grid an
+     // antialiased edge between two paints could match a third ID.
+     if(id>=223)throw Error('Material ID palette exhausted')
+     const rgb=((16+(id*61)%223)<<16)|((16+(id*id*89)%223)<<8)|(16+(id*id*id*137)%223)
      const m=tag.clone()
      m.transparent=false;m.depthWrite=true;m.toneMapped=false;m.fog=false;m.opacity=1;m.side=orig.side
      m.color.setHex(rgb)
@@ -101,7 +104,7 @@ try {
    const o=data[key]??={n:0,r:0,g:0,b:0,min:w,max:0,up:h,down:0,white:0}
    const x=i/4%w,y=h-1-Math.floor(i/4/w)
    if(!before){
-    if(differs(glance,i)&&(name!=='山羊'||key.startsWith('细节 · '))){
+    if(differs(glance,i)&&(name==='羚羊王子'||key.startsWith('细节 · '))){
      if(/瞳孔|虹膜/.test(key))motion.iris++
      if(/眼神光/.test(key))motion.glint++
     }
@@ -122,7 +125,7 @@ try {
   return {name,light,triangles:sceneCost.triangles,width:w,height:h,count,clearance,data,motion}
  },{name,light,before})
  await click('#drill');await click('[data-category="日常"]');await click('[data-clip="Idle"]')
- for(const [i,name] of [[8,'山羊'],[9,'羚羊王子'],[10,'羚羊公主']]){
+ for(const [i,name] of [[8,'山羊'],[24,'大迪羊'],[9,'羚羊王子'],[10,'羚羊公主']]){
   await p.selectOption('#actor',String(i));await tick();await click('#beat')
   for(const light of ['日光','晚霞']){
    if(light==='晚霞')await click('#timeOfDay')
@@ -137,16 +140,27 @@ try {
   assert(r.clearance>0&&r.count>100000,r.name+' '+r.light)
   if(before)continue
   assert(r.motion.iris>60&&r.motion.glint>20&&r.motion.torso>75,r.name+' '+JSON.stringify(r.motion))
-  // A skin can reuse the old eye paint on other components. For the
-  // swimmer, require the new eyelid-clipped layers to pass on their own.
+  // Only the prince uses the source eyes. On the other three rigs
+  // the same ivory paint can appear elsewhere, including the waistband.
   const find=re=>Object.entries(r.data).find(([k])=>{
-   if(r.name==='山羊'&&/瞳孔|虹膜|眼神光|眼白/.test(re.source)&&!k.startsWith('细节 · '))return false
+   if(r.name!=='羚羊王子'&&/瞳孔|虹膜|眼神光|眼白/.test(re.source)&&!k.startsWith('细节 · '))return false
    return re.test(k)
   })?.[1]
-  for(const re of [/金冠/,/瞳孔/,/眼白/,/眼神光.*雪白/,/虹膜/,/短羊绒/,/杏桃/,r.name==='山羊'?/蓝水晶/:r.name==='羚羊王子'?/罗纹/:/香芋/]){
+  const trim={
+   山羊:[/金冠/,/蓝水晶/,/镜桥/,/下颌须/],
+   大迪羊:[/心形发卡/,/花边领/,/辫梢/],
+   羚羊王子:[/金冠/,/罗纹/],
+   羚羊公主:[/金冠/,/香芋/]
+  }
+  for(const re of [/瞳孔/,/眼白/,/眼神光.*雪白/,/虹膜/,/短羊绒/,/杏桃/,...trim[r.name]]){
    assert(find(re)?.n>30,r.name+' '+r.light+' '+re)
   }
   assert(find(/眼白/).rgb[1]-find(/瞳孔/).rgb[1]>80,r.name+' eye contrast')
+  if(r.name==='山羊'||r.name==='大迪羊'){
+   const shine=find(/眼神光.*雪白/),pupil=find(/瞳孔/)
+   assert(shine.up>=pupil.up&&shine.down<=pupil.down,r.name+' catchlight above lid')
+   assert(shine.rgb[1]-pupil.rgb[1]>150,r.name+' catchlight contrast')
+  }
   assert(find(/杏桃/).clip<5&&find(/短羊绒/).clip<10,r.name+' clipped highlights')
  }
  if(!before){
