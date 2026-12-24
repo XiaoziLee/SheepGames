@@ -19,7 +19,7 @@ const pigments={
  lazy:{围嘴:0xffcf43,栗棕:0x855c40,眉眼:0x53311e},
  warm:{心袋:0xf9a5c2,糖果粉:0xf787a6,樱桃红:0xd93566,栗棕:0x896041},
  elder:{栗棕:0x885733,黑圆眼镜:0x3b2924},
- swimmer:{碧草绿:0xe8bd49,角质:0xb08a60,泳镜:0xc1dae6,深水:0x284b9e,金冠:0xffc432},
+ swimmer:{碧草绿:0xe8bd49,角质:0xb08a60,泳镜:0xecf3ff,深水:0x284b9e,金冠:0xffc432},
  prince:{琥珀黄:0xffc637,角质:0x624339,金冠:0xffce4f},
  princess:{角质:0x755042,金冠:0xffcd69,缎面:0xa381dc},
  xiaodao:{紫檀:0x542a50,胭脂:0xde455e,角质:0x8e6743},
@@ -63,9 +63,10 @@ const pigments={
 
 function tint(o,key,height){
  const m=o.material,n=m.name
+ const goggles=key==='swimmer'&&n.startsWith('泳镜 ·')
  const swatch=pigments[key]?.[n]||pigments[key]?.[n.split(/[ ·•]/)[0]]
  if(swatch&&!/拳套|运动 ·|排球 ·|拍线/.test(n)){
-  const mixed=m.color.clone().lerp(new Color(swatch),key==='mech'?1:.72)
+  const mixed=m.color.clone().lerp(new Color(swatch),key==='mech'||goggles?1:.72)
   m.color.copy(mixed);m.userData.recolored=true
  }
  const a=o.geometry.attributes.color
@@ -76,6 +77,19 @@ function tint(o,key,height){
    const shade=Math.min(1,.64+.36*a.getX(i))
    a.setXYZ(i,shade,shade,shade)
   }
+ }
+ // The original lenses have blue paint in both the material and the
+ // vertices. Preserve the falloff and place a parallel glint on each lens.
+ if(goggles&&a){
+  const p=o.geometry.attributes.position,unit=height/100
+  m.metalness=.08
+  for(let i=0;i<a.count;i++){
+   const x=p.getX(i)/unit,y=p.getY(i)/unit
+   const stripe=(x-10.5*Math.sign(x))*.71+y-76.7
+   const shade=Math.min(1,.47+.38*a.getY(i)+.41*Math.exp(-stripe*stripe/4))
+   a.setXYZ(i,shade,shade,shade)
+  }
+  a.needsUpdate=true
  }
  if(!n.includes('杏桃')||!a)return
  // Move the modal color, preserving the painter's local blush and shading.

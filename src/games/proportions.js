@@ -163,11 +163,17 @@ export function portrait(key,h,name){
     }
     break
    case 'swimmer':
-    w+=.054*fringe+.146*low;dy+=.93*fringe
-    dz+=1.03*fringe;dy-=1.41*low*front
-    if(horn&&y>68){w+=.13*ramp((y-72)/24);dz+=2.1}
-    w-=.148*low;dy-=.71*muzzle
-    if(/泳镜|金冠/.test(name)&&bone==='Head')dy-=.86
+    // Taper below the nose. Move the lip, grass stem and beard together
+    // while leaving the crown, medallion and shoulder joints in place.
+    w+=.054*fringe-.103*low-.059*hill((y-50)/16)
+    dy+=.93*fringe-3.64*low*front-1.74*muzzle+.86*face
+    dz+=1.03*fringe+.56*low*front
+    if(horn&&y>68){w+=.22*ramp((y-72)/24);dz+=2.1}
+    if(bone==='Head'&&/泳镜|金冠|眼神光/.test(name)){
+     const lens=ramp((y-63)/5)*ramp((z-11)/9)
+     dy-=1.1*lens
+     dz+=.78*lens
+    }
     break
    case 'prince':
     dy+=fringe*(.133*x-1.36)*hill(x/21);sx-=1.7*fringe

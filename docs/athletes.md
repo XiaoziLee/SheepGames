@@ -6,7 +6,7 @@
 
 [经典阵容](#经典阵容) · [山羊与羚羊](#山羊与羚羊) · [劲旅](#劲旅) · [羊村亲友](#羊村亲友) · [狼堡一家](#狼堡一家) · [狼族高手](#狼族高手) · [赛会嘉宾](#赛会嘉宾) · [草原伙伴](#草原伙伴)
 
-「造型参考」收录羊羊百科资料和动画片段。点开时间即可跳到对应镜头。山羊、大迪羊和双刀狼出现在多人画面中，表内标出他们的位置。
+「造型参考」收录羊羊百科资料和动画片段。点击时间可跳到对应镜头。多人同框时，请按括号内的位置找到选手。双刀狼在两部动画中的疤痕方向不同，游戏沿用《羊羊运动会》的画法。
 
 ## 经典阵容
 
@@ -25,7 +25,7 @@
 
 | 选手 | 造型细节 | 动作示范 | 造型参考 |
 | --- | --- | --- | --- |
-| [山羊](https://xiaozilee.github.io/SheepGames/?player=8&clip=Idle) | 蓝色泳帽、金边泳镜和嘴边的草叶 | [交替划水](https://xiaozilee.github.io/SheepGames/?player=8&clip=Crawl) | [《怕水运动员》封面](https://xyy.huijiwiki.com/wiki/文件:怕水运动员_封面.jpg) · [《怕水运动员》 01:15](https://www.youtube.com/watch?v=qcU_ttOZDU4&t=75s)（领奖台中央） |
+| [山羊](https://xiaozilee.github.io/SheepGames/?player=8&clip=Idle) | 蓝色泳帽、金边泳镜上的斜光和嘴边的草叶 | [交替划水](https://xiaozilee.github.io/SheepGames/?player=8&clip=Crawl) | [《怕水运动员》封面](https://xyy.huijiwiki.com/wiki/文件:怕水运动员_封面.jpg) · [《怕水运动员》 01:15](https://www.youtube.com/watch?v=qcU_ttOZDU4&t=75s)（领奖台中央） · [领奖近景 01:29](https://www.youtube.com/watch?v=qcU_ttOZDU4&t=89s)（中央） |
 | [羚羊王子](https://xiaozilee.github.io/SheepGames/?player=9&clip=Idle) | 斜盖左眼的卷发、金冠和黄围巾 | [空翻落地](https://xiaozilee.github.io/SheepGames/?player=9&clip=Somersault) | [羚羊王子配图](https://xyy.huijiwiki.com/wiki/文件:羚羊王子.png) · [《体操王子》 04:00](https://www.youtube.com/watch?v=TS2cmAS0riQ&t=240s) |
 | [羚羊公主](https://xiaozilee.github.io/SheepGames/?player=10&clip=Idle) | 额前的螺旋卷发、弯眉和两颊的卷毛 | [燕式平衡](https://xiaozilee.github.io/SheepGames/?player=10&clip=Arabesque) | [羚羊公主配图](https://xyy.huijiwiki.com/wiki/文件:羚羊公主.png) · [《体操王子》 01:49](https://www.youtube.com/watch?v=TS2cmAS0riQ&t=109s) |
 | [小刀羊](https://xiaozilee.github.io/SheepGames/?player=11&clip=Idle) | 三色编织头带、弧形浓眉和小雀斑 | [跳跃](https://xiaozilee.github.io/SheepGames/?player=11&clip=Jump) | [小刀羊配图](https://xyy.huijiwiki.com/wiki/文件:小刀羊.png) · [《众狼出击》 03:23](https://www.youtube.com/watch?v=P325fBfWvHc&t=203s) · [眼神 07:15](https://www.youtube.com/watch?v=TS2cmAS0riQ&t=435s) |
@@ -52,7 +52,7 @@
 | [羊族族长](https://xiaozilee.github.io/SheepGames/?player=21&clip=Idle) | 金色光环、分层的羽翼和蓝边腰扣 | [跳跃](https://xiaozilee.github.io/SheepGames/?player=21&clip=Jump) | [羊族族长配图](https://xyy.huijiwiki.com/wiki/文件:族长天神_新版.webp) · [《射击比赛》 03:55](https://www.youtube.com/watch?v=0d-Snd1ksUw&t=235s)（羽翼） |
 | [小飞机](https://xiaozilee.github.io/SheepGames/?player=22&clip=Idle) | 蓝白帽子、双叶螺旋桨和短刘海 | [冲刺](https://xiaozilee.github.io/SheepGames/?player=22&clip=Sprint) | [小飞机配图](https://xyy.huijiwiki.com/wiki/文件:小飞机_全新.png) · [《喜羊羊带伤夺冠》 09:32](https://www.youtube.com/watch?v=LXS_H_ca278&t=572s) · [帽檐 03:01](https://www.youtube.com/watch?v=OvSU4tajl1k&t=181s) |
 | [瘦羊羊](https://xiaozilee.github.io/SheepGames/?player=23&clip=Idle) | 歪戴的绿帽、平直粗眉和圆眼睛 | [弯道跑](https://xiaozilee.github.io/SheepGames/?player=23&clip=Bend) | [瘦羊羊配图](https://xyy.huijiwiki.com/wiki/文件:瘦羊羊_羊羊运动会.png) · [《功夫表哥》 07:48](https://www.youtube.com/watch?v=4zJTQ7AKs88&t=468s)（镜中） · [眉眼 03:50](https://www.youtube.com/watch?v=4zJTQ7AKs88&t=230s) |
-| [大迪羊](https://xiaozilee.github.io/SheepGames/?player=24&clip=Idle) | 心形发卡、弯眉和向外散开的双辫 | [反手](https://xiaozilee.github.io/SheepGames/?player=24&clip=Backhand) | [大迪羊配图](https://xyy.huijiwiki.com/wiki/文件:大迪羊_羊运会.png) · [《危险重重》 03:01](https://www.youtube.com/watch?v=OvSU4tajl1k&t=181s)（小飞机左侧） |
+| [大迪羊](https://xiaozilee.github.io/SheepGames/?player=24&clip=Idle) | 心形发卡、弯眉和向外散开的双辫 | [反手](https://xiaozilee.github.io/SheepGames/?player=24&clip=Backhand) | [大迪羊配图](https://xyy.huijiwiki.com/wiki/文件:大迪羊_羊运会.png) · [《危险重重》 03:01](https://www.youtube.com/watch?v=OvSU4tajl1k&t=181s)（小飞机左侧） · [《欢迎来到新狼堡》 07:25](https://www.youtube.com/watch?v=S5YM5NYi9k0&t=445s)（小飞机右侧） |
 | [锁姨](https://xiaozilee.github.io/SheepGames/?player=25&clip=Idle) | 向左扫的粉边额发、弯起的笑眼和紫色围巾 | [鼓掌](https://xiaozilee.github.io/SheepGames/?player=25&clip=Clap) | [锁姨配图](https://xyy.huijiwiki.com/wiki/文件:锁姨.jpg) · [《请你们告诉我真相吧》 12:01](https://www.youtube.com/watch?v=_fp1aj2RMYQ&t=721s) |
 
 大迪羊的心形发卡沿用《羊羊运动会》观众席的造型。《危险重重》里的发卡在另一侧。
@@ -74,7 +74,7 @@
 | [拳击狼](https://xiaozilee.github.io/SheepGames/?player=32&clip=Idle) | 折角眉、短髭、金耳环和红拳套 | [刺拳](https://xiaozilee.github.io/SheepGames/?player=32&clip=Jab) | [拳击狼配图](https://xyy.huijiwiki.com/wiki/文件:新画风拳击狼.png) · [《七大恶狼来了》 03:13](https://www.youtube.com/watch?v=4CrhubdoBRU&t=193s) · [比赛 06:51](https://www.youtube.com/watch?v=B1HaRW7Zp1I&t=411s) |
 | [白眼狼](https://xiaozilee.github.io/SheepGames/?player=33&clip=Idle) | 一侧的白斑、高低不同的眼睛和歪嘴笑 | [闪避反击](https://xiaozilee.github.io/SheepGames/?player=33&clip=Counter) | [白眼狼配图](https://xyy.huijiwiki.com/wiki/文件:新画风白眼狼.png) · [《七大恶狼来了》 06:10](https://www.youtube.com/watch?v=4CrhubdoBRU&t=370s)（斜前方） |
 | [巫师狼](https://xiaozilee.github.io/SheepGames/?player=34&clip=Idle) | 紫色兜帽、帽檐下半睁的眼睛和尖牙 | [走路](https://xiaozilee.github.io/SheepGames/?player=34&clip=Walk) | [巫师狼配图](https://xyy.huijiwiki.com/wiki/文件:新画风巫师狼.png) · [《绝地大反击》 08:33](https://www.youtube.com/watch?v=o-xuEQx6hSw&t=513s) |
-| [双刀狼](https://xiaozilee.github.io/SheepGames/?player=35&clip=Idle) | 斜贯鼻梁的刀疤、红背心和铆钉腰带 | [直拳](https://xiaozilee.github.io/SheepGames/?player=35&clip=Cross) | [双刀狼配图](https://xyy.huijiwiki.com/wiki/文件:新画风双刀狼.png) · [《众狼出击》 03:08](https://www.youtube.com/watch?v=P325fBfWvHc&t=188s)（画面中央） · [两狼同框 07:30](https://www.youtube.com/watch?v=4CrhubdoBRU&t=450s) |
+| [双刀狼](https://xiaozilee.github.io/SheepGames/?player=35&clip=Idle) | 斜贯鼻梁的刀疤、红背心和铆钉腰带 | [直拳](https://xiaozilee.github.io/SheepGames/?player=35&clip=Cross) | [双刀狼配图](https://xyy.huijiwiki.com/wiki/文件:新画风双刀狼.png) · [《众狼出击》 03:08](https://www.youtube.com/watch?v=P325fBfWvHc&t=188s)（画面中央） · [《羊村守护者》第 42 集 04:49](https://www.youtube.com/watch?v=Z_a3_OGR6PU&t=289s)（单人近景） · [两狼同框 07:30](https://www.youtube.com/watch?v=4CrhubdoBRU&t=450s) |
 | [双叉狼](https://xiaozilee.github.io/SheepGames/?player=36&clip=Idle) | 藏青色眼圈、斜疤和两颗下犬齿 | [反手](https://xiaozilee.github.io/SheepGames/?player=36&clip=Backhand) | [双叉狼配图](https://xyy.huijiwiki.com/wiki/文件:新画风双叉狼.png) · [《众狼出击》 03:41](https://www.youtube.com/watch?v=P325fBfWvHc&t=221s) |
 
 ## 赛会嘉宾

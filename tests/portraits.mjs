@@ -86,12 +86,27 @@ let triangles=0,poses=0
 for(const actor of portraits){
  const {profile,model,animations,root}=actor
  const key=profile.key,probes=new Map()
- let band=0
+ let band=0,goggles=0
  model.traverse(o=>{
   if(!o.isSkinnedMesh)return
   const name=o.material.name,g=o.geometry
   const {skinWeight,skinIndex:j,position:p,normal,color}=g.attributes
   const names=o.skeleton.bones.map(b=>b.name)
+  if(key==='swimmer'&&name.startsWith('泳镜 ·')){
+   // Keep the crown and medal out of the glass pass. Both lenses should
+   // retain their highlights without multiplying two blue gradients.
+   const tones=[[],[]]
+   for(let i=0;i<p.count;i++){
+    assert.equal(names[j.getX(i)],'Head')
+    assert.equal(color.getX(i),color.getY(i))
+    assert.equal(color.getX(i),color.getZ(i))
+    tones[Number(p.getX(i)>0)].push(color.getX(i))
+   }
+   for(const lens of tones){
+    assert(lens.length&&Math.min(...lens)>.46&&Math.max(...lens)-Math.min(...lens)>.21)
+    goggles++
+   }
+  }
   if(key==='egg'&&/湖蓝|白瓷/.test(name)){
    for(let i=0;i<p.count;i++)if(p.getY(i)>.75*2.39*profile.height/100/(.86*profile.scale)){
     assert.equal(names[j.getX(i)],'Head',name+' disappears with Smile')
@@ -142,6 +157,7 @@ for(const actor of portraits){
   for(const bone of ['Eyes','Focus','Blink','Smile','Effort','Breath'])assert(probes.has(bone),key+' '+bone)
  if(key==='frog'||key==='rhino'||key==='suo'||key==='ying')assert(probes.has('ArmR')&&probes.has('ArmL'),key+' sleeves')
  if(key==='ramplayer')assert(probes.has('ElbowL')&&probes.has('ElbowR'),'both wristbands')
+ if(key==='swimmer')assert.equal(goggles,2,'paired goggle lenses')
  if(key==='toad')assert(probes.has('FootR')&&probes.has('FootL'))
  if(key==='redwolf')assert(probes.has('Eyes')&&probes.has('Smile'))
  if(key==='strong')assert(probes.has('ArmL')&&probes.has('ArmR'))
