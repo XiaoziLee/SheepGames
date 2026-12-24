@@ -84,6 +84,7 @@ function sculptPrimitive(profile,bones,positions,normals,joints,name='',colors,s
  const parts=bones.map(b=>{
   if(heads.has(b)||shell&&/^(Body|Arm|Elbow|Hand|Thigh|Shin|Foot)/.test(b))return 1
   if(mitt&&/^Hand[LR]$/.test(b))return 1
+  if(second&&profile.key==='boar'&&/^(Arm|Elbow|Hand|Thigh|Shin)[LR]$/.test(b))return 1
   return b==='Body'?(second?1:2):0
  })
  if(shell)glaze(profile.key,name,colors,positions)

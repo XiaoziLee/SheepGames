@@ -1,3 +1,4 @@
+import {paintJaw} from './boar.js'
 import {Color} from 'three'
 import {proportions} from './proportions.js'
 import {needle} from './needle.js'
@@ -54,7 +55,7 @@ const pigments={
  toad:{暖杏:0xa49758,浅腹:0xded5af,王冠:0xffde55,角质:0x907940},
  tiger:{靛蓝:0x39344c,鼻头:0x35221b},
  bull:{吻部:0x434347,角质:0x716347,铃铛:0xecbd4b},
- boar:{吻部:0x794f36,角质:0xc69063,眉睫:0x150f13},
+ boar:{吻部:0x855536,角质:0xf4c8a0,暖杏:0xa37042},
  hippo:{吻部:0xc4cfd0,胭脂:0xb4273b},
  rhino:{吻部:0xbcc0c3,白瓷:0xe2dfdb,琥珀黄:0xff9f00,云白:0x7b7672},
  frog:{暖杏:0xc1e9e0,蛙腹:0xffc5e6,斑纹:0x92c9c0,王冠:0xffdb69,唇珠:0xdf4866}
@@ -85,6 +86,7 @@ function tint(o,key,height){
   for(let j=0;j<3;j++)a.array[i+j]=Math.max(0,Math.min(65535,Math.round((a.array[i+j]+shift[j])*shade)))
  }
  a.needsUpdate=true
+ if(key==='boar')paintJaw(o.geometry,height)
 }
 
 export function embroider(model,key,height){

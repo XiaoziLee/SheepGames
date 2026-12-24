@@ -14,6 +14,12 @@ try{
  const t=new Date('2026-01-01T00:00:00Z')
  await p.clock.install({time:t})
  await p.addInitScript(()=>{
+  // Stall only painting. The test clock and the keyboard keep advancing.
+  const next=requestAnimationFrame
+  window.requestAnimationFrame=cb=>next(function draw(t){
+   if(window.deferPaint)next(draw)
+   else cb(t)
+  })
   window.pads=[]
   Object.defineProperty(navigator,'getGamepads',{value:()=>pads})
  })
@@ -28,6 +34,42 @@ try{
  const start=async()=>{await click('#sports');await click('[data-game="boxer"]');await next(2640)}
  const restart=async()=>{await click('#pause');await click('#home');await start()}
  const keys=async(i)=>p.locator('#controls'+i+' kbd').allTextContents()
+ // Reproduce a frame which spans a whole retreat. In the second run the
+ // event loop delivers both transitions together after the physical release.
+ const choose=async(group,id)=>{
+  await click('#human');await click('[data-group="'+group+'"]');await click('[data-id="'+id+'"]')
+ }
+ await choose('赛会嘉宾',49)
+ for(const queued of [false,true]){
+  await start()
+  const s=await state()
+  assert(!s.duo&&s.players[0][0]==='青蛙公主'&&s.time>0)
+  const origin=s.boxers[0],down=await p.evaluate(()=>{window.deferPaint=true;return performance.now()})
+  if(!queued)await p.keyboard.down('KeyS')
+  await next(340)
+  if(queued){
+   await next(95)
+   await p.evaluate(down=>{
+    for(const [type,ms] of [['keydown',0],['keyup',340]]){
+     const e=new KeyboardEvent(type,{code:'KeyS',bubbles:true})
+     Object.defineProperty(e,'timeStamp',{value:down+ms})
+     window.dispatchEvent(e)
+    }
+   },down)
+  }else await p.keyboard.up('KeyS')
+  const release=await state()
+  assert.equal(release.drawnBoxers[0].x,origin.x)
+  assert(Math.abs(release.boxerTime-s.time-.34)<.001)
+  const moved=origin.x-release.boxers[0].x
+  assert(moved>1.46&&moved<1.53&&release.boxers[0].stride>2,JSON.stringify({queued,moved}))
+  await p.evaluate(()=>{window.deferPaint=false});await next(34)
+  const painted=await state()
+  assert.deepEqual(painted.boxers,painted.drawnBoxers)
+  assert(Math.abs(painted.boxers[0].x-release.boxers[0].x)<.09)
+  await click('#pause');await click('#home')
+ }
+ console.log('PASS solo retreat, 340 ms hold, delayed frame and queued down/up events')
+ await choose('山羊与羚羊',8)
  await click('#duo');await start()
  assert.equal((await keys(0)).join(''),'FGH')
  assert.equal((await keys(1)).join(''),'JKL')

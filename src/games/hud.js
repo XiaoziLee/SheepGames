@@ -30,15 +30,15 @@ export function dashboard(input){
    button.append(legend,name)
    const release=e=>{
     if(button.hasPointerCapture(e.pointerId))button.releasePointerCapture(e.pointerId)
-    input(i,k,false)
+    input(i,k,false,e.timeStamp)
    }
    button.onpointerdown=e=>{
     if(e.button!==0)return
-    e.preventDefault();button.setPointerCapture(e.pointerId);input(i,k,true)
+    e.preventDefault();button.setPointerCapture(e.pointerId);input(i,k,true,e.timeStamp)
    }
    button.onpointerup=button.onpointercancel=release
    button.oncontextmenu=e=>e.preventDefault()
-   button.onclick=e=>{if(!e.detail){input(i,k,true);input(i,k,false)}}
+   button.onclick=e=>{if(!e.detail){input(i,k,true,e.timeStamp);input(i,k,false,e.timeStamp)}}
    bar.append(button)
    return {button,name,legend}
   })

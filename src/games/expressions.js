@@ -17,7 +17,7 @@ const gaze={
  boxwolf:[10.49,67.64,6.51,5.74,2.73,0,-.11,.37,2.52],
  whitewolf:[11,67.86,6.18,6.57,2.68,0,-1.01],
  bull:[10.55,75.38,6.39,4.86,2.1,.4,.08,.22,1.86],
- boar:[10.33,72.3,6.48,4.35,1.46,.13,-.96,.18,1.77],
+ boar:[9.69,73.27,5.16,1.63,.91,0,-.07,1,0],
  tiger:[10.52,74,6.43,6.69,3.74,.14,.18],
  rabbit:[11.2,64.57,5.52,5.31,2.29,.17,-.3,.18,2.1]
 }
@@ -50,8 +50,8 @@ export function prepare(model,key,height){
   const keep=b=>{
    if(b==='Eyes'&&(gaze[key]||closed.has(key)||key==='egg'))return false
    if(b==='Focus'&&(gaze[key]||squint.has(key)))return false
-   if(b==='Blink'&&squint.has(key))return false
-   if((b==='Effort'||b==='Breath')&&exertion[key])return false
+   if(b==='Blink'&&(squint.has(key)||key==='boar'))return false
+   if((b==='Effort'||b==='Breath')&&(exertion[key]||key==='boar'))return false
    if(b==='Smile'&&mouths.has(key)){
     if(key==='swimmer'&&/碧草绿|角质/.test(n))return true
     if(key==='egg'&&n.startsWith('湖蓝'))return true
@@ -66,7 +66,8 @@ export function prepare(model,key,height){
    if(key==='egg'&&n.startsWith('王冠'))return false
    if(key==='duck'&&n.startsWith('云白'))return false
    if(key==='rabbit'&&/鼻头|眼神光|眼白/.test(n))return false
-   if((key==='hippo'||key==='boar')&&n.startsWith('白瓷'))return false
+   if(key==='hippo'&&n.startsWith('白瓷'))return false
+   if(key==='boar'&&/^(白瓷|眉睫|暖杏|吻部|角质)/.test(n))return false
    if((key==='coach'||key==='knives')&&n.startsWith('眉睫'))return false
    if(key==='uncle'&&/眉睫|精钢/.test(n))return false
    if(key==='wizard'&&n.startsWith('云白'))return false
@@ -76,10 +77,7 @@ export function prepare(model,key,height){
   // The ear lining and the diagonal face stripe share a paint and a joint.
   // Keep whole triangles of the ears. The stripe belongs to other wolves.
   const split=key==='uncle'&&n.startsWith('内耳')
-  // The boar's mane shares a material with two obsolete nostrils.
-  const mane=key==='boar'&&n.startsWith('眉睫')
-  const include=i=>mask[j.getX(i)]&&(!(split||mane)||bones[j.getX(i)]!=='Head'||
-   (mane?g.attributes.position.getY(i)>height*.8:g.attributes.position.getZ(i)<height*.045))
+  const include=i=>mask[j.getX(i)]&&(!split||bones[j.getX(i)]!=='Head'||g.attributes.position.getZ(i)<height*.045)
   if(indices.every(include))continue
   const index=[],remap=new Map()
   for(let i=0;i<indices.length;i+=3){
@@ -157,6 +155,7 @@ function painter(t){
   disc('眼白',snow,x,y,w,h,.09)
   disc('虹膜',key==='flower'?0x663453:0x443442,px,py,r,r*1.03,.26)
   disc('瞳孔',key==='flower'?0x29132a:0x160f1b,px,py+.14*r,r*.84,r*.82,.37)
+  if(key==='boar')dot(b,'眼神光 · 雪白',snow,px-.28,py+.32,.32,.37,base+.53)
   if(r>1.52){
    const gy=min(py+r*.47,lid(px-r*.4)-r*.26)
    dot(b,'眼神光 · 雪白',snow,px-r*.4,gy,r*.277,r*.29,base+.55)
@@ -227,7 +226,6 @@ function brows(p,key,s,e='Eyes'){
   case 'boxwolf':
    mark(e,b,ink,s*10.48,74.29,7.75,k=>3.21*k*s+.77*cos(k*PI*2),1.56,.5);break
   case 'tiger':brow(11.9,82.49,7.32,1.68,s>0?3:-1.89,-s*.2);break
-  case 'boar':brow(10.45,73.83,6.98,.77,.14,2.11,0x36231e);break
   case 'bull':brow(10,78.11,6.89,1.44,.27,2.42,0x3a2925);break
   case 'hippo':
    brow(10.3,81,6.63,.78,-1.27,1.31,0x59676c)

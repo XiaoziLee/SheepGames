@@ -96,6 +96,6 @@
 | --- | --- | --- | --- |
 | [泰哥](https://xiaozilee.github.io/SheepGames/?player=44&clip=Idle) | 额头的王字纹、脸颊的条纹和白胡须 | [摆拳](https://xiaozilee.github.io/SheepGames/?player=44&clip=Hook) | [泰哥配图](https://xyy.huijiwiki.com/wiki/文件:泰哥.png) |
 | [水牛](https://xiaozilee.github.io/SheepGames/?player=45&clip=Idle) | 向外翻起的双角、鼻环和斜挎绳 | [抱架](https://xiaozilee.github.io/SheepGames/?player=45&clip=Guard) | [草原三恶霸合照](https://xyy.huijiwiki.com/wiki/文件:草原三恶霸.png) |
-| [野猪](https://xiaozilee.github.io/SheepGames/?player=46&clip=Idle) | 黑色短鬃、两颊的星形疤痕和短獠牙 | [起跑](https://xiaozilee.github.io/SheepGames/?player=46&clip=Start) | [草原三恶霸合照](https://xyy.huijiwiki.com/wiki/文件:草原三恶霸_经典.jpg) |
+| [野猪](https://xiaozilee.github.io/SheepGames/?player=46&clip=Idle) | 卷耳、四角疤痕和一尖一平的獠牙 | [起跑](https://xiaozilee.github.io/SheepGames/?player=46&clip=Start) | [草原三恶霸合照](https://xyy.huijiwiki.com/wiki/文件:草原三恶霸_经典.jpg) · [《爱心小天使》03:09](https://www.youtube.com/watch?v=AeKX75USc0I&t=189s) |
 | [河马](https://xiaozilee.github.io/SheepGames/?player=47&clip=Idle) | 红头巾的侧结、宽吻部和两颗短门牙 | [垫球](https://xiaozilee.github.io/SheepGames/?player=47&clip=Dig) | [河马配图](https://xyy.huijiwiki.com/wiki/文件:河马.jpg) |
 | [犀牛](https://xiaozilee.github.io/SheepGames/?player=48&clip=Idle) | 弯起的独角、橙色连帽衫和肩头的旋纹 | [拦网](https://xiaozilee.github.io/SheepGames/?player=48&clip=Block) | [犀牛配图](https://xyy.huijiwiki.com/wiki/文件:犀牛.png) |

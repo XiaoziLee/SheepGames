@@ -50,7 +50,7 @@ export const proportions={
  toad:     [78,44, .945,.931,1.033,.965,1.032,-2.68,1.229,1.146,0xa69959],
  tiger:    [74,50, 1.032,1.097,.952,1.028,1.116,-2.12,.929,1.112,0xffcc4b],
  bull:     [74,49, 1.097,.985,1.072,1.033,1.053,-1.4,.953,1.132,0x514f50],
- boar:     [71,43, .913,1.092,1.182,1.023,1.039,-2.97,1.174,1.128,0xa77145],
+ boar:     [71,43, .801,1.005,.911,1.008,1.046,-2.06,1.36,1.17,0xa36d3d],
  hippo:    [79,54, 1.023,1.067,1.119,.986,1.08,-2.28,1.096,1.059,0xb2bfc0],
  rhino:    [79,54, .971,1.037,1.068,1.012,.934,-1.66,.992,1.096,0xc1bfc2],
  frog:     [74,43, .873,.89,.963,.955,.974,-1.61,1.08,1.02,0xbfe6df]
@@ -73,6 +73,17 @@ export function portrait(key,h,name){
  const noseScale=({suo:.88,ying:1.04,pleasant:1.05,strong:1.21,wolf:1.11,warm:1.11,swimmer:1.22,princess:1.22,daoyang:1.53,coach:1.44,ben:1.39,huyou:1.54,ramchief:1.2,redwolf:.79,littlewolf:.92,banana:1.035,uncle:1.29,night:1.27,boxwolf:1.32,whitewolf:1.29,wizard:1.15,knives:1.2,fork:1.19,tiger:1.44})[key]||1
  return (out,k,X,Y,Z,bone)=>{
   const x=X/scale,y=Y/scale,z=Z/scale,r=abs(x)
+  if(key==='boar'&&/^(Arm|Elbow|Hand|Thigh|Shin)/.test(bone)){
+   // Slim limbs around their own axes without moving the contact joints.
+   const leg=/^(Thigh|Shin)/.test(bone),hand=bone.startsWith('Hand')
+   const axis=leg?8.94:hand?24.48:24.24-.291*(y-18)
+   const z0=leg?0:hand?3.88:3.24-.11*(y-25)
+   const factor=leg?.61:hand?.77:.64
+   out[k]=sign(x)*mix(axis,r,factor)*scale
+   out[k+1]=hand?mix(17,y,.84)*scale:Y
+   out[k+2]=mix(z0,z,factor)*scale
+   return
+  }
   if(bone==='HandR'||bone==='HandL'){
    // Inflate around the wrist, preserving the contact position of the thumb.
    out[k]=(sign(x)*24+(x-sign(x)*24)*1.77)*scale
@@ -84,6 +95,7 @@ export function portrait(key,h,name){
    const belt=ramp((y-7)/10)*(1-ramp((y-39)/14))
    const width=mix(waist,chest,ramp((y-19)/19))
    out[k]=X*mix(1,width,belt);out[k+1]=Y;out[k+2]=Z*mix(1,.4+.6*width,belt)
+   if(key==='boar')out[k+2]*=1-.24*ramp((y-28)/14)
    return
   }
   const front=ramp((z-3)/13),face=hill((y-eye)/18)*front
@@ -238,8 +250,12 @@ export function portrait(key,h,name){
     if(name.startsWith('铃铛')){w*=.81;dy+=(61-y)*.19}
     break
    case 'boar':
-    dy-=2.12*edge*face;w+=.11*muzzle;dz+=1.77*muzzle
-    if(name.startsWith('吻部'))w*=1.14
+    // Narrow the crown, broaden the lower cheeks and let the chin drop
+    // into the chest. All three mouths share the same curved jaw.
+    w-=.057*ramp((y-62)/17)
+    w+=.082*hill((y-58)/10)
+    dy-=5.47*ramp((64-y)/22)
+    dz+=2.13*hill((y-57)/14)*front+6.1*ramp((62-y)/18)
     break
    case 'hippo':
     w+=.098*muzzle;dy-=2.03*low;dz+=2.49*muzzle

@@ -252,9 +252,16 @@ function render(){
 }
 const set=(obj,msg)=>{if(obj.textContent!==msg)obj.textContent=msg}
 const dash=dashboard(press)
-function steer(i,x,z){
+// Two transitions may arrive in the same task after a slow frame. Advance
+// the old direction up to each event's own time before applying the new one.
+// Gamepads are sampled at poll time. A delayed event cannot rewind a fight.
+function inputTick(stamp){
+ const now=performance.now()
+ tick(kind==='boxer'&&stamp>0&&stamp<=now?Math.max(prev,stamp):now)
+}
+function steer(i,x,z,stamp){
  if(mode!=='running'||kind!=='boxer'||i&&!lineup.duo)return
- tick(performance.now())
+ inputTick(stamp)
  if(mode==='running')match.steer(i,x,z,!lineup.duo)
 }
 let fromPark=false
@@ -409,9 +416,9 @@ function keysHelp(){
 }
 $('tip').onclick=()=>message('怎么玩','选好角色后点「自由探索」，用 WASD 移动，按住 Shift 冲刺，空格跳跃。按 G 查看地图，到入口按 E 参赛。也可直接选比赛项目。\n\n单人拳击用 W / S 进退、A / D 绕步，Shift 快步，F / G / H 刺拳、防守、重拳。红方用方向键移动，J / K / L 出招。触屏可拖动圆盘移动。快速连按两次同一方向可快步。\n\n其他项目\n'+keysHelp()+'\n\n游泳、跳水和体操看节拍条，白线进入金区时按下高亮的键。跑步按住中键蓄力，发令松开。球类在绿区内按键，金区效果最佳。\n\n按空格暂停并查看本项规则。','知道了')
 lobby(start)
-function press(i,k,down){
+function press(i,k,down,stamp){
  if(mode!=='running'||i&&!lineup.duo)return
- tick(performance.now())
+ inputTick(stamp)
  if(mode!=='running')return
  const fx=game().press(i,k,down)
  flushContacts()
@@ -425,7 +432,7 @@ addEventListener('keydown',e=>{
  if(mode==='paused'&&e.code==='Space'){e.preventDefault();return resume()}
  if(mode!=='running')return
  if(kind==='boxer'&&!lineup.duo&&(e.code==='ShiftLeft'||e.code==='ShiftRight')){
-  tick(performance.now())
+  inputTick(e.timeStamp)
   if(mode!=='running')return
   const {dx,dz}=match.people[0]
   match.steer(0,dx,dx||dz?dz:-1,true,true)
@@ -451,6 +458,9 @@ function draw(){
  else if(mode==='awards')podium.frame(clock,aspect,podiumWinner===0,podiumWinner===-1)
  paintScene()
  requestAnimationFrame(draw)
+}
+function boxingPositions(fight){
+ return fight.people.map(({x,z,move,stride,blocking,dash})=>({x,z,move,stride,blocking,dash}))
 }
 function paintScene(){
  balloons.forEach((m,i)=>{m.position.y=m.userData.height+Math.sin(clock*.86+i*1.4)*.49})
@@ -486,7 +496,15 @@ function paintScene(){
  $('loading').hidden=true
  if(params.has('stats'))window.sceneCost.acting=players.map(p=>p.expression)
  if(params.has('stats')&&roaming)window.sceneCost.trail=trail.stats()
- if(params.has('stats')&&match?.kind==='boxer')window.sceneCost.boxers=match.people.map(({x,z,move,stride,blocking,dash})=>({x,z,move,stride,blocking,dash}))
+ if(params.has('stats')&&match?.kind==='boxer'){
+  // Keep the painted pose separate from input processed between frames.
+  const fight=match
+  window.sceneCost.drawnBoxers=boxingPositions(fight)
+  Object.defineProperties(window.sceneCost,{
+   boxers:{enumerable:true,get:()=>boxingPositions(fight)},
+   boxerTime:{enumerable:true,get:()=>fight.time}
+  })
+ }
 }
 lineup.show('home')
 resize()

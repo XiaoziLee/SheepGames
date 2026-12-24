@@ -1,3 +1,4 @@
+import {boar} from './boar.js'
 const sides=[-1,1],milk=0xfffbec,shadow=0x513725,honey=0xf6c547
 
 function crown({bead,ring},y,z,r){
@@ -187,36 +188,7 @@ export const guests={
   bind('Body','贴面')
   line(0xc69367,[[-15,44.7,.13],[-8,39.4,.47],[.48,34.6,.51],[9.91,27.7,.52],[16,23.66,.12]],.68)
  },
- boar({bind,line,lock,oval,patch,depth}){
-  for(let j=-3;j<=3;j++){
-   const x=j*2.17
-   lock(0x191619,[[x,86.44,2,2.42],[x,92.77,6,2.55],[x+2.88,99.88-j*j*.48,3,.08]])
-  }
-  bind('Head','贴面')
-  oval(0xd5a17c,0,61.26,7.38,3.44,0,.52)
-  for(const s of sides){
-   oval(0x281918,s*3.75,60.95,1.46,1.34,.07*s,1.05)
-   line(0xf0b080,[[s*8,60,.08],[s*6.83,63.35,.42],[s*2.39,64.71,.12]],.55)
-   // Small star-shaped cuts at the outer corners of the cheeks.
-   for(const d of [-1,1]){
-    line(0x704128,[[s*(18.39-d*2.91),61.53,.04],[s*18.39,64.62,.86],[s*(18.39+d*2.43),67.38,.04]],.41)
-    line(0xd59569,[[s*(18.39-d*2.14),62.46,.04],[s*18.39,64.62,.56],[s*(18.39+d*1.81),66.74,.03]],.56)
-   }
-  }
-  bind('Smile','贴面')
-  line(0x381b1b,[[-14.46,55.36,.14],[-9,53.23,.51],[0,52,.55],[9.09,53.14,.46],[14.51,55.36,.14]],.53)
-  // Each root follows the real muzzle. Only the tip projects forward.
-  // A fixed depth left daylight behind the old tusks in profile.
-  for(const s of sides){
-   bind('Head','牙齿')
-   patch(milk,12,10,(u,v)=>{
-    const x=s*(10.45+v*2.06+3.21*(2*u-1)*(1-v)),y=53.39+5.08*v+.89*(u-.5)*(1-v)
-    return [x,y,depth(x,y)+.45+v*.88+Math.sin(Math.PI*u)*(1-v)]
-   })
-  }
-  bind('Body','贴面')
-  for(const s of sides)line(0x745136,[[s*2.29,18.2,.04],[0,20.24,.46],[-s*2.14,22,.12]])
- },
+ boar,
  hippo({bind,lock,line,oval,patch}){
   // Blunt incisors instead of tapered tusks. Round the four vertical edges.
   const rounded=x=>Math.sign(x)*Math.abs(x)**.52

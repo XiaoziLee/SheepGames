@@ -23,11 +23,48 @@ const ready={
  duck:[.78,.27,.21],
  egg:[1.22,-.14,0,.194,0,.072],
  toad:[-.12,-1.44,.92,0,1.27],
- boar:[.12,-.88,.63,0,.48],
+ boar:[.13,-.56,.45,0,.67,.028],
  rhino:[.16,-.79,.86,0,.46],
  frog:[.37,-.51,.35,0,.61]
 }
 const z=new Vector3(0,0,1),x=new Vector3(1,0,0)
+// Refit both segments to the recorded wrist path. In the boar's bind
+// frame the upper arm and forearm are .308 and .256 units long. The
+// elbow bends out and back, so the arm can pass beside the round belly.
+function boarSwing(upper,fore,side,position,times,glove,shift){
+ const anchor=position.createInterpolant(),shoulder=new Vector3(),palm=new Quaternion()
+ const a=.308,b=.256
+ const arm=new Quaternion(),wrist=new Quaternion(),turn=new Quaternion()
+ const hand=new Vector3(),elbow=new Vector3(),tip=new Vector3()
+ const out=new Vector3(side,0,0),down=new Vector3(0,-1,0)
+ const pole=new Vector3(side,-.42,-1.55)
+ const base=new Quaternion().setFromAxisAngle(x,Math.PI)
+ const rest=new Quaternion().setFromUnitVectors(down,out).multiply(base)
+ for(let i=0;i<upper.length;i+=4){
+  arm.fromArray(upper,i)
+  wrist.fromArray(fore,i).premultiply(arm)
+  hand.set(0,a,0).applyQuaternion(arm).add(tip.set(0,b,0).applyQuaternion(wrist))
+  if(glove)palm.fromArray(glove,i).premultiply(wrist)
+  shoulder.fromArray(anchor.evaluate(times[i/4]))
+  hand.add(shoulder).sub(shift)
+  const rim=.759-1.26*hand.z**2-.75*Math.max(0,hand.y-.04)**2
+  hand.x=side*Math.max(rim,side*hand.x)
+  hand.sub(shoulder)
+  const length=Math.min(a+b-.003,Math.max(a-b+.003,hand.length()))
+  const along=(a*a-b*b+length*length)/(2*length)
+  hand.normalize()
+  elbow.copy(pole).addScaledVector(hand,-pole.dot(hand)).setLength(Math.sqrt(a*a-along*along))
+  elbow.addScaledVector(hand,along)
+  tip.copy(hand).multiplyScalar(length).sub(elbow)
+  arm.setFromUnitVectors(out,elbow.normalize()).multiply(rest)
+  wrist.setFromUnitVectors(down,tip.normalize()).multiply(base)
+  // Running clips contain a counter-rotation at each wrist key. Preserve
+  // its net orientation after replacing the two upstream rotations.
+  if(glove)palm.premultiply(turn.copy(wrist).invert()).normalize().toArray(glove,i)
+  arm.toArray(upper,i)
+  wrist.premultiply(arm.invert()).normalize().toArray(fore,i)
+ }
+}
 export function stylePoses(animations,profile){
  const {key,scale,height}=profile
  if(key==='sun'||key==='dark')return placeArms(animations,key)
@@ -37,9 +74,10 @@ export function stylePoses(animations,profile){
   // During locomotion the egg's round shell extends well beyond its rig.
   // Move both shoulders to the rim while retaining the recorded arm swing.
   const swing=key==='egg'&&/^(Walk|Run|Sprint|Jump|Finish|Start|Bend)$/.test(clip.name)
-  if(!swing&&!/^(Idle|Portrait|Breathe)$/.test(clip.name))continue
+  const stride=key==='boar'&&/^(Walk|Run|Sprint|Jump|Finish|Start|Bend|Victory|Ready)$/.test(clip.name)
+  if(!swing&&!stride&&!/^(Idle|Portrait|Breathe)$/.test(clip.name))continue
   const bendLean=swing&&clip.name==='Bend'
-  const [spread,flex,reach,rise,pitch,width=0]=swing?[0,0,0,.107,0,bendLean?.164:.192]:ready[key]
+  const [spread,flex,reach,rise,pitch,width=0]=stride?[0,0,0,-.018,0,.036]:swing?[0,0,0,.107,0,bendLean?.164:.192]:ready[key]
   for(const side of ['R','L']){
    const arm='Arm'+side,elbow='Elbow'+side,d=side==='R'?1:-1
    const upper=clip.tracks.find(t=>t.name===arm+'.quaternion')
@@ -50,7 +88,8 @@ export function stylePoses(animations,profile){
     return values
    }
    if(rise||width){
-    const offset=track(clip.tracks.find(t=>t.name===arm+'.position'),'Arm','translation')
+    const position=clip.tracks.find(t=>t.name===arm+'.position')
+    const offset=track(position,'Arm','translation')
     const unit=2.39*height/(86*scale)
     // Counter the torso's lateral lean in the bend. The inside
     // shoulder would otherwise detach as the outside palm sank in.
@@ -59,8 +98,14 @@ export function stylePoses(animations,profile){
      offset[i]+=shift
      offset[i+1]+=rise*unit
     }
+    if(stride){
+     const palm=clip.tracks.find(t=>t.name==='Hand'+side+'.quaternion')
+     const glove=/^(Run|Sprint|Start|Bend|Finish)$/.test(clip.name)?track(palm,'Hand','rotation'):null
+     boarSwing(track(upper,'Arm','rotation'),track(fore,'Elbow','rotation'),d,
+      position,upper.times,glove,new Vector3(shift,rise*unit,0))
+    }
    }
-   if(swing)continue
+   if(swing||stride)continue
    // Evaluate the old shoulder at each elbow key so the bend lives in
    // the torso frame even if their two tracks have different key times.
    const sample=upper.createInterpolant()
