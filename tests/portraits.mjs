@@ -104,7 +104,14 @@ for(const actor of portraits){
   assert.equal(p.count,normal.count)
   for(let i=0;i<p.count;i++){
    const bone=names[j.getX(i)]
-   assert(/^(Head|Body|ArmL|ArmR|FootL|FootR|Eyes|Focus|Blink|Smile|Effort|Breath|Cane|Bell)$/.test(bone),name+' joint '+bone)
+   if(key==='ramplayer'&&(bone==='ElbowL'||bone==='ElbowR')){
+    // These wristbands sit just above the hands. A swapped left/right
+    // binding looks normal at rest but jumps across the chest on a jab.
+    const side=bone==='ElbowR'?1:-1
+    const unit=2.39*profile.height/10000/(.86*profile.scale)
+    assert(side*p.getX(i)>18*unit&&side*p.getX(i)<29*unit,'wristband side')
+    assert(p.getY(i)>15*unit&&p.getY(i)<23*unit,'wristband height')
+   }else assert(/^(Head|Body|ArmL|ArmR|FootL|FootR|Eyes|Focus|Blink|Smile|Effort|Breath|Cane|Bell)$/.test(bone),name+' joint '+bone)
    assert.equal(skinWeight.getX(i),1)
    assert(Math.abs(point.fromBufferAttribute(normal,i).length()-1)<.00001,name+' normal')
    assert(point.fromBufferAttribute(p,i).length()<4.8,name+' position')
@@ -134,6 +141,7 @@ for(const actor of portraits){
  if(['frog','toad','rhino','egg'].includes(key))
   for(const bone of ['Eyes','Focus','Blink','Smile','Effort','Breath'])assert(probes.has(bone),key+' '+bone)
  if(key==='frog'||key==='rhino'||key==='suo'||key==='ying')assert(probes.has('ArmR')&&probes.has('ArmL'),key+' sleeves')
+ if(key==='ramplayer')assert(probes.has('ElbowL')&&probes.has('ElbowR'),'both wristbands')
  if(key==='toad')assert(probes.has('FootR')&&probes.has('FootL'))
  if(key==='redwolf')assert(probes.has('Eyes')&&probes.has('Smile'))
  if(key==='strong')assert(probes.has('ArmL')&&probes.has('ArmR'))

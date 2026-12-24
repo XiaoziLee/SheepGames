@@ -14,19 +14,19 @@ const pigments={
  pleasant:{栗棕:0x845a3e,晴空蓝:0x1781bd,鞋面:0x167bb9,铃铛:0xffc250},
  strong:{麦色:0xb98456,眉峰:0x331d15,运动绑带:0x145bc1,栗棕:0x875c40},
  wolf:{烟灰:0x7b797e,南瓜橙:0xf47742,麦黄:0xffda79,炭灰:0x473842,耳内:0x979097},
- mech:{沙杏:0xe7bc93,镜片:0xd9676e,镜下:0xab4645,能量石:0xc73340,棕角:0x795339},
+ mech:{沙杏:0x525560,镜片:0xc0e88b,镜下:0x709453,镜架:0x656970,能量石:0x9ba0aa,棕角:0x795339},
  mei:{'波点蝴蝶结 · 野莓色':0xee789c,糖果粉:0xf7a9bd,樱桃红:0xd64872},
  lazy:{围嘴:0xffcf43,栗棕:0x855c40,眉眼:0x53311e},
  warm:{心袋:0xf9a5c2,糖果粉:0xf787a6,樱桃红:0xd93566,栗棕:0x896041},
  elder:{栗棕:0x885733,黑圆眼镜:0x3b2924},
- swimmer:{碧草绿:0xe8bd49,角质:0xb08a60,泳镜:0xa1c7da,金冠:0xffc432},
+ swimmer:{碧草绿:0xe8bd49,角质:0xb08a60,泳镜:0xc1dae6,深水:0x284b9e,金冠:0xffc432},
  prince:{琥珀黄:0xffc637,角质:0x624339,金冠:0xffce4f},
  princess:{角质:0x755042,金冠:0xffcd69,缎面:0xa381dc},
  xiaodao:{紫檀:0x542a50,胭脂:0xde455e,角质:0x8e6743},
  daoyang:{紫檀:0x37366c,靛蓝:0x36366b,角质:0x91673f},
  coach:{角质:0x885b36,生长纹:0x473027,石榴红:0xb52923,湖蓝:0x50c5eb,鼻头:0x110e14},
- ben:{黑曜石:0x30251f,胭脂:0xb33039},
- huyou:{黑曜石:0x493730,湖蓝:0x2585a2},
+ ben:{黑曜石:0x30251f,胭脂:0xb96176},
+ huyou:{黑曜石:0x493730,湖蓝:0x509044,鼻头:0x18131a},
  blackgoat:{头盔:0x634c2d,靛蓝:0x334752,精钢:0x414851},
  ramchief:{角质:0x82593e,生长纹:0x563928},
  ramplayer:{角质:0x925b3f,生长纹:0x59351e},
@@ -65,10 +65,18 @@ function tint(o,key,height){
  const m=o.material,n=m.name
  const swatch=pigments[key]?.[n]||pigments[key]?.[n.split(/[ ·•]/)[0]]
  if(swatch&&!/拳套|运动 ·|排球 ·|拍线/.test(n)){
-  const mixed=m.color.clone().lerp(new Color(swatch),.72)
+  const mixed=m.color.clone().lerp(new Color(swatch),key==='mech'?1:.72)
   m.color.copy(mixed);m.userData.recolored=true
  }
  const a=o.geometry.attributes.color
+ // This visor carries a second, red tint in the vertex colors. Recover the
+ // original falloff before applying the team color to the glass.
+ if(key==='mech'&&a&&n.startsWith('镜片')){
+  for(let i=0;i<a.count;i++){
+   const shade=Math.min(1,.64+.36*a.getX(i))
+   a.setXYZ(i,shade,shade,shade)
+  }
+ }
  if(!n.includes('杏桃')||!a)return
  // Move the modal color, preserving the painter's local blush and shading.
  const hist=new Map()

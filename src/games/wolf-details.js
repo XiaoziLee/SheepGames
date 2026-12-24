@@ -8,6 +8,18 @@ function buckle({line,bind},color,y,w,h){
  line(color,[[-w,y,.43],[-.7,y,.32],[.6,y,.21]],.73)
 }
 
+// Trace each diagonal from the upper cheek to the opposite brow. Keep
+// the narrow notches on the face when the two eyelids alternate.
+function cheekScar({bind,line},key){
+ bind('Head','贴面')
+ const width=key==='fork'?1.18:1
+ const tone=key==='fork'?0xeab084:0xffbe87
+ line(0x543c3d,[[-12.3,56.28,.06],[-6,59.44,1.54*width],[-.14,63.12,1.69*width],[6.04,69.75,1.29*width],[13.52,78.23,.05]],.38)
+ line(tone,[[-12.21,56.28,.04],[-6,59.44,1.31*width],[-.14,63.12,1.52*width],[6.04,69.75,1.14*width],[13.43,78.14,.03]],.65)
+ for(const [x,y] of [[-6.1,59.45],[-2.7,61.48],[1,64.44],[4.08,67.65],[7.76,71.63],[10.06,74.19]])
+  line(tone,[[x-1.47,y+1.91,.04],[x,y,.85],[x+1.57,y-1.17,.06]],.85)
+}
+
 export const pack={
  redwolf(t){
   const {bind,oval,line,lock,bead,ring}=t
@@ -16,6 +28,8 @@ export const pack={
   bead(0xffb6a4,-.97,87,12.31,.79,.38,.18,.42)
   for(const s of sides){
    // The three lashes belong to the open eye, so they vanish on a blink.
+   bind('Eyes','贴面')
+   line(0x9b3bbb,[[s*4,63.8,.09],[s*7.39,66.52,.89],[s*11.71,67.27,1.12],[s*15.38,65.43,.62],[s*17.2,64.33,.02]],.76)
    bind('Eyes')
    for(let j=0;j<3;j++){
     const x=s*(14.6+j),y=67.12-j*1.33,z=20.34-j*.57
@@ -31,7 +45,7 @@ export const pack={
   bind('Head','贴面')
   oval(ink,19.78,56.32,.86,.91)
   bind('Smile','贴面')
-  line(0xbe1238,[[-4,45.63,.04],[-1,46.29,.68],[.3,46.14,.7],[1.73,46.5,.61],[4.6,45.73,.03]],.92)
+  line(0xbe1238,[[-6.21,46.66,.04],[-3,45.47,.41],[.3,45.14,.65],[3.73,45.55,.49],[6.4,47.08,.04]],.92)
   buckle(t,honey,25,2.85,1.93)
  },
  littlewolf({bind,lock,line,oval}){
@@ -41,6 +55,7 @@ export const pack={
    lock(0xaaa5b3,[[s*12,88,9,3.41],[s*8.55,89.41,14.7,5.42],[s*5,86,18.72,6.29],[s*2.44,82.11,21.82,4.41],[s*.33,77.1,23.5,.29]],.82)
    lock(0x9994a4,[[s*12.62,88.34,11,2.51],[s*13.21,85,14.21,3.4],[s*9.92,81.42,19.72,.32]],.82)
    lock(0xc5bfcc,[[s*3.57,86.21,22.71,.1],[s*5.33,87.6,21.56,1.12],[s*6.36,88.11,20.21,.09]])
+   lock(0xb5aebc,[[s*3,90,15,2.05],[s*6,86,21.08,2.81],[s*4.11,81.14,23.08,1.98],[s*2.72,79.54,23.81,.09]],.55)
    bind('Body','贴面')
    for(let i=0;i<3;i++){
     const x=s*(1.24+i*2.09)
@@ -79,7 +94,9 @@ export const pack={
   lock(slate,[[-13,86,10,3.8],[-6,91,17,5.8],[2,90,17,5.28],[5,85.7,20,4.6],[1.62,81.2,24,3.8],[-3.8,81,24,2.79],[-4.61,84.1,23,1.36],[-2.14,85.33,22,.14]],.79)
   for(const s of sides){
    bind('Head')
-   lock(0x827f87,[[s*22,71,7,3.77],[s*26.63,62,10,4.6],[s*30.6,59,9.52,3.14],[s*34.1,61.64,6,1.94],[s*34,65,2.78,.17]],.7)
+   lock(0x827f87,[[s*22,71,7,3.77],[s*29.23,62,12,5.1],[s*33.6,59,11.52,3.84],[s*37.1,61.64,10,2.18],[s*37,66,8.78,.17]],.7)
+   lock(0x807d84,[[s*22.1,61.49,13.81,4.76],[s*27.61,55.12,14.72,3.86],[s*34.27,54.91,11.42,2.46],[s*38.22,58.11,9.38,.08]],.74)
+   lock(0x77747a,[[s*21,59,12,3.79],[s*23.3,52.79,12.23,3.44],[s*27.43,49.26,10.31,2.09],[s*32.14,51.41,6.35,.05]],.63)
    bind('Body','贴面')
    line(0xe2ab70,[[s*15.39,38.7,.11],[s*10.75,37.51,2.56],[s*7.36,34.22,2.11],[s*4.07,29.13,.09]],.51)
    line(0x583427,[[s*8,24,.12],[s*11,23.7,.51],[s*14,24,.07]],.37)
@@ -93,6 +110,11 @@ export const pack={
   }
   for(const s of sides){
    bind('Head','贴面')
+   line(0x302832,[[s*6.43,61.18,.04],[s*9.36,56.11,.37],[s*14.43,53.58,.26],[s*17.47,53.15,.07]],1.02)
+   for(let i=0;i<4;i++){
+    const x=s*(8.81+i*1.94),y=58.84-i*1.66+i*i*.17
+    line(0x291f2c,[[x-.44*s,y-.97,.06],[x,y,.25],[x+.61*s,y+1.03,.04]],1.24)
+   }
    for(let i=0;i<3;i++){
     const x=s*(10.1+i*1.73),y=52+i*.62
     line(0x38333c,[[x-.34*s,y-.61,.06],[x,y,.18],[x+.6*s,y+1.02,.06]],.68)
@@ -104,12 +126,14 @@ export const pack={
   }
  },
  boxwolf({bind,lock,line,ring,bead}){
-  ring(0xe29c21,23.24,87.23,.94,2.48,2.89,.58)
+  ring(0xffc42c,23.24,87.23,1.41,2.87,3.29,.76)
   bead(0xffedab,21.45,89.4,1.41,.75,.37,.21,.79)
   for(const s of sides){
    bind('Head')
    lock(ink,[[s*.54,57.17,22.08,.33],[s*5.96,56.36,22.12,1.46],[s*9.71,54.8,20,1.08],[s*13.4,51.76,16,.13]],.79)
    bind('Head','贴面')
+   line(0x201721,[[s*.5,56.31,.16],[s*4.51,55.86,1.51],[s*9.12,54.62,1.64],[s*12.47,53.17,.13]],.88)
+   for(let j=0;j<3;j++)line(0x786871,[[s*(2.86+j*1.21),56.83-.28*j,.1],[s*(3.17+j*1.21),55.17-.26*j,.19]],1.21)
    line(0x543e3d,[[s*9,63,.13],[s*13,62.79,.47],[s*17.14,64.7,.04]])
    bind('Body','贴面')
    line(0xb9afb3,[[s*.47,30,.09],[s*5.38,31,.47],[s*12,35.7,.06]])
@@ -118,7 +142,7 @@ export const pack={
  whitewolf(t){
   const {bind,line}=t
   bind('Head','贴面')
-  line(0xfffaf1,[[-16.96,77.15,.09],[-14.5,76.51,1.74],[-11.78,74.75,1.42],[-9.81,73.66,.08]],.56)
+  line(0xfffef1,[[-16.96,77.15,.09],[-14.5,76.51,1.74],[-11.78,74.75,1.42],[-9.81,73.66,.08]],.56)
   bind('Body','贴面')
   for(const s of sides)for(const y of [26.68,31.12,35.55])
    line(0x625967,[[s*1.46,y-.72,.08],[s*4.35,y-1.18,.61],[s*8.74,y+.54,.32],[s*9.18,y+1.18,.09]],.51)
@@ -128,7 +152,7 @@ export const pack={
   // A rounded turned-back lip with a scalloped opening. Both the lining
   // and the moon embroidery use the same dome as the exterior fabric.
   const hood=(x,v)=>{
-   const f=x/27,a=Math.abs(f),bottom=69.73+2.43*Math.sin(f*Math.PI*1.52)**2-12.3*a**4
+   const f=x/27,a=Math.abs(f),bottom=71.51+2.43*Math.sin(f*Math.PI*1.52)**2-12.3*a**4
    return [x,bottom+(97-13*f*f-bottom)*v,28.4-13.8*f*f-10.81*v*v]
   }
   patch(0x663765,54,19,(u,v)=>hood(54*u-27,v))
@@ -145,7 +169,7 @@ export const pack={
    const [a,y,z]=hood(x,t)
    return [a,y,z+1.21,w]
   }
-  lock(cream,Array.from({length:13},(_,i)=>{
+  lock(0xfff5f0,Array.from({length:13},(_,i)=>{
    const f=(i-6)/6
    return moon(f*13.83,.512+.28*f*f,1.04-.34*f*f)
   }))
@@ -164,16 +188,22 @@ export const pack={
   }
  },
  knives(t){
-  const {bind,lock,oval}=t
+  const {bind,lock,oval,line}=t
+  cheekScar(t,'knives')
   for(const s of sides){
    bind('Head')
    lock(0x59555a,[[s*19.81,62,10,3.22],[s*26,59,10,3.36],[s*31,55,5,.1]],.74)
    bind('Body','贴面')
+   // The crossed red vest sits behind the studded belt.
+   line(0x9d1d39,[[s*8.02,37.27,1.67],[s*8.47,33.22,3.23],[s*8.74,28.26,3.41],[s*8.07,23.91,2.27]],.71)
+   line(0xb2213c,[[s*7.98,37.65,1.43],[s*6.12,33.03,3.54],[s*3.66,29.95,3.67],[s*.21,25.68,2.02]],.86)
    for(const x of [7.5,12.4])oval(0xc9ccd5,s*x,20.92,.97,1.04,0,.63)
   }
   buckle(t,0x9396a2,20.77,3.64,2.02)
  },
- fork({bind,lock,ring,bead,line}){
+ fork(t){
+  const {bind,lock,ring,bead,line}=t
+  cheekScar(t,'fork')
   bind('Head','贴面')
   line(0x252338,[[-20.33,67.06,.1],[-19,61.74,.51],[-14.3,56.63,.61],[-9.11,56.84,.48],[-6.73,59.23,.08]],.36)
   bind('Body')

@@ -3,13 +3,13 @@
 // The following five factors shape the crown, cheeks, lower jaw, depth and
 // space between the eyes. Then come gaze lift, waist, shoulders and face tint.
 export const proportions={
- pleasant: [62,41, 1.01,1.015,.956,.975,1.048,-.85,.96,1.03,0xffd6b7],
- strong:   [64,42, 1.04,1.055,1.02,.96,1.09,-1.32,.976,1.096,0xbb895d],
+ pleasant: [62,41, 1.01,1.015,.956,.975,1.079,-.85,.96,1.03,0xffd6b7],
+ strong:   [64,42, 1.01,1.014,1.004,.96,1.044,-1.32,.976,1.096,0xbb895d],
  wolf:     [65,39, .962,1.024,.967,.986,1.035,-2.85,.95,1.034,0x7e7c80],
  mech:     [59,40, .97,.933,.955,.962,.948,-1.15,1.01,1.068,0xeab68f],
  mei:      [54,35, 1.064,1.018,.933,.966,1.056,-.42,.918,.971,0xffc9b6],
- lazy:     [61,30, .948,1.071,1.09,1.018,1.081,-1.06,1.065,1.02,0xffd7b4],
- warm:     [65,40, .992,1.045,1.067,.968,1.122,-3.75,1.1,1.061,0xffd2b3],
+ lazy:     [61,30, .979,1.015,1.039,1.018,1.034,-1.06,1.065,1.02,0xffd7b4],
+ warm:     [65,40, .976,.986,.986,.968,1.065,-3.75,1.1,1.061,0xffd2b3],
  elder:    [64,37, .967,.94,.914,.948,1.065,-2.39,.984,.928,0xfbc99f],
 
  swimmer:  [55,36, 1.058,1.076,.888,.949,1.038,-1.17,.936,1.071,0xffd2ae],
@@ -24,11 +24,11 @@ export const proportions={
  ramchief: [60,39, .942,.98,.962,.961,1.075,-1.47,1.022,1.046,0xe3a679],
  ramplayer:[61,41, .978,1.041,1.027,.992,1.08,-1.96,.972,1.084,0xd6a06f],
  mechlead: [61,40, .91,.937,.939,.95,.951,-1.26,.952,.984,0xffd4b9],
- flower:   [61,39, 1.048,1.031,.938,.953,1.101,-2.64,.904,.955,0xfbc3ac],
- angel:    [58,37, 1.06,1.009,.912,.941,.962,-1.11,.942,.991,0xffd1ae],
- plane:    [56,37, .926,.943,.931,.963,.959,-2.38,.941,.98,0xffd0aa],
- slim:     [59,40, .924,.904,.89,.937,.935,-1.12,.86,.926,0xffdcb9],
- dadi:     [61,39, .96,1.06,1.035,.96,1.057,-1.88,.971,.992,0xffddbc],
+ flower:   [61,39, 1.071,1.057,.986,.96,1.068,-1.86,.904,.955,0xfbc3ac],
+ angel:    [58,37, 1.051,1.025,.982,.941,1.034,-1.31,.942,.991,0xffd1ae],
+ plane:    [56,37, .949,1.024,.965,.969,1.053,-1.38,.941,.98,0xffd0aa],
+ slim:     [59,40, .965,.975,.907,.947,.987,-1.12,.86,.926,0xffdcb9],
+ dadi:     [61,39, 1.015,1.079,1.014,.973,1.078,-1.23,.971,.992,0xffddbc],
  suo:      [62,40, .97,.959,.983,.961,.976,-1.14,1.028,1.013,0xffd9c1],
  ying:     [62,39, .962,.994,1.036,.96,.978,-1.83,1.004,1.015,0xecba94],
 
@@ -43,19 +43,20 @@ export const proportions={
  knives:   [64,43, .958,1.043,1.031,.993,1.104,-2.07,.982,1.11,0x7b777a],
  fork:     [64,43, 1.036,.961,.886,.958,1.025,-1.55,.934,1.038,0x79767b],
 
- elephant: [73,48, 1.064,1.081,1.072,.991,1.08,-1.79,1.046,1.097,0xae8756],
- duck:     [77,47, .951,1.055,.975,.951,1.074,-2.12,.946,.993,0xffe6d4],
- rabbit:   [64,34, .936,1.022,.929,.993,1.031,-1.13,.942,1.04,0xbec4d0],
+ elephant: [73,48, 1.06,1.094,1.081,.991,1.045,-1.59,1.046,1.097,0x9a7958],
+ duck:     [77,47, .975,1.068,.977,.972,1.029,-1.42,.946,.993,0xfff5c1],
+ rabbit:   [64,34, .946,1.006,.969,.993,1.029,-.85,.956,1.04,0xf4f3ee],
  egg:      [63,21, .886,1.103,1.162,.904,1.067,-2.61,.884,.968,0xfffef5],
  toad:     [78,44, .945,.931,1.033,.965,1.032,-2.68,1.229,1.146,0xa69959],
- tiger:    [74,50, 1.032,1.097,.952,1.028,1.116,-2.12,.929,1.112,0xffcc4b],
- bull:     [74,49, 1.097,.985,1.072,1.033,1.053,-1.4,.953,1.132,0x514f50],
+ tiger:    [74,50, 1.033,1.058,1.012,1.032,1.061,-1.65,.934,1.142,0xffcb45],
+ bull:     [74,49, 1.032,.952,.976,1.026,1.056,-1.17,.96,1.163,0x575659],
  boar:     [71,43, .801,1.005,.911,1.008,1.046,-2.06,1.36,1.17,0xa36d3d],
- hippo:    [79,54, 1.023,1.067,1.119,.986,1.08,-2.28,1.096,1.059,0xb2bfc0],
+ hippo:    [79,54, 1.019,1.074,1.097,1.007,1.05,-1.87,1.096,1.059,0xb2bfc0],
  rhino:    [79,54, .971,1.037,1.068,1.012,.934,-1.66,1.044,1.096,0xcccace],
  frog:     [74,43, .873,.89,.963,.955,.974,-1.61,1.08,1.02,0xbfe6df]
 }
 
+const pointedEars=new Set(['night','uncle','knives','fork','boxwolf','whitewolf','redwolf','wolf'])
 const {abs,min,max,sign,sin,PI}=Math
 const ramp=t=>{const s=min(1,max(0,t));return s*s*(3-2*s)}
 const mix=(a,b,u)=>a+(b-a)*u
@@ -92,6 +93,7 @@ export function portrait(key,h,name){
    return
   }
   if(bone==='Body'){
+   // Preserve the belt's position relative to the hips.
    const belt=ramp((y-7)/10)*(1-ramp((y-39)/14))
    const width=mix(waist,chest,ramp((y-19)/19))
    out[k]=X*mix(1,width,belt);out[k+1]=Y;out[k+2]=Z*mix(1,.4+.6*width,belt)
@@ -109,50 +111,86 @@ export function portrait(key,h,name){
   const mask=front*(1-edge*.74)*hill((y-eye+4)/27)
   if(key!=='egg')dy+=mask*(1.82-.79*lift)
   if(nose&&bone==='Head')w*=noseScale
+  if(pointedEars.has(key)){
+   // Keep both layers of each ear together as the tip leans outwards.
+   const tip=ramp((y-78)/18)*ramp((r-11)/10)
+   sx+=sign(x)*3.18*tip
+   dy+=2.21*tip
+  }
   switch(key){
    case 'pleasant':
     // The long, swept forelock falls to one side of the bell.
     sx+=.74*fringe*hill(x/15);dy+=1.66*fringe*hill((x+5)/11)
     w+=.06*high+.049*low
     dz+=1.55*fringe;dy+=3.1*edge*hair
-    if(horn)dy+=3.4*edge;break
+    if(horn){w*=1+.17*high;dy+=7.4*edge;dz+=4.4}
+    if(nose&&bone==='Head')sx-=1.65
+    break
    case 'strong':
-    dy+=.85*face*hill(r/14)-1.59*edge*hair;dz+=1.46*muzzle;w+=.06*low;break
+    dy+=.85*face*hill(r/14)-1.59*edge*hair;dz+=1.46*muzzle
+    if(horn){w*=1+.24*high;dy+=8.2*edge;dz+=4}
+    if(name.startsWith('眉峰'))dy+=2.23
+    if(nose&&bone==='Head')dy-=.86
+    break
    case 'wolf':
-    w+=.076*low
+    w+=.022*low+.063*edge*face
+    if(nose&&bone==='Head'){sx-=4.13;dy-=1.57}
+    if(/耳廓|耳内/.test(name))w*=1.13
     sx-=2.78*hair*(1-edge);dy+=.117*x*hair*(1-edge)
     dz+=1.47*muzzle;dy-=1.44*edge*hill((y-54)/17);break
    case 'mech':
-    w+=.091*edge*hair;dz+=1.21*hill((y-61)/16)*front;break
+    w+=.091*edge*hair;dz+=1.21*hill((y-61)/16)*front
+    if((horn||name.startsWith('角纹'))&&y>70){dy+=3.26*edge;w*=.97}
+    break
    case 'mei':
-    w+=.074*low+.051*face
+    w+=.056*low+.051*face
+    if(name.startsWith('波点'))sx+=1.27*sign(x)
     dy+=2.06*edge*hair;w+=.049*edge*hair
     dy-=1.58*fringe*hill(x/12);dz+=1.12*fringe;break
    case 'lazy':
     sx+=3.45*hair*hill(x/20);dy-=1.8*fringe*hill(x/14)
-    dz+=1.86*hair*front;w+=.064*low+.093*edge;break
+    dz+=1.86*hair*front;w+=.036*low+.055*edge
+    if(horn){w*=1.21;dy+=6.75;dz+=3.4}
+    break
    case 'warm':
-    w+=.042*edge*hill((y-56)/22);dy-=1.65*muzzle;break
+    if(horn){w*=1.38;dy+=3.5;dz+=2.4}
+    dy-=1.65*muzzle;break
    case 'elder':
-    dz+=1.34*face;w+=.094*low+.082*high;break
+    dz+=1.34*face;w+=.038*low+.052*high
+    if(horn){w*=1.28;dy+=6;dz+=3.35}
+    if(/黑圆眼镜|镜片/.test(name)){
+     sx+=.88*sign(x)*ramp(r/5);dy-=1.46;dz+=.96*front
+    }
+    break
    case 'swimmer':
     w+=.054*fringe+.146*low;dy+=.93*fringe
-    dz+=1.03*fringe;dy-=1.41*low*front;break
+    dz+=1.03*fringe;dy-=1.41*low*front
+    if(horn&&y>68){w+=.13*ramp((y-72)/24);dz+=2.1}
+    w-=.148*low;dy-=.71*muzzle
+    if(/泳镜|金冠/.test(name)&&bone==='Head')dy-=.86
+    break
    case 'prince':
-    dy+=fringe*(.167*x-2.55)*hill(x/21);sx-=1.7*fringe
+    dy+=fringe*(.133*x-1.36)*hill(x/21);sx-=1.7*fringe
     w+=.125*hair*edge+.087*low;dz+=1.39*fringe
-    if(horn){w*=1-.21*ramp((y-76)/20);dy+=4*edge*hair}
+    if(horn){w*=1+.07*ramp((y-76)/20);dy+=3*edge*hair;dz+=2.12}
+    if(nose&&bone==='Head')w*=1.28
     break
    case 'princess':
     dy+=2.12*fringe*hill(x/10)-2.42*edge*hill((y-51)/16)
     w+=.111*hair*edge+.082*low;dz+=1.33*fringe
-    if(horn)dy+=3.72*edge*hair
+    if(horn){dy+=4.72*edge*hair;w*=1.08;dz+=1.67}
     if(/金冠/.test(name))dy-=1.4*high
     break
    case 'xiaodao':
-    sx-=2.56*hair*hill(x/16);dy-=1.43*edge*face;dz+=1.42*face;w+=.09*high;break
+    sx-=1.51*hair*hill(x/16);dy-=1.43*edge*face;dz+=1.42*face;w+=.09*high
+    if(horn){w*=1.11;dy+=4.4}
+    if(nose&&bone==='Head')dy+=.66
+    break
    case 'daoyang':
-    w+=.085*edge*hill((y-48)/15);dy-=1.3*low;dz+=1.79*muzzle;break
+    w+=.065*edge*hill((y-48)/15);dy-=1.3*low;dz+=1.79*muzzle
+    if(horn){w*=1.17;dy+=3.39}
+    if(nose&&bone==='Head'){dy+=.4;dz+=1.92}
+    break
    case 'coach':
     // Keep the cheek plane tall. The mouth sits below the two separated curls.
     dy+=1.08*hill((y-46)/10)*edge+1.31*fringe
@@ -162,32 +200,65 @@ export function portrait(key,h,name){
     if(horn)w*=1-.093*ramp((y-77)/18)
     break
    case 'ben':
-    dy-=2.35*fringe*(.7+.3*sin(x*.73));w+=.101*edge*high+.22*low;break
+    dy-=1.16*fringe*(.7+.3*sin(x*.73));w+=.086*edge*high+.207*low
+    // The horn's ivory bands share the fleece material. Move the whole
+    // section together so none of the rings lag behind in a side view.
+    w+=.23*ramp((y-78)/20)*ramp((r-9)/11)
+    dz+=2.67*ramp((y-76)/17)*ramp((r-9)/10)
+    if(nose&&bone==='Head')dy-=1.76
+    break
    case 'huyou':
-    dy-=2.02*low+1.51*fringe;dz+=1.71*fringe;w+=.12*edge;break
+    dy-=1.29*low;dz+=1.71*fringe;w+=.114*edge
+    // Part the fringe only at the bridge. Keep the two beard ties low.
+    if(fleece&&z>12)dy+=4.81*hill(x/17)*hill((y-58)/11)
+    if(nose&&bone==='Head'){dz+=4.65;dy+=1.23}
+    w*=1+.13*ramp((y-78)/14)*ramp((r-8)/10)
+    break
    case 'blackgoat':
-    // Bring all three eye poses through the same openings in the visor.
+    // Fit the brow strip and the raised rivets to the wooden visor.
     if(helmet||name.includes('贴面')){w*=1.042;dz+=1.17*front}
     if(name.startsWith('杏桃')){const t=ramp((y-59)/6);w*=1-.19*t;dz-=3*t*front}
-    dy+=1.86*face;dz+=1.54*low*front;w+=.041*low;break
+    dy+=1.86*face;dz+=1.54*low*front;w+=.077*low
+    if(nose&&bone==='Head')dy-=1.72
+    break
    case 'ramchief':
-    w-=.119*edge*high;dz+=3.61*edge*front;dy+=1.66*edge*hair;break
+    w-=.071*edge*high;dz+=2.61*edge*front;dy+=1.66*edge*hair
+    if(horn){w+=.029;dy+=1.22;dz+=1.73;dz-=6*hill((r-17)/7)*hill((y-70)/12)}
+    break
    case 'ramplayer':
-    dy-=2.2*edge*hair+1.82*fringe;dz+=5.45*edge*front;break
+    dy-=1.03*edge*hair+1.32*fringe;dz+=3.14*edge*front
+    if(horn){w+=.054;dz+=2.53;dz-=8*hill((r-16)/8)*hill((y-71)/13)}
+    // Bend the outer coil back towards its root, including the grooves.
+    sx-=sign(x)*.31*max(0,r-22)
+    break
    case 'mechlead':
     w-=.058*edge*hair;dz+=1.46*face;dy+=.87*fringe
     if(fleece)dy+=1.4*high*front
+    if(horn){w*=1.027;dy+=4.58;dz+=2.9}
     break
    case 'flower':
-    dy+=1.72*edge*hair-1.61*edge*low;dz+=.94*fringe;break
+    dy+=1.13*edge*hair-2.02*edge*low;dz+=1.66*fringe
+    if(fleece)w+=.055*edge
+    break
    case 'angel':
-    w+=.085*edge*hair;dy-=1.72*low*front;break
+    w+=.064*edge*hair;dy-=1.25*low*front
+    if(horn){w*=.92;dy+=1.8}
+    break
    case 'plane':
-    sx-=1.4*hair;dy-=1.94*fringe;dz+=1.47*fringe;break
+    sx-=1.96*hair;dy-=1.41*fringe;dz+=1.72*fringe
+    if(horn){w*=1.054;dy+=1.23}
+    if(fleece)dy-=1.36*edge*front
+    break
    case 'slim':
-    dy+=1.52*hair*edge;dz-=1.29*edge*face;break
+    dy+=1.11*hair*edge;dz-=.95*edge*face
+    if(y>77){sx-=2.57*hair;dy+=x*.105*hair}
+    if(horn)w*=.972
+    break
    case 'dadi':
-    sx-=1.98*fringe;dy-=1.74*fringe*hill((x+9)/14);break
+    sx-=1.68*fringe;dy-=1.93*fringe*hill((x+9)/14)
+    if(horn){w*=1.137;dy-=2.18*edge;dz+=1.22}
+    if(fleece)w+=.036*edge
+    break
    case 'suo':
     if(fleece)w*=1+.05*edge*hill((y-64)/23)
     if(name.startsWith('杏桃'))w*=1-.175*ramp((r-21)/11)
@@ -200,9 +271,9 @@ export function portrait(key,h,name){
     if(name.startsWith('杏桃'))w*=1-.22*ramp((r-24)/10)
     break
    case 'redwolf':
-    w+=.111*edge;dy+=1.77*edge*face;dz+=2.08*muzzle;break
+    w+=.129*edge-.063*low;dy+=1.52*edge*face;dz+=2.08*muzzle;break
    case 'littlewolf':
-    dy-=3.54*edge*hair+.87*muzzle;sx-=1.91*fringe;dz+=1.29*face;w+=.086*low;break
+    dy-=5.41*edge*hair+.87*muzzle;sx-=1.33*fringe;dz+=1.29*face;w+=.064*low;break
    case 'banana':
     dy-=5.88*edge*hair;w+=.17*low+.074*edge*face;dz+=1.22*muzzle
     if(fleece||name.startsWith('侧毛')||name==='内耳'){
@@ -213,32 +284,35 @@ export function portrait(key,h,name){
     if(name.startsWith('眼神光'))sx+=5.42
     break
    case 'night':
-    dy+=1.99*edge*face;dz+=1.68*fringe;sx-=1.46*fringe;w+=.079*low;break
+    dy+=1.99*edge*face;dz+=1.68*fringe;sx-=1.46*fringe;w-=.049*low;dy-=2.86*edge*hill((y-58)/11);break
    case 'uncle':
-    dy-=1.78*edge*hair;w+=.088*low;dz+=1.25*muzzle;break
+    dy-=1.18*edge*hair;w+=.061*low;dz+=1.13*muzzle;break
    case 'boxwolf':
-    w-=.048*edge*high;dy+=1.29*face*hill(x/13);dz+=2.05*muzzle;break
+    w+=.042*edge*high;dy+=.71*face*hill(x/13);dz+=2.05*muzzle;break
    case 'whitewolf':
-    dy+=2.19*edge*hair+1.03*face*sign(x)*ramp(r/15);dz+=1.86*muzzle;break
+    dy+=2.54*edge*hair+1.03*face*sign(x)*ramp(r/15);dz+=1.86*muzzle;w-=.039*low;break
    case 'wizard':
-    dy-=1.87*fringe;dz+=1.42*fringe;w+=.032*edge*low;break
+    dy-=.42*fringe;dz+=1.41*fringe;w+=.085*edge*low
+    if(bone==='Eyes')dz+=1.24*front
+    break
    case 'knives':
-    dy+=2.27*edge*hill((y-59)/12);w+=.041*edge*high;break
+    dy+=1.53*edge*hill((y-59)/12);w+=.098*edge*high-.038*low;break
    case 'fork':
-    dy-=1.94*edge*hill((y-59)/14);sx+=1.14*hair;dz+=.95*muzzle;break
+    dy-=2.01*edge*hill((y-59)/14);sx+=1.14*hair;dz+=.95*muzzle;w+=.071*edge;break
    case 'elephant':
     // Keep the outer ear inside the lane when leaning through a turn.
-    w-=.082*ramp((r-22)/18)
-    dy+=edge*ramp((r-25)/11)*2.84*sin((y-71)*.16)
+    sx-=sign(x)*.29*max(0,r-24)
+    dy+=edge*ramp((r-25)/11)*3.72*sin((y-71)*.16)
+    if(name.startsWith('暖杏'))sx+=1.84*low*front
     if(name.startsWith('白瓷')){dy+=(55-y)*.48;dz-=(z-21)*.31;w*=.962}
     dy+=1.77*edge*hill((y-76)/17);sx-=2.83*low*ramp((z-20)/9);dz+=1.21*low;break
    case 'duck':
-    sx-=2.15*fringe;dy-=1.83*low;w+=.072*muzzle;dz+=1.36*muzzle
-    if(/王冠|琥珀黄/.test(name)){w*=1.043;dy+=(y-60)*.33;dz-=.13*(z-21)}
+    sx-=1.42*fringe;dy-=1.31*low;w+=.13*muzzle;dz+=1.45*muzzle
+    if(/王冠|琥珀黄/.test(name)){w*=1.114;dy-=(y-60)*.09;dy+=1.94*ramp(r/14);dz-=.11*(z-21)}
     break
    case 'rabbit':
     sx+=sign(x)*ramp(r/6)*2.87*hair;dy-=1.52*edge*face
-    w+=.1*low
+    w+=.129*low;dz+=1.03*muzzle
     if(bone==='Eyes'||bone==='Focus'||bone==='Blink')dz+=2.66*front
     break
    case 'egg':{
@@ -254,11 +328,14 @@ export function portrait(key,h,name){
     break
    case 'tiger':
     dy+=2.04*edge*face;w+=.054*edge*low;dz+=1.35*muzzle
-    if(fleece&&z>14){w+=.1*muzzle;dy+=.18*(y-58)*muzzle}
+    if(fleece&&z>14){w+=.14*muzzle;dy+=.12*(y-58)*muzzle-.76;dz+=.49*front}
     break
    case 'bull':
-    w+=.019*edge*high;dy+=2.05*edge*hair;dz+=1.98*muzzle
-    if(name.startsWith('铃铛')){w*=.81;dy+=(61-y)*.19}
+    w+=.029*edge*high;dy+=1.45*edge*hair;dz+=1.79*muzzle
+    if(horn){w*=1.013;dy-=1.51*edge;dz+=1.46*edge}
+    // Both the pinna and the dark inset sit below the horn.
+    if(name.startsWith('暖杏')||(name.startsWith('吻部')&&y>80)){dy-=17.43;dz+=2.03;w*=1.1}
+    if(name.startsWith('铃铛')){w*=.869;dy+=(61-y)*.13-1.03;dz+=1.25}
     break
    case 'boar':
     // Narrow the crown, broaden the lower cheeks and let the chin drop
@@ -269,8 +346,10 @@ export function portrait(key,h,name){
     dz+=2.13*hill((y-57)/14)*front+6.1*ramp((62-y)/18)
     break
    case 'hippo':
-    w+=.098*muzzle;dy-=2.03*low;dz+=2.49*muzzle
-    if(name.startsWith('吻部'))dy+=.17*(y-69)*hill((y-66)/14)
+    w+=.062*muzzle;dy-=1.63*low;dz+=2.54*muzzle
+    if(name.startsWith('吻部'))dy-=.13*(y-69)*hill((y-66)/14)
+    if(name.startsWith('眉睫')){w*=.78;dy-=1.19;dz+=1.36}
+    if(name.startsWith('暖杏')){w+=.096*edge;dy-=2.76*edge}
     break
    case 'rhino':
     // Narrow the temples and retain a broad, uninterrupted lower jaw.

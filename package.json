@@ -1,6 +1,6 @@
 {
   "name": "sheep-games",
-  "version": "1.7.3",
+  "version": "1.7.4",
   "private": true,
   "type": "module",
   "description": "羊羊运动会 · A local multiplayer 3D sports game with 50 athletes and eight events.",

@@ -43,27 +43,38 @@ function sunny(w){
  const {oval,strip}=w,ink=0x562e1b
  const eyes='蛋壳 · 眉睫',blush='蛋壳 · 颊红'
  for(const s of [-1,1]){
-  // Low, almost straight chocolate lids and a much thinner, separate brow.
+  // Round open eyes have their own joint. Neither the pupils nor the
+  // whites should show behind the two alternate lid poses.
+  const cx=s*.186
+  oval(eyes,'Eyes',0x251623,cx,2.108,.137,.101,0,.022)
+  oval(eyes,'Eyes',0xfffefa,cx,2.108,.126,.091,0,.03)
+  oval(eyes,'Eyes',0x1c121e,cx-.003,2.067,.026,.027,0,.038)
+  oval(eyes,'Eyes',0xfffdf6,cx-.01,2.078,.006,.006,0,.044)
   for(const bone of ['Eyes','Blink','Focus']){
    const focus=bone==='Focus',blink=bone==='Blink'
-   strip(eyes,bone,ink,.029,(u,v)=>{
+   if(blink||focus)strip(eyes,bone,ink,.029,(u,v)=>{
     const t=2*u-1,edge=sqrt(sq(t))
-    const y=2.101+(focus?.057*t+.028:blink?-.022:.003)+.007*(1-t*t)
+    const y=2.101+(focus?.057*t+.028:-.022)+.007*(1-t*t)
     return [s*(.178+.122*t),y+(v-.5)*(blink?.027:.076)*edge]
    })
    strip(eyes,bone,ink,.025,(u,v)=>{
     const t=2*u-1
-    return [s*(.11+.063*t),2.242+.011*t+.017*t*t+(focus?.021*t:0)+.016*(v-.5)*sq(t)]
+    if(bone==='Eyes')return [s*(.181+.064*t),2.24+.089*(1-abs(t))+.026*(v-.5)*sq(t)]
+    return [s*(.129+.073*t),2.242+.011*t+.017*t*t+(focus?.021*t:0)+.016*(v-.5)*sq(t)]
    })
   }
+  oval('蛋壳 · 领结','Head',0x5a1628,s*.166,1.421,.158,.11,.17*s,.017)
+  oval('蛋壳 · 领结','Head',0xa20d32,s*.166,1.422,.146,.1,.17*s,.026)
   oval(blush,'Head',0xffcca6,s*.344,2.008,.091,.047,s*.062,.012)
   oval(blush,'Head',0xffae89,s*.344,2.008,.076,.038,s*.062,.017)
  }
+ oval('蛋壳 · 领结','Head',0x710c28,0,1.417,.074,.057,0,.033)
+ oval('蛋壳 · 领结','Head',0xbd1b3b,-.006,1.424,.056,.043,0,.039)
  // A laugh with a long peach tongue. The upper lip has a small central peak.
  strip(mouth,'Smile',0x1b0b0d,.026,(u,v)=>{
   const t=2*u-1
-  const top=2.014-.027*abs(sin(PI*t))-.013*t*t
-  return [.165*t,top-.356*(1-v)*sqrt(sq(t))]
+  const top=1.974-.016*abs(sin(PI*t))+.018*t*t
+  return [.189*t,top-.389*(1-v)*sqrt(sq(t))]
  },36,13)
  for(const rim of [true,false]){
   strip(mouth,'Smile',rim?0x874722:0xffb28d,rim?.033:.04,(u,v)=>{
@@ -82,54 +93,62 @@ function glasses({patch,strip}){
  const cy=1.516,ink=0x21192b
  const plane=(x,y)=>.666-.34*x*x-.292*(y-cy)
  for(const s of [-1,1]){
-  const cx=s*.154
+  const cx=s*.154,tilt=x=>.219*s*(x-cx)
   // Opaque porcelain lenses, tiny rolled frames, two separate silver spirals.
   patch(lens,'Head',0xfbfbff,42,8,(u,v)=>{
-   const dx=.118*v*cos(tau*u),dy=.112*v*sin(tau*u),x=cx+dx,y=cy+dy
+   const dx=.118*v*cos(tau*u),dy=.091*v*sin(tau*u),x=cx+dx,y=cy+dy+tilt(x)
    return [x,y,plane(x,y)+.012*(1-v*v),v>.82?0xe3e1ed:0xfffefd]
   })
   patch(wire,'Head',ink,48,8,(u,v)=>{
-   const r=.01*cos(tau*v),x=cx+(.119+r)*cos(tau*u),y=cy+(.113+r)*sin(tau*u)
+   const r=.01*cos(tau*v),x=cx+(.119+r)*cos(tau*u),y=cy+(.092+r)*sin(tau*u)+tilt(x)
    return [x,y,plane(x,y)+.011*sin(tau*v)]
   })
   patch(curl,'Head',0x888696,92,3,(u,v)=>{
    const a=4.64*PI*u+.12,r=.008+.094*u+(v-.5)*(.012+.004*u)
-   const x=cx+s*r*cos(a),y=cy+r*sin(a)
+   const x=cx+s*r*cos(a),y=cy+.81*r*sin(a)+tilt(x)
    return [x,y,plane(x,y)+.017-.012*(r/.118)**2]
   })
   // The side pieces curve back around the temples rather than floating
   // beside the face in profile.
   patch(wire,'Head',ink,26,4,(u,v)=>{
-   const x=s*(.273+.343*sin(1.57*u)),y=cy+.018*u+.018*(v-.5)
+   const x=s*(.273+.343*sin(1.57*u)),y=cy+.026-.019*u+.018*(v-.5)
    return [x,y,mix(.641,.087,u**1.54)]
   })
   for(const bone of ['Eyes','Focus','Blink']){
    strip(brow,bone,0xa6a3a4,.034,(u,v)=>{
     const k=bone==='Focus'?.048:bone==='Blink'?-.027:0
     const t=u*u,h=(v-.5)*(.102*(1-u)**.61+.009)
-    return [s*(.064+.168*u+.016*t-h*.69),1.616+.074*u+.098*t+k*(u-.38)+h*.72]
+    return [s*(.064+.168*u+.016*t-h*.69),1.611+.072*u+.098*t+.017*sin(3*PI*u)+k*(u-.38)+h*.72]
    },20,4)
   }
  }
  patch(wire,'Head',ink,12,3,(u,v)=>{
-  const x=(u-.5)*.068,y=cy+.019+.009*sin(PI*u)+.018*(v-.5)
+  const x=(u-.5)*.068,y=cy-.012+.009*sin(PI*u)+.018*(v-.5)
   return [x,y,plane(x,y)-.01]
  })
 }
 
 function grin(w){
  const {strip}=w
- for(const outer of [true,false]){
-  strip(outer?lip:'蛋壳 · 牙齿','Smile',outer?0x25182b:0xfffdf8,outer?.024:.031,(u,v)=>{
+ // The mouth is swept slightly to one side. Follow its upper edge
+ // with two separate incisors so the gap survives at gameplay scale.
+ const edge=t=>1.306+.041*t+.017*sin(PI*t)
+ for(const rim of [true,false]){
+  strip(rim?lip:mouth,'Smile',rim?0x1d0e27:0x434064,rim?.026:.035,(u,v)=>{
    const t=sin(PI*(u-.5))
-   const x=.119+t*(outer?.216:.203)
-   const y=1.284+.064*t+.018*sin(PI*t)
-   return [x,y+(v-.5)*(outer?.133:.112)*sqrt(sq(t))*(1+.21*t)]
+   const x=.116+t*(rim?.295:.281)
+   return [x,edge(t)-.042+(v-.5)*(rim?.177:.151)*sq(t)]
   },36,8)
  }
- strip(lip,'Smile',0x6b5972,.037,(u,v)=>{
+ for(const s of [-1,1]){
+  strip('蛋壳 · 牙齿','Smile',0xfffdf5,.046,(u,v)=>{
+   const dx=s*.041+.035*(2*u-1)
+   return [.116+dx,edge(dx/.281)+.026-.061*(1-v)]
+  },10,3)
+ }
+ strip(lip,'Smile',0x24152c,.032,(u,v)=>{
   const t=2*u-1
-  return [.119+.198*t,1.283+.064*t+.018*sin(PI*t)+.01*(v-.5)*sq(t)]
+  return [.104+.058*t,1.116+.012*sq(t)+.012*(v-.5)*sq(t)]
  })
  actions(w,true)
 }
