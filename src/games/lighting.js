@@ -162,7 +162,7 @@ export function daylightRig(scene,renderer,twilight){
    for(const x of [-1,1])for(const z of [-1,1]){
     const s=new T.Sprite(glow)
     s.position.set(x*(26+Math.sin(.15*Math.PI)*43.86),19,z*Math.cos(.15*Math.PI)*43.86)
-    s.scale.set(11.1,8.3,1);scene.add(s);lights.push(s)
+    s.scale.set(11.1,8.3,1);clouds.parent.add(s);lights.push(s)
    }
   }
   for(const s of lights)s.visible=dusk

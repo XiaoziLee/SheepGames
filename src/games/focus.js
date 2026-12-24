@@ -35,10 +35,15 @@ export function depthLens(scene,renderer,main,target){
  }))
  panel.frustumCulled=false;panel.renderOrder=-500;panel.visible=false
  const backgroundLens=new T.PerspectiveCamera()
- function draw(camera,active,home){
+ // The home camera is fixed. Reuse this pass while only the athletes animate.
+ let lastView=''
+ function draw(camera,active,home,showcase=false){
   sky.visible=!active
   panel.visible=active
-  if(active){
+  const view=showcase?[innerWidth,innerHeight,camera.view?.offsetY,meadow.value,scene.fog.color.getHex()].join('/'):''
+  const redraw=active&&(!view||view!==lastView)
+  lastView=view
+  if(redraw){
    for(const {src,clone} of lights){
     clone.position.copy(src.position)
     if(clone.target)clone.target.position.copy(src.target.position)
@@ -49,14 +54,23 @@ export function depthLens(scene,renderer,main,target){
    const f=home?0:Math.min(18,camera.position.y)
    env.fog.near=home?12:8+f;env.fog.far=home?52:60+f
    if(meadow.value&&home){env.fog.near=14;env.fog.far=64}
-   const w=innerWidth,h=innerHeight,k=meadow.value?Math.min(.82,1240/Math.max(w,h)):Math.min(.51,870/Math.max(w,h))
+   const w=innerWidth,h=innerHeight,k=showcase?Math.min(1,1536/Math.max(w,h)):meadow.value?Math.min(.82,1240/Math.max(w,h)):Math.min(.51,870/Math.max(w,h))
    tex.setSize(Math.max(8,Math.round(w*k)),Math.max(8,Math.round(h*k)))
-   const radius=meadow.value?(home?.83:1.16):(home?2.43:1.89)
+   const radius=showcase?.58:meadow.value?(home?.83:1.16):(home?2.43:1.89)
    u.size.value.set(radius/tex.width,radius/tex.height)
    const update=renderer.shadowMap.autoUpdate,need=renderer.shadowMap.needsUpdate
    renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false
    backgroundLens.copy(camera)
-   if(!home){
+   if(showcase){
+    // Frame the oval in the space above the event menu, even in portrait.
+    const aspect=w/h,span=Math.max(124,Math.min(275,aspect*148))
+    const y=.5-camera.view.offsetY/h-Math.min(.078,.048/aspect)
+    backgroundLens.position.set(26,59,134)
+    backgroundLens.lookAt(0,4,0)
+    backgroundLens.fov=2*Math.atan(span/(2*aspect*147))*180/Math.PI
+    backgroundLens.setViewOffset(w,h,0,(.5-y)*h,w,h)
+    env.fog.near=125;env.fog.far=285
+   }else if(!home){
     backgroundLens.near=main===camera?Math.max(.3,camera.position.distanceTo(target)-4.1):.3
     backgroundLens.updateProjectionMatrix()
    }

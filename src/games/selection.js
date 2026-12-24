@@ -13,7 +13,7 @@ const make=(s,f)=>{const b=document.createElement('button');b.textContent=s;b.on
 export function selection(cast,players,camera,controls,focus,select,onchange,initial){
  const ids=[initial,initial===8?9:initial===2?0:2]
  let duo=false,view='home',side=0,elapsed=0,action=rows[7],fraction=0,playing=true,speed=1
- let pointer=0,hero=cast[initial]
+ let pointer=0,hero=cast[initial],gap=1.42
  let rehearsal=null
 
  const ballRoutine=rhythmicBall(cast[0].root.parent)
@@ -87,7 +87,10 @@ export function selection(cast,players,camera,controls,focus,select,onchange,ini
   const tall=ball||action.live||['Victory','Jump'].includes(action.id)
   const extent=training?hero.profile.height:Math.max(...players.map(a=>a.profile.height))
   const rise=Math.max(0,(extent-100)*.024)
-  const height=Math.max(((training?(action.live?5.39:tall?3.76:3.01):3.01)+rise)/area,(training?ball||action.live?5:3.5:5.78)/camera.aspect)
+  const height=Math.max(((training?(action.live?5.39:tall?3.76:3.01):3.01)+rise)/area,(training?ball||action.live?5:3.5:6.36)/camera.aspect)
+  // Leave a sightline to the track between athletes, with room for both plinths.
+  const width=height*camera.aspect
+  if(!training)gap=Math.max(1.42,Math.min(4.38,width*.30,width*.5-1.39))
   const dist=8.95
   const at=V(0,(training&&action.live?1.86:training&&tall?1.24:training?1.02:1.24)+rise*.5,11.45)
   controls.enableDamping=false;controls.update();controls.enableDamping=true
@@ -127,7 +130,7 @@ export function selection(cast,players,camera,controls,focus,select,onchange,ini
    $('seek').value=Math.round(1000*fraction)
   }else{
    for(const [i,a] of players.entries()){
-    a.root.position.set(i?1.42:-1.42,.035,11.45)
+    a.root.position.set(i?gap:-gap,.035,11.45)
     a.root.rotation.y=-PI*.5+(i?-.24:.24)
     const phase=(elapsed+i*.52)%10
     if(phase<2)greeting(a,phase)
@@ -189,5 +192,5 @@ export function selection(cast,players,camera,controls,focus,select,onchange,ini
   action=rows.find(r=>r.id===id||r.id==='$'&&id===hero.special)||rows[2]
   show('practice')
  }
- return {show,animate,face,practice,get duo(){return duo},get view(){return view},get rehearsal(){return rehearsal}}
+ return {show,animate,face,practice,get gap(){return gap},get duo(){return duo},get view(){return view},get rehearsal(){return rehearsal}}
 }

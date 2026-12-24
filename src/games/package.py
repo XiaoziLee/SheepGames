@@ -24,6 +24,10 @@ class Local(HTMLParser):
 def verify_game():
     html = (game / 'index.html').read_text(encoding='utf-8')
     Local().feed(html)
+    intro = html.split('<script id="audioBank"', 1)[0]
+    for size in ('wide', 'tall'):
+        cover = (root / 'assets/stadium' / (size + '.webp')).read_bytes()
+        assert 'data:image/webp;base64,' + base64.b64encode(cover).decode() in intro
     logo = (root / 'docs/brand/sheep-games.png').read_bytes()
     assert 'data:image/png;base64,' + base64.b64encode(logo).decode() in html
     audio = json.loads(html.split('<script id="audioBank" type="application/json">')[1].split('</script>')[0])
@@ -45,7 +49,7 @@ def verify_game():
         assert len(meta['skins']) == 1 and len(meta['animations']) == 33, src
         assert p['special'] in {a['name'] for a in meta['animations']}, src
         assert not any(r.get('uri') for r in meta['buffers'] + meta.get('images', []))
-    print('PASS embedded title, music, contact sounds and 50 local GLBs with 33 animations each')
+    print('PASS embedded title, stadium views, music, contact sounds and 50 local GLBs with 33 animations each')
 
 
 def pack():

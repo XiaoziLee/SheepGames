@@ -172,19 +172,26 @@ export function pavilion(scene,env,twilight){
  }
  batch(stage,false,true)
  const disks=group(home)
- plinth(disks,-1.42,11.45,0);plinth(disks,1.42,11.45,1);batch(disks,false,true)
+ const stands=[0,1].map(i=>{
+  const g=group(disks);plinth(g,0,11.45,i);batch(g,false,true)
+  return g
+ })
  let built=false
  const confetti=group(home)
  for(let j=0;j<69;j++){
   const o=box(confetti,paint([honey,'#fa4c60','#69eeff',white][j%4],'lit'),0,0,0,.086,.046,.012)
   o.position.set(Math.sin(j*61.27)*6,j%7,3+(j%9)*.6)
  }
- return {home,live,disks,update(t,active,front,training){
-  hillside(t,front&&meadow.value===1,training)
-  live.visible=active;garden.visible=home.visible=front&&!meadow.value
+ return {home,live,disks,update(t,active,front,training,gap){
+  hillside(t,front&&meadow.value===1,training,gap)
+  live.visible=active;home.visible=front&&!meadow.value
+  garden.visible=home.visible&&training
   if(active&&!built){horizon(live);batch(live);venuePaint(live);built=true}
   if(!home.visible)return
   disks.visible=confetti.visible=!training
+  stands[0].position.x=-gap;stands[1].position.x=gap
+  stage.scale.z=training?1:.36
+  stage.position.z=11.45*(1-stage.scale.z)
   floats.forEach((f,j)=>{f.position.y=f.userData.base+.21*Math.sin(t*.94+j);f.rotation.z=Math.cos(t*.68+j)*.17})
   confetti.children.forEach((f,i)=>{
    f.position.y=5.5-(i*.437+t*(.31+.23*(i%3)))%6;f.rotation.set(i+t*2.5,i*.7+t,Math.cos(i+2*t))

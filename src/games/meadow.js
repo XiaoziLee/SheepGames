@@ -213,17 +213,25 @@ export function meadowStage(scene,env,twilight){
  front.name='Meadow';distance.name='Valley'
  ranges(distance,twilight);orchard(distance)
  const west=windmill(distance,-6.63,-1.62,.91),east=windmill(distance,9.52,-6.35,.71)
- terrace(front);wildflowers(front,t,twilight)
- stone(pads,-1.42,0);stone(pads,1.42,1)
+ const ground=group(front)
+ terrace(ground);wildflowers(ground,t,twilight)
+ const stands=[0,1].map(i=>{const pad=group(pads);stone(pad,0,i);return pad})
  const motes=new T.BufferGeometry(),positions=new Float32Array(72*3)
  motes.setAttribute('position',new T.BufferAttribute(positions,3))
  const seeds=new T.Points(motes,new T.PointsMaterial({color:'#fff6c9',transparent:true,opacity:.72,depthWrite:false,size:.026}))
  seeds.frustumCulled=false;front.add(seeds)
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
- return function update(clock,show,training){
-  distance.visible=front.visible=show
+ return function update(clock,show,training,gap){
+  distance.visible=show&&training
+  front.visible=show
   if(!show)return
   pads.visible=!training
+  stands[0].position.x=-gap;stands[1].position.x=gap
+  // Tilt the hill about the plinths so the lawn still fills the foreground.
+  const slope=training?0:-.114
+  ground.scale.x=training?1:Math.max(1,gap/1.65)
+  ground.rotation.x=slope
+  ground.position.set(0,center*sin(slope),center*(1-cos(slope)))
   const u=t.value=reduce.matches?0:clock
   west.rotation.z=u*.35+.28;east.rotation.z=u*.29-.13
   for(let i=0;i<72;i++){

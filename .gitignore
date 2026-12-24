@@ -12,6 +12,9 @@
 !/tests/
 !/assets/
 /assets/*
+!/assets/stadium/
+/assets/stadium/*
+!/assets/stadium/*.webp
 !/assets/audio/
 /assets/audio/*
 !/assets/audio/stadium.mp3
@@ -49,6 +52,7 @@
 !/tests/body.mjs
 !/tests/acting.mjs
 !/tests/theme.mjs
+!/tests/arrival.mjs
 !/tests/trail.mjs
 !/tests/explore.mjs
 !/tests/follow.mjs

@@ -35,13 +35,8 @@ body[data-theme=meadow]{
 [data-theme=meadow] button{font-weight:680;border-radius:4px;color:var(--parchment);background:var(--glass);box-shadow:var(--hair)}
 [data-theme=meadow] svg{stroke-width:2}
 [data-theme=meadow] :is(button,select):is(:focus-visible,.padFocus){outline:3px solid #ffffde;outline-offset:3px;filter:drop-shadow(0 1px 3px #10261f)}
-[data-theme=meadow] :is(#loading,#hint){
+[data-theme=meadow] #hint{
  border-radius:3px;color:var(--parchment);background:var(--night);box-shadow:var(--rim);letter-spacing:.055em
-}
-[data-theme=meadow] #loading{padding:19px 30px;font-size:15px;font-weight:640}
-[data-theme=meadow] #loading::before{
- content:"";display:inline-block;width:10px;height:10px;margin:0 14px 0 0;transform:rotate(45deg);
- border:1px solid var(--gold);background:var(--leaf);box-shadow:inset 0 0 0 3px var(--night)
 }
 body[data-theme=meadow]:is([data-view=home],[data-view=practice])::after{
  background:linear-gradient(180deg,#1a3f4540,transparent 17%,transparent 38%,#182f2b54 62%,#0f2625ba),

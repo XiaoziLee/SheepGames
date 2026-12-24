@@ -36,7 +36,7 @@ try{
  assert.deepEqual(await state(),['meadow','full','preview'])
  // Compare complete rendered frames with only one layer removed. A mesh that
  // exists but is hidden behind the ground or a panel cannot pass this test.
- const report=await p.evaluate(()=>{
+ const scenery=()=>p.evaluate(()=>{
   const {scene,camera,renderer}=world,bg=background,gl=renderer.getContext()
   const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight
   const frame=()=>{
@@ -57,14 +57,20 @@ try{
    }
    return count
   }
-  const peak=check([bg.scene.getObjectByName('Ridgelines')])
-  const mills=check(bg.scene.getObjectByName('Valley').children.filter(o=>o.isGroup&&o.scale.x!==1))
+  const stadium=bg.scene.getObjectByName('Stadium')
+  const peak=check([(stadium||bg.scene).getObjectByName('Ridgelines')])
   const blades=check([scene.getObjectByName('Windblown grass')])
+  const view=stadium?{stadium:check([stadium])}:{mills:check(bg.scene.getObjectByName('Valley').children.filter(o=>o.isGroup&&o.scale.x!==1))}
   frame()
-  return {peak,mills,blades}
+  return {peak,blades,...view}
  })
- console.log('Visible pixels',report)
- for(const n of Object.values(report))assert(n>100,JSON.stringify(report))
+ const home=await scenery()
+ await click('#drill')
+ const practice=await scenery()
+ await click('#back')
+ console.log('Visible pixels',{home,practice})
+ assert(home.stadium>40000&&practice.mills>100)
+ for(const n of [...Object.values(home),...Object.values(practice)])assert(n>100,String(n))
  const first=await portraits()
  await click('#timeOfDay');await click('#audioButton');await click('#classic')
  assert.deepEqual(await state(),['classic','full','preview'])

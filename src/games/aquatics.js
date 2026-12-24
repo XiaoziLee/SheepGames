@@ -19,12 +19,12 @@ export function festivalStage(scene,env,players,camera,twilight,stadium,focus){
  const set=pavilion(scene,env,twilight),extra=group(scene)
  const stages={},splash=[spray(extra),spray(extra)],balls=[rhythmicBall(extra),rhythmicBall(extra,1)],sparks=[stars(extra),stars(extra)]
  extra.visible=false
- let active='',on=true,split=false
- function setup(key,front,training,clock,roaming=false){
-  if(on!==(!key&&!front&&!roaming)){
-   on=!key&&!front&&!roaming
-   for(const o of stadium)o.visible=on
-  }
+ let active='',split=false
+ function setup(key,front,training,clock,roaming,gap){
+  // Share a single stadium between the home backdrop and the playable course.
+  const host=front&&!training?env:scene
+  if(stadium.parent!==host)host.add(stadium)
+  stadium.visible=!key&&!roaming&&!(front&&training)
   if(key!==active){
    if(active)stages[active].root.visible=false
    if(key){
@@ -39,7 +39,7 @@ export function festivalStage(scene,env,players,camera,twilight,stadium,focus){
     splash[i](-1,0,0,0);balls[i](null,0,false);sparks[i](null,-1)
    }
   }
-  set.update(clock,!!key,front,training)
+  set.update(clock,!!key,front,training,gap)
  }
  function swim(m,aspect,stage){
   const t=m.time,launch=S(t,0,.94),a=m.sideState[0],b=m.sideState[1]

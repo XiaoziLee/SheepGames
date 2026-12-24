@@ -28,7 +28,9 @@ import {explorer} from './explore.js'
 import {followShot} from './follow.js'
 
 const $=id=>document.getElementById(id)
+const loading=$('loading'),loadingText=$('loadingText'),progress=$('loadProgress')
 async function boot(){
+ loadingText.textContent='正在布置场馆'
 initSound()
 appearance(key=>{
  if(key==='theme'){
@@ -43,7 +45,7 @@ let renderer
 try{
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false})
 }catch(err){
- $('loading').textContent='需要支持 WebGL 2 的浏览器才能运行，请开启硬件加速后重新打开。'
+ loading.dataset.error='webgl'
  $('menu').hidden=$('hint').hidden=$('tip').hidden=true
  throw err
 }
@@ -58,8 +60,9 @@ controls.addEventListener('start',()=>{
  $('hint').style.opacity='0'
  for(const b of cams)b.classList.remove('on')
 })
-const firstProp=scene.children.length
-const clouds=group(scene)
+const stadium=group(scene)
+stadium.name='Stadium'
+const clouds=group(stadium)
 for(let i=0;i<15;i++){
  const a=i*2.4
  const p=group(clouds,Math.cos(a)*102,23+i%5*4,Math.sin(a)*102)
@@ -67,20 +70,23 @@ for(let i=0;i<15;i++){
  for(let k=-2;k<=2;k++)ball(p,paint('#fffef4','lit'),k*3.8,-k*k*.65,0,6,5-.52*k*k,3.7,12)
 }
 batch(clouds)
-const distantHills=outdoors(scene,{time:waterClock,dusk:twilight,timber})
-const mountains=ranges(scene,twilight)
+const distantHills=outdoors(stadium,{time:waterClock,dusk:twilight,timber})
+const mountains=ranges(stadium,twilight)
 mountains.scale.set(4.42,5.25,4.42)
 mountains.position.z=-11.45*4.42
-field(scene,athletics());crowd(scene)
-const balloons=landmarks(scene)
-const venue=arena(scene,entranceGlass)
+field(stadium,athletics());crowd(stadium)
+const balloons=landmarks(stadium)
+const venue=arena(stadium,entranceGlass)
 venuePaint(scene)
 light.stadium()
 const params=new URLSearchParams(location.search)
 const data=JSON.parse($('models').textContent)
 $('models').remove()
-const stadium=scene.children.slice(firstProp).filter(o=>o.visible)
-const cast=await makeCast(scene,renderer,data,i=>{$('loading').textContent='选手入场中　'+i+' / '+data.length},twilight)
+progress.max=data.length
+const cast=await makeCast(scene,renderer,data,i=>{
+ progress.value=i
+ loadingText.textContent=i===data.length?'即将开赛':'选手入场中　'+i+' / '+data.length
+},twilight)
 const players=[]
 let team,opponent
 const colors=['#087abc','#db4551']
@@ -231,7 +237,7 @@ function render(){
    mat.elements[8]+=kick.dx;mat.elements[9]+=kick.dy
    camera.projectionMatrixInverse.copy(mat).invert()
   }
-  lens.draw(camera,!!match?.festival||closeup,closeup)
+  lens.draw(camera,!!match?.festival||closeup,closeup,lineup.view==='home')
   if(kick){camera.zoom=1;camera.updateProjectionMatrix()}
   return
  }
@@ -443,7 +449,14 @@ addEventListener('keydown',e=>{
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 addEventListener('blur',pause)
-addEventListener('resize',()=>{resize();render()})
+addEventListener('resize',()=>{
+ resize()
+ if(mode==='preview'&&lineup.view==='home'){
+  // Apply the same spacing to the athletes and their plinths before drawing.
+  lineup.animate(0,clock)
+  paintScene()
+ }else render()
+})
 function draw(){
  controlsIn.poll()
  const now=performance.now(),dt=Math.min(.1,(now-lastFrame)/1000);lastFrame=now
@@ -467,9 +480,9 @@ function paintScene(){
  const festival=!!match?.festival
  const front=mode==='preview'&&['home','practice'].includes(lineup.view)
  const roaming=mode==='roam'
- stage.setup(festival?kind:'',front,lineup.view==='practice',clock,roaming)
- mountains.visible=!roaming&&!front&&!festival&&!!meadow.value
- clouds.visible=distantHills.visible=!roaming&&!front&&!festival&&!meadow.value
+ stage.setup(festival?kind:'',front,lineup.view==='practice',clock,roaming,lineup.gap)
+ mountains.visible=stadium.visible&&!!meadow.value
+ clouds.visible=distantHills.visible=stadium.visible&&!meadow.value
  let surface=mode==='preview'&&lineup.view==='practice'?-.213:mode==='preview'&&lineup.view==='home'?.035:sports.surface
  if(roaming)surface=trail.floor
  else if(festival){
@@ -493,7 +506,7 @@ function paintScene(){
  light.fit(mode,lineup.view,kind,players,camera.position)
  render()
  if(params.has('stats'))window.sceneCost={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,mode,kind,view:lineup.view,players:players.map(p=>[p.name,p.clip,p.frame]),phase:match?.phase,state:match?.state,duo:lineup.duo,side:match?.side,high:match?.high,power:match?.power,who:game().winner,time:game().time,beat:match?.festival?match.cue(0):undefined,pose:match?.sideState?.map(s=>[s.dist,s.earned,s.chain]),score:[...(match?.scores??race.distance)]}
- $('loading').hidden=true
+ if(!loading.hidden)loading.hidden=true
  if(params.has('stats'))window.sceneCost.acting=players.map(p=>p.expression)
  if(params.has('stats')&&roaming)window.sceneCost.trail=trail.stats()
  if(params.has('stats')&&match?.kind==='boxer'){
@@ -517,6 +530,7 @@ draw()
 }
 boot().catch(e=>{
  console.error(e)
- $('loading').hidden=false
- $('loading').textContent='运动场载入失败，请检查浏览器是否开启硬件加速。'+e.message
+ loading.hidden=false
+ loading.dataset.error=loading.dataset.error||'boot'
+ loadingText.textContent=loading.dataset.error==='webgl'?'运动场载入失败，请使用支持 WebGL 2 的浏览器并开启硬件加速。':'运动场载入失败，请刷新页面后重试。'
 })

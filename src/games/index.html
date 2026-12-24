@@ -2,6 +2,16 @@
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>羊羊运动会 · 单人挑战与双人同屏</title><style>/*STYLE*/</style></head>
 <body data-view="boot" data-theme="meadow" data-hud="full">
+<section id="loading" aria-labelledby="loadingText">
+ <picture aria-hidden="true">
+  <source media="(max-aspect-ratio: 1/1)" srcset="data:image/webp;base64,/*TALL*/">
+  <img alt="" fetchpriority="high" src="data:image/webp;base64,/*WIDE*/">
+ </picture>
+ <div id="loadStatus">
+  <span id="loadingText" role="status">正在载入运动场</span>
+  <progress id="loadProgress" aria-label="选手入场进度"></progress>
+ </div>
+</section>
 <canvas id="stage" aria-label="可拖动的三维运动场"></canvas>
 <header>
  <img class="logo" width="819" height="247" alt="羊羊运动会" src="data:image/png;base64,/*TITLE_ART*/">
@@ -79,7 +89,7 @@
  <div class="options"><button id="look" aria-pressed="true">卡通光影</button><button id="motion" aria-pressed="true">镜头震动</button><button id="rumble" aria-pressed="true">手柄振动</button></div>
  <div id="mixInfo" role="status">按 M 键可一键静音或恢复</div>
 </dialog>
-<p id="loading">正在搭建运动场…</p>
+<style>/*FONT*/</style>
 <script id="audioBank" type="application/json">/*AUDIO*/</script>
 <script id="models" type="application/json">/*MODELS*/</script>
 <script>/*JS*/</script>
