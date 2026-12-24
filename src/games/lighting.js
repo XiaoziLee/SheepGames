@@ -1,10 +1,11 @@
 import {T,V,texture} from '../kit.js'
 import {softbox} from '../sculpt.js'
+import {meadow} from './theme.js'
 
 function skyDome(scene,twilight,direction){
  const sky=new T.Mesh(new T.SphereGeometry(435,32,18),new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,toneMapped:false,
-  uniforms:{uDusk:twilight,uSun:{value:direction}},
+  uniforms:{uDusk:twilight,uSun:{value:direction},uMeadow:meadow},
   vertexShader:`
    varying vec3 ray;
    void main(){
@@ -14,8 +15,19 @@ function skyDome(scene,twilight,direction){
    }`,
   fragmentShader:`
    varying vec3 ray;
-   uniform float uDusk;
+   uniform float uDusk,uMeadow;
    uniform vec3 uSun;
+   float hash21(vec2 p){
+    vec3 k=fract(p.xyx*vec3(.1031,.103,.0973));
+    k+=dot(k,k.yzx+33.33);
+    return fract((k.x+k.y)*k.z);
+   }
+   float cloudNoise(vec2 p){
+    vec2 u=fract(p),g=floor(p);
+    u=u*u*(3.-2.*u);
+    return mix(mix(hash21(g),hash21(g+vec2(1,0)),u.x),
+               mix(hash21(g+vec2(0,1)),hash21(g+1.),u.x),u.y);
+   }
    void main(){
     vec3 d=normalize(ray);
     float v=max(0.,d.y);
@@ -27,6 +39,23 @@ function skyDome(scene,twilight,direction){
     vec3 color=mix(day,dusk,uDusk);
     vec3 honey=mix(vec3(1.,.987,.78),vec3(1.,.52,.165),uDusk);
     color+=honey*(.27*pow(s,8.)+.60*pow(s,145.)+1.75*smoothstep(.9985,.9989,s));
+    if(uMeadow>.5){
+     float fade=smoothstep(.015,.345,v);
+     vec3 noon=mix(vec3(.72,.91,.84),vec3(.108,.548,.806),fade);
+     noon=mix(noon,vec3(.033,.215,.513),smoothstep(.2,.89,v));
+     vec3 sunset=mix(vec3(1.,.60,.29),vec3(.525,.285,.394),fade);
+     sunset=mix(sunset,vec3(.052,.092,.244),smoothstep(.17,.7,v));
+     color=mix(noon,sunset,uDusk);
+     vec2 p=d.xz/(v+.18)*vec2(1.15,1.75);
+     float fleck=cloudNoise(4.9*p);
+     float mass=cloudNoise(p)*.64+cloudNoise(2.6*p)*.25+fleck*.11;
+     float fringe=smoothstep(.528,.59,mass)*smoothstep(.02,.12,v);
+     vec3 warm=mix(vec3(1.,.986,.856),vec3(1.,.704,.408),uDusk);
+     vec3 bottom=mix(vec3(.64,.843,.887),vec3(.658,.35,.396),uDusk);
+     color=mix(color,mix(bottom,warm,smoothstep(.55,.598,mass+.036*fleck)),fringe*.92);
+     float shine=max(0.,dot(d,normalize(vec3(-.41,.18,-1.))));
+     color+=warm*(.36*pow(shine,21.)+.32*pow(shine,320.)+.93*smoothstep(.99958,.99968,shine));
+    }
     gl_FragColor=vec4(color,1.);
     #include <colorspace_fragment>
    }`
@@ -105,6 +134,17 @@ export function daylightRig(scene,renderer,twilight){
   rim.color.set(dusk?'#ccaaff':'#fff2c7');rim.intensity=dusk?.89:1.48
   scene.environmentIntensity=dusk?.162:.209
   scene.fog.color.set(dusk?'#ffb390':'#b1def0')
+  if(meadow.value){
+   scene.fog.color.set(dusk?'#ffc698':'#b2dae1')
+   key.color.set(dusk?'#ffb573':'#fff0bf')
+   key.intensity=dusk?2.95:2.3
+   rim.color.set(dusk?'#ffcf8d':'#fff6ca')
+   rim.intensity=dusk?1.32:1.12
+   hemi.color.set(dusk?'#aba9dd':'#bfdff2')
+   hemi.groundColor.set(dusk?'#ee9e8a':'#c7dcac')
+   fill.color.set(dusk?'#ffd9bf':'#d8f2ef')
+   shadow.intensity=dusk?.73:.61
+  }
   lamps.color.set(dusk?'#ffefb1':'#f2ffff')
   clouds.traverse(o=>{
    if(!o.isMesh)return

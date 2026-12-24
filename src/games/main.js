@@ -22,10 +22,20 @@ import {lobby,unlock,sound,record} from './lobby.js'
 import {initSound,sceneSound,contactSound,cameraMotion,haptics} from './sound.js'
 import {recoil} from './impact.js'
 import {cartoon} from './fabric.js'
+import {appearance,meadow,venuePaint} from './theme.js'
+import {ranges} from './meadow.js'
 
 const $=id=>document.getElementById(id)
 async function boot(){
 initSound()
+appearance(key=>{
+ if(key==='theme'){
+  daylight(night)
+  if(mode==='preview'&&lineup.view==='home')lineup.face()
+  updatePortraits()
+ }
+ idleFrame=false
+})
 const canvas=$('stage'),scene=new T.Scene(),camera=new T.PerspectiveCamera(37,1,.12,540)
 let renderer
 try{
@@ -55,9 +65,14 @@ for(let i=0;i<15;i++){
  for(let k=-2;k<=2;k++)ball(p,paint('#fffef4','lit'),k*3.8,-k*k*.65,0,6,5-.52*k*k,3.7,12)
 }
 batch(clouds)
-outdoors(scene,{time:waterClock,dusk:twilight,timber});field(scene,athletics());crowd(scene)
+const distantHills=outdoors(scene,{time:waterClock,dusk:twilight,timber})
+const mountains=ranges(scene,twilight)
+mountains.scale.set(4.42,5.25,4.42)
+mountains.position.z=-11.45*4.42
+field(scene,athletics());crowd(scene)
 const balloons=landmarks(scene)
 const venue=arena(scene,entranceGlass)
+venuePaint(scene)
 light.stadium()
 const params=new URLSearchParams(location.search)
 const data=JSON.parse($('models').textContent)
@@ -128,9 +143,12 @@ function toggleLook(){
  cartoon.value=1-cartoon.value
  try{localStorage.setItem('sheep.look',cartoon.value?'cartoon':'studio')}catch{}
  showLook()
+ updatePortraits()
+ idleFrame=false
+}
+function updatePortraits(){
  document.querySelectorAll('#roster button').forEach((el,i)=>el.querySelector('img').src=cast[i].portrait)
  document.querySelectorAll('.teamLine img').forEach((el,i)=>el.src=players[i].portrait)
- idleFrame=false
 }
 showLook()
 $('look').onclick=toggleLook
@@ -194,6 +212,10 @@ function render(){
  if(match?.festival||closeup){
   scene.fog.near=closeup?9.7:dist+1
   scene.fog.far=scene.fog.near+(closeup?33:39)
+ }
+ if(meadow.value&&!closeup){
+  // Cool valley haze behind the playable area, clear air on the court.
+  scene.fog.far=scene.fog.near+(match?.festival?37:mode==='preview'?132:75)
  }
  if(!parallel){
   const kick=mode==='running'&&cameraMotion()&&recoil(game())
@@ -393,7 +415,10 @@ function draw(){
 function paintScene(){
  balloons.forEach((m,i)=>{m.position.y=m.userData.height+Math.sin(clock*.86+i*1.4)*.49})
  const festival=!!match?.festival
- stage.setup(festival?kind:'',mode==='preview'&&['home','practice'].includes(lineup.view),lineup.view==='practice',clock)
+ const front=mode==='preview'&&['home','practice'].includes(lineup.view)
+ stage.setup(festival?kind:'',front,lineup.view==='practice',clock)
+ mountains.visible=!front&&!festival&&!!meadow.value
+ clouds.visible=distantHills.visible=!front&&!festival&&!meadow.value
  let surface=mode==='preview'&&lineup.view==='practice'?-.213:mode==='preview'&&lineup.view==='home'?.035:sports.surface
  if(festival){
   const shot=stage.draw(match,aspect)

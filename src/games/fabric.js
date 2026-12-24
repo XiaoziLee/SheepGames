@@ -1,4 +1,5 @@
 import {T,random,texture} from '../kit.js'
+import {meadow} from './theme.js'
 
 export const cartoon={value:1}
 try{if(localStorage.getItem('sheep.look')==='studio')cartoon.value=0}catch{}
@@ -24,6 +25,19 @@ const celShader=`
   float line=1.-smoothstep(.146,.146+1.38*feather,angle);
   vec3 ink=mix(vec3(.039,.018,.032),paintBase*.071,.34);
   float gloss=dot(reflect(-toViewer,n),normalize(vec3(-.42,.48,.79)));
+  if(uMeadow>.5){
+   // Warm lit planes, skylight in the shadows and a fine edge on the sun side.
+   float lightBand=smoothstep(-.085-1.35*w,-.085+1.35*w,hemi);
+   vec3 tint=mix(vec3(.536,.706,.793),vec3(1.09,1.043,.94),lightBand);
+   tint*=mix(vec3(1.),vec3(1.,.793,.738),uDusk);
+   vec3 brushed=paintBase*tint*(1.-coverInk*.19);
+   brushed+=vec3(.033,.051,.04)*uPeach+paintBase*vec3(.053,.049,.018)*band;
+   float edge=(1.-smoothstep(.14,.44,angle))*smoothstep(.08,.52,hemi);
+   brushed+=vec3(.168,.135,.066)*edge*(.42+uVelour*.58);
+   celPaint=mix(celPaint,brushed,.87);
+   ink=mix(ink,paintBase*vec3(.152,.203,.239)+vec3(.016,.023,.031),.66);
+   line=1.-smoothstep(.081,.094+feather*1.13,angle);
+  }
   celPaint+=uHard*vec3(.33,.31,.25)*smoothstep(.962,.979,gloss);
   outgoingLight=mix(outgoingLight,mix(celPaint,ink,line*.94),.967);
  }
@@ -138,6 +152,7 @@ export function dress(mesh,contact,twilight){
  m.onBeforeCompile=shader=>{
   shader.uniforms.uDusk=twilight
   shader.uniforms.uCartoon=cartoon
+  shader.uniforms.uMeadow=meadow
   shader.uniforms.uHard={value:glass||metal?1:ceramic?.26:0}
   shader.uniforms.uVelour={value:fleece?1:fur?.64:0}
   shader.uniforms.uPeach={value:skin?1:0}
@@ -195,7 +210,7 @@ export function dress(mesh,contact,twilight){
    outgoingLight+=vec3(1.,.66,.18)*pow(1.-facing,3.)*.48*max(0.,-.11-normal.x);
 
    #include <opaque_fragment>`)
-  shader.fragmentShader='uniform float uCartoon,uHard;\n'+shader.fragmentShader
+  shader.fragmentShader='uniform float uCartoon,uHard,uMeadow;\n'+shader.fragmentShader
    .replace('#include <color_fragment>','#include <color_fragment>\nvec3 paintBase=diffuseColor.rgb;float coverInk='+(ao?'vCover':'0.')+';')
    .replace('#include <opaque_fragment>',celShader)
  }

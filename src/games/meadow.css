@@ -1,0 +1,206 @@
+/* The two switches are independent of lighting and the sound mix. */
+#audioButton span{display:none}
+#audioButton svg{stroke-width:1.8}
+@media(min-width:1100px) and (min-height:520px){
+ #audioButton span{display:inline}
+ #audioButton{width:auto;padding-inline:15px}
+}
+#mixer .preferences{display:grid;gap:7px;margin:0 0 14px}
+#mixer .preferences>div{display:grid;grid-template-columns:1.12fr 1fr 1fr;gap:5px;align-items:center}
+#mixer .preferences button{padding:8px 4px}
+#mixer .preferences span{font-weight:740;font-size:14px}
+#mixer .preferences [aria-pressed=true]::before{content:"✓";color:#ffdc80;margin-right:3px}
+@media(max-height:415px){
+ #mixer{width:min(96vw,586px);padding:11px 15px}
+ #mixer .choiceHead{margin-bottom:7px}
+ #mixer .preferences{gap:5px;margin-bottom:7px}
+ #mixer .levels{gap:5px}
+ #mixer button[aria-pressed]{padding-block:7px}
+ #mixer .options{margin:7px 0}
+}
+@media(min-width:555px) and (max-height:415px){
+ #mixer .preferences{grid-template-columns:1fr 1fr;gap:17px}
+ #mixer .preferences span{font-size:13px}
+}
+body[data-theme=meadow]{
+ --parchment:#f7efd6;--wash:#e9e4cb;--leaf:#92edce;--grass:#54b499;--ink:#1b322e;
+ --sky:#8adbef;--ember:#ffac93;--gold:#efd08a;--yellow:#ffe49c;
+ --blue:#207c9b;--red:#b44b3e;--night:#102524ec;--glass:#172e2bdd;
+ --glow:linear-gradient(113deg,#fff5cd,#f5d99b 65%,#f7e6b5);
+ --hair:inset 0 0 0 1px #f2dfaa70;
+ --rim:inset 0 0 0 1px #d6bd82a6,0 3px 14px #091d1c36;
+ --trim:polygon(0 8px,8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px));
+ color:var(--parchment);background:linear-gradient(#6ac0d2,#c4e3d6 54%,#80a658)
+}
+[data-theme=meadow] button{font-weight:680;border-radius:4px;color:var(--parchment);background:var(--glass);box-shadow:var(--hair)}
+[data-theme=meadow] svg{stroke-width:2}
+[data-theme=meadow] :is(button,select):is(:focus-visible,.padFocus){outline:3px solid #ffffde;outline-offset:3px;filter:drop-shadow(0 1px 3px #10261f)}
+[data-theme=meadow] :is(#loading,#hint){
+ border-radius:3px;color:var(--parchment);background:var(--night);box-shadow:var(--rim);letter-spacing:.055em
+}
+[data-theme=meadow] #loading{padding:19px 30px;font-size:15px;font-weight:640}
+[data-theme=meadow] #loading::before{
+ content:"";display:inline-block;width:10px;height:10px;margin:0 14px 0 0;transform:rotate(45deg);
+ border:1px solid var(--gold);background:var(--leaf);box-shadow:inset 0 0 0 3px var(--night)
+}
+body[data-theme=meadow]:is([data-view=home],[data-view=practice])::after{
+ background:linear-gradient(180deg,#1a3f4540,transparent 17%,transparent 38%,#182f2b54 62%,#0f2625ba),
+  radial-gradient(ellipse at 50% 34%,transparent 53%,#132e313d 100%)
+}
+[data-theme=meadow] .logo{filter:drop-shadow(0 2px 0 #fff1bf88) drop-shadow(0 4px 6px #16292352)}
+[data-theme=meadow] header .extras button{background:#142b2bd6;color:#fff9e6;box-shadow:var(--rim);font-weight:700}
+[data-theme=meadow] :is(#audioButton,#tip,#timeOfDay){border-radius:30px}
+[data-theme=meadow] #timeOfDay svg{stroke:var(--gold)}
+[data-theme=meadow] #timeOfDay[aria-pressed=true] svg{stroke:#ffc4a3}
+[data-theme=meadow] :is(#modes,#teams,#menu nav){border-radius:5px;background:var(--night);box-shadow:var(--rim);backdrop-filter:blur(12px)}
+[data-theme=meadow] :is(#modes,#teams,#menu nav) button{
+ border-radius:2px;background:transparent;color:var(--parchment);font-weight:650;box-shadow:none
+}
+[data-theme=meadow] :is(#modes,#teams,#menu nav) button:hover{background:#46645a}
+[data-theme=meadow] :is(#modes,#teams,#menu nav) :is([aria-pressed=true],.on){
+ background:var(--glow);color:var(--ink);font-weight:820;box-shadow:inset 0 -2px #c29150
+}
+[data-theme=meadow] #duel button{
+ background:linear-gradient(110deg,color-mix(in srgb,var(--stripe) 50%,#172f2c),#152b29ed 80%);
+ border-color:#e5d4aa94;box-shadow:var(--rim);border-width:1px;border-radius:4px;color:#fff9e9;font-weight:760
+}
+[data-theme=meadow] #duel button[aria-pressed=true]{border-color:#ffecc2;box-shadow:0 0 0 2px #edce8b,0 4px 10px #092b24aa}
+[data-theme=meadow] #duel small{border-radius:3px;color:#fff9ee;background:var(--stripe);font-weight:700}
+[data-theme=meadow] #duel em{color:#e4d7b0;font-weight:550}
+[data-theme=meadow] #duel #compare{color:var(--leaf);background:#132c29e6;box-shadow:var(--rim);border:0}
+[data-theme=meadow] #duel #compare:hover{color:#fff9da}
+[data-theme=meadow] #roster button{
+ background:radial-gradient(ellipse at 50% 82%,var(--card) -60%,transparent 78%),linear-gradient(150deg,#3c5754ed,#1a322dec 64%);
+ border-color:#edd9a38c;border-radius:4px;box-shadow:0 2px 6px #0b271f69;border-width:1px;backdrop-filter:blur(7px)
+}
+[data-theme=meadow] #roster img{filter:drop-shadow(0 3px 2px #0c231c75)}
+[data-theme=meadow] #roster span{color:#f9f3df;font-weight:610;border-radius:0;clip-path:none;background:#0c211fbd}
+[data-theme=meadow] #roster button:not([data-team="-1"]){
+ border-color:#fff9df;box-shadow:0 0 0 2px var(--t);background:linear-gradient(#133732e6,var(--t))
+}
+[data-theme=meadow] #roster button:not([data-team="-1"]) span{background:var(--t);color:#fff}
+[data-theme=meadow] #roster button[aria-pressed=true]{
+ border-color:#fff9e5;box-shadow:0 0 0 2px #ffe6a3,0 0 14px #ffdf9c8c,0 3px 9px #10352974
+}
+[data-theme=meadow] #roster button[aria-pressed=true]::before{
+ content:"";position:absolute;top:-6px;left:calc(50% - 5px);width:10px;height:10px;
+ transform:rotate(45deg);background:var(--yellow);border:1px solid #fff5cf;box-shadow:inset 0 0 0 2px #96733c;z-index:1
+}
+[data-theme=meadow] #lineup .entries button{
+ color:var(--parchment);font-weight:670;background:var(--night);box-shadow:var(--rim);border:0;border-radius:4px
+}
+[data-theme=meadow] #lineup .entries svg{stroke:var(--gold)}
+[data-theme=meadow] #lineup .entries #play{
+ font-weight:870;color:#112f2b;background:linear-gradient(109deg,#beffdc,#81e1bd 65%,#a5edc4);
+ box-shadow:inset 0 0 0 2px #dcffdf,inset 0 0 0 4px #4a9a83;clip-path:var(--trim)
+}
+[data-theme=meadow] #lineup .entries #play svg{stroke:#1e5b4d}
+@media(min-width:1020px) and (min-height:571px){
+ [data-theme=meadow] #duel{position:relative;gap:26px}
+ [data-theme=meadow] #duel::before,[data-theme=meadow] #duel::after{
+  content:"";position:absolute;right:calc(100% + 15px);height:13px;width:min(16vw,170px);
+  background:linear-gradient(90deg,transparent,#fff2c8);
+  clip-path:polygon(0 45%,76% 45%,82% 23%,86% 45%,90% 45%,95% 0,100% 50%,95% 100%,90% 55%,86% 55%,82% 77%,76% 55%,0 55%)
+ }
+ [data-theme=meadow] #duel::after{left:calc(100% + 15px);transform:scaleX(-1)}
+ [data-theme=meadow] #duel button{padding-block:9px}
+ [data-theme=meadow] #lineup{gap:clamp(11px,1.6vh,19px)}
+}
+
+/* The preparation screens share thin rules and a warm paper selection. */
+[data-theme=meadow] :is(#mixer,#box,#choose,#skills,#practice,#outcome,#breakdown){
+ color:var(--parchment);border-radius:6px;
+ background:radial-gradient(ellipse at 30% -15%,#365a4bd9,transparent 54%),linear-gradient(139deg,#122925fa,#102322fa);
+ box-shadow:inset 0 0 0 1px #f3d8a7c7,inset 0 0 0 5px #1b322d,inset 0 0 0 6px #eace8b46,0 15px 60px #0d1d21a8
+}
+[data-theme=meadow] dialog::backdrop{background:#09232173;backdrop-filter:blur(6px) saturate(.67)}
+[data-theme=meadow] .choiceHead h2{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:.04em;color:var(--parchment)}
+[data-theme=meadow] .choiceHead h2::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#dec69c,transparent)}
+[data-theme=meadow] .choiceHead button,[data-theme=meadow] #skills #closeSkills{
+ background:#e7f5d912;color:var(--parchment);border-radius:3px;box-shadow:var(--hair)
+}
+[data-theme=meadow] #series{background:var(--glow);color:var(--ink);border-radius:3px;box-shadow:none}
+[data-theme=meadow] #series :is(b,svg){color:#795525}
+[data-theme=meadow] #options button[data-game]{
+ color:#d2dfcb;background:#aecfbd12;border-radius:3px;box-shadow:inset 0 0 0 1px #e6ebd040;
+ transition:background .14s,box-shadow .14s
+}
+[data-theme=meadow] #options button[data-game]:is(:hover,:focus-visible,.padFocus){
+ background:#6fceae24;box-shadow:inset 0 0 0 2px #a0e7c3
+}
+[data-theme=meadow] #options strong{color:#fff7dc;font-weight:760}
+[data-theme=meadow] #options b{color:var(--leaf);font-variant-numeric:tabular-nums}
+[data-theme=meadow] #options svg{
+ background:linear-gradient(125deg,#285c56,#21423e)!important;box-shadow:inset 0 0 0 1px #edd99361;
+ stroke:#f3dfab!important;border-radius:50%
+}
+[data-theme=meadow] #options svg [fill]:not([fill=none]){fill:var(--parchment)}
+[data-theme=meadow] :is(.keyText,.trial,.skillFoot,#mixInfo){color:#cfdecf}
+[data-theme=meadow] #skills section{--tone:#99dff6;--field:#386b802e;border-radius:3px;box-shadow:inset 0 0 0 1px #95c7d037}
+[data-theme=meadow] #skills section+section{--tone:#ffb698;--field:#b8583726}
+[data-theme=meadow] #skills .profilePick button{color:var(--ink);background:var(--wash)}
+[data-theme=meadow] #ratings div{border-radius:1px;background:#d3deb52e}
+[data-theme=meadow] #ratings b{color:var(--sky)}
+[data-theme=meadow] #ratings div+b{color:var(--ember)}
+[data-theme=meadow] #ratings i{background:linear-gradient(90deg,#68bccc,var(--sky))}
+[data-theme=meadow] #ratings span+div i{background:linear-gradient(90deg,var(--ember),#e47b6b)}
+[data-theme=meadow] #abilities section div{border-color:#ccc6aa4a;color:#d1d8c0}
+[data-theme=meadow] :is(#home,#leave,#practice button,#mixer button[aria-pressed]){
+ background:#f5edd517;color:var(--parchment);border-radius:3px;box-shadow:inset 0 0 0 1px #d0dec047
+}
+[data-theme=meadow] :is(#practice button[aria-pressed=true],#practice select,#mixer button[aria-pressed=true],#breakdown .won){
+ background:var(--glow);color:var(--ink);border-radius:3px
+}
+[data-theme=meadow] #mixer button[aria-pressed=true]::before{color:#365a4a}
+[data-theme=meadow] :is(#again,#replay,#scrub #beat){background:var(--leaf);color:var(--ink);border-radius:3px}
+[data-theme=meadow] :is(#mixer .levels input,#seek){accent-color:var(--leaf)}
+[data-theme=meadow] #breakdown span{border-radius:2px}
+[data-theme=meadow] #breakdown .redWin{background:#98473a;color:white}
+[data-theme=meadow] #champion{color:var(--gold)}
+
+/* The segmented boxing rail has one notch per remaining health point. */
+[data-theme=meadow] #scorebar,[data-theme=meadow] #hud .keys,[data-theme=meadow] #timing{
+ color:var(--parchment);border-radius:5px;box-shadow:var(--rim);background:linear-gradient(113deg,#142a28eb,#142823f0);backdrop-filter:blur(9px)
+}
+[data-theme=meadow] .teamLine img{border-width:1px;border-color:#e0dab5;background:#447b89;border-radius:3px}
+[data-theme=meadow] .teamLine:nth-child(3) img{background:#965445}
+[data-theme=meadow] .teamLine :is(i,div>div){border-radius:1px}
+[data-theme=meadow] .teamLine i{background:var(--sky)}
+[data-theme=meadow] .teamLine:nth-child(3) i{background:var(--ember)}
+[data-theme=meadow] .teamLine.low i{background:#ffb154}
+[data-theme=meadow] #hud[data-sport=boxer] .teamLine>div>div{
+ mask:repeating-linear-gradient(90deg,black 0 calc(100% / 12 - 1.5px),transparent calc(100% / 12 - 1.5px) calc(100% / 12))
+}
+[data-theme=meadow] #readout{background:#000e1236;color:#fff7de;border-radius:0;box-shadow:inset 1px 0 #efd59855,inset -1px 0 #efd59855}
+[data-theme=meadow] #hud #timer{color:var(--gold)}
+[data-theme=meadow] #hud #pause{background:var(--night);color:var(--parchment);border-radius:50%;box-shadow:var(--rim)}
+[data-theme=meadow] #hud #counter{color:#fff5d1;-webkit-text-stroke-color:#18352f;filter:drop-shadow(0 2px 2px #1a2d27b0)}
+[data-theme=meadow] #hud .keys button{color:var(--parchment);background:#e7eece1a;border-radius:3px;box-shadow:inset 0 0 0 1px #e0e6ba4a}
+[data-theme=meadow] #hud .keys kbd,[data-theme=meadow] #hud #controls1 kbd{
+ color:#162f31;background:var(--sky);border-radius:22px;font-weight:790
+}
+[data-theme=meadow] #hud #controls1 kbd{background:var(--ember)}
+[data-theme=meadow] #hud .keys button.go{background:var(--glow);color:#19332b;box-shadow:0 0 8px #ffdb8859}
+[data-theme=meadow] #hud .keys button:is(.held,.tap,.good){background:var(--leaf);color:#12372b;box-shadow:inset 0 0 0 2px #ddffdb}
+[data-theme=meadow] #hud .keys button.quiet{opacity:.72}
+[data-theme=meadow] #hud .keys .tempo i,[data-theme=meadow] #zone{background:#6ddab3}
+[data-theme=meadow] #hud .keys .tempo.on i,[data-theme=meadow] #sweet{background:#ffe498}
+[data-theme=meadow] #hud .keys .stick{box-shadow:inset 0 0 0 1px #ddd8acb3;background:radial-gradient(circle,#112021d9 50%,#e1d89d24 55%,#67877d44)}
+[data-theme=meadow] #deckCut{background:linear-gradient(119deg,#294b45 0 32%,#ecd996 32% 33%,#417d6b 33% 65%,#ebca7e 65% 67%,#23443b 67%)}
+
+/* Compact play keeps the prompts, score, windows and thumb targets intact. */
+body[data-hud=compact] #scorebar .teamLine img{display:none}
+body[data-hud=compact] #scorebar{box-shadow:0 1px 0 #ffefbd8c;background:#0b2325da;padding-block:4px}
+body[data-hud=compact] #hud #readout{padding-block:5px}
+body[data-hud=compact] #hud .keys{background:#10272bba;box-shadow:none;border-radius:3px;padding-block:4px 8px}
+body[data-hud=compact] #hud #deck{gap:5px}
+body[data-hud=compact] #hud .keys .padHint{font-weight:620;text-shadow:0 1px 2px #0b1d1c}
+@media(min-width:780px) and (min-height:560px){
+ body[data-hud=compact] #hud .keys button{padding-block:8px;font-size:16px}
+ body[data-hud=compact] #hud .keys{max-width:380px}
+ body[data-hud=compact] #hud #scorebar{min-width:435px}
+}
+@media(prefers-reduced-motion:reduce){
+ [data-theme=meadow] *{transition:none!important;animation:none!important}
+ [data-theme=meadow] #roster button:hover{transform:none}
+}

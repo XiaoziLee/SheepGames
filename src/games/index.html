@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>羊羊运动会 · 单人挑战与双人同屏</title><style>/*STYLE*/</style></head>
-<body data-view="boot">
+<body data-view="boot" data-theme="meadow" data-hud="full">
 <canvas id="stage" aria-label="可拖动的三维运动场"></canvas>
 <header>
  <img class="logo" width="819" height="247" alt="羊羊运动会" src="data:image/png;base64,/*TITLE_ART*/">
  <div id="modes" aria-label="比赛模式"><button id="solo" aria-pressed="true">单人挑战</button><button id="duo" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2 20v-2a5 5 0 0 1 10 0v2m0 0v-2a5 5 0 0 1 10 0v2"/></svg>双人同屏</button></div>
  <div class="extras"><button id="back"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-8-8 8 8 8"/></svg>返回选人</button>
  <button id="browse">逛场馆</button><button id="timeOfDay" aria-label="切换灯光"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg><span>日光</span></button>
- <button id="audioButton" data-mixer aria-label="声音与画面" aria-haspopup="dialog" title="声音与画面"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="muted" d="m16 9 6 6m0-6-6 6"/></svg></button>
+ <button id="audioButton" data-mixer aria-label="设置，声音与画面" aria-haspopup="dialog" title="设置 · 声音与画面"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="waves"><path d="M9.8 2h4.4l.64 2.61 1.68.97 2.55-.75 2.22 3.82-1.91 1.89v2.92l1.91 1.89-2.22 3.82-2.55-.75-1.68.97L14.2 22H9.8l-.64-2.61-1.68-.97-2.55.75-2.22-3.82 1.91-1.89v-2.92L2.71 8.65l2.22-3.82 2.55.75 1.68-.97Z"/><circle cx="12" cy="12" r="3.65"/></g><path class="muted" d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></svg><span>设置</span></button>
  <button id="tip" aria-label="说明">?</button></div></header>
 <div id="menu"><nav><button data-cam="0" class="on">全场</button><button data-cam="1">弯道</button><button data-cam="2">起点</button><button data-cam="3">终点</button><button data-cam="4">看台</button><button data-cam="5">入口</button></nav>
  </div>
@@ -40,7 +40,7 @@
  <div class="skillFoot">角色经历参考羊羊百科。能力和特长按游戏设计，每项满分 10，身高以喜羊羊为 100。</div>
 </dialog>
 <dialog id="choose">
- <div class="choiceHead"><h2>比赛项目</h2><button data-mixer aria-haspopup="dialog">声音</button><button id="exit" aria-label="关闭">×</button></div>
+ <div class="choiceHead"><h2>比赛项目</h2><button data-mixer aria-haspopup="dialog">设置</button><button id="exit" aria-label="关闭">×</button></div>
  <button id="series"><svg viewBox="0 0 24 24"><path d="M6 4h12v5a6 6 0 1 1-12 0zm6 11v5m-5 1h10M6 6H2q0 6 5 6m11-6h4q0 6-5 6"/></svg>八项挑战赛 <small>八项累计胜场</small><b>开始 ›</b></button>
  <div id="options"></div>
  <div class="keyText">按屏幕提示操作，比赛中按空格查看规则。</div>
@@ -50,9 +50,13 @@
  <div id="outcome"><span>羊羊运动会 · 八项挑战赛</span><h2 id="champion"></h2></div>
  <div id="reward"><div id="breakdown"></div><div class="foot"><button id="leave">返回选人</button><button id="replay">再战八项</button></div></div>
 </section>
-<dialog id="box"><div class="choiceHead"><h2 id="label"></h2><button data-mixer aria-haspopup="dialog">声音</button></div><p id="copy"></p><div class="foot"><button id="home">返回选人</button><button id="again">继续</button></div></dialog>
+<dialog id="box"><div class="choiceHead"><h2 id="label"></h2><button data-mixer aria-haspopup="dialog">设置</button></div><p id="copy"></p><div class="foot"><button id="home">返回选人</button><button id="again">继续</button></div></dialog>
 <dialog id="mixer" aria-labelledby="mixerTitle">
  <div class="choiceHead"><h2 id="mixerTitle">声音与画面</h2><button id="mixerClose" aria-label="关闭设置">×</button></div>
+ <div class="preferences">
+  <div role="group" aria-label="场景与菜单风格"><span>整体风格</span><button id="wild" data-setting="theme" value="meadow" aria-pressed="true">原野</button><button id="classic" data-setting="theme" value="classic" aria-pressed="false">经典</button></div>
+  <div role="group" aria-label="比赛界面"><span>比赛界面</span><button id="fullHud" data-setting="hud" value="full" aria-pressed="true">完整</button><button id="lightHud" data-setting="hud" value="compact" aria-pressed="false">精简</button></div>
+ </div>
  <div class="levels">
   <button id="music" aria-pressed="true">音乐开</button><input id="musicLevel" type="range" aria-label="背景音乐音量" min="0" max="100"><output for="musicLevel"></output>
   <button id="mute" aria-pressed="true">音效开</button><input id="sfxLevel" type="range" aria-label="比赛音效音量" min="0" max="100"><output for="sfxLevel"></output>

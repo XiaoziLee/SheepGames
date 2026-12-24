@@ -135,5 +135,6 @@ export function outdoors(scene,park){
  }
  for(const g of groves)batch(g,true,true)
  batch(far);batch(land,true,true)
+ return far
 }
 

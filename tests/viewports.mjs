@@ -3,6 +3,7 @@ import { chromium } from 'playwright'
 import { strict as assert } from 'node:assert'
 import { mkdirSync, writeFileSync } from 'node:fs'
 const out=new URL('../checks/qa/',import.meta.url)
+const classic=process.argv.includes('--classic'),compact=process.argv.includes('--compact')
 mkdirSync(out,{recursive:true})
 const sizes=[[320,568],[340,640],[375,667],[390,844],[430,932],[540,960],[582,610],[568,320],[667,375],[740,360],[844,390],[768,1024],[1040,710],[1440,900],[1920,1080]]
 const sports={sprint:3370,lap:3500,bird:3900,volley:3950,boxer:2900,swim:4400,dive:5540,gym:5260}
@@ -10,6 +11,10 @@ const browser=await chromium.launch({args:['--enable-gpu','--ignore-gpu-blocklis
 const issues=[],report=[]
 try{
  const p=await browser.newPage({offline:true,hasTouch:true,locale:'zh-CN',viewport:{width:1440,height:900}})
+ await p.addInitScript(({classic,compact})=>{
+  if(classic)localStorage.setItem('sheep.theme','classic')
+  if(compact)localStorage.setItem('sheep.hud','compact')
+ },{classic,compact})
  p.on('pageerror',e=>issues.push(e.message))
  p.on('console',m=>{if(m.type()==='error')issues.push(m.text().slice(0,200))})
  p.on('request',r=>{if(/^http/.test(r.url()))issues.push('external request')})
@@ -19,6 +24,8 @@ try{
  url.searchParams.set('stats','')
  await p.goto(url.href,{timeout:60000})
  await p.waitForSelector('#loading',{state:'hidden',timeout:55000})
+ assert.equal(await p.getAttribute('body','data-theme'),classic?'classic':'meadow')
+ assert.equal(await p.getAttribute('body','data-hud'),compact?'compact':'full')
  await p.evaluate(()=>document.fonts.ready)
  await p.clock.pauseAt(new Date(+t+90000))
  const tick=(n=32)=>p.clock.fastForward(n)
@@ -106,7 +113,7 @@ try{
  for(const [w,h] of sizes){await size(w,h);await check('long-names')}
  await click('#sports');await click('[data-game="boxer"]');await tick(2850)
  for(const [w,h] of sizes){await size(w,h);await check('long-score')}
- writeFileSync(new URL('layout.json',out),JSON.stringify({report,issues},null,1))
+ writeFileSync(new URL('layout'+(classic?'-classic':'')+(compact?'-compact':'')+'.json',out),JSON.stringify({report,issues},null,1))
  console.log('Audited',report.length,'scenes,',report.reduce((n,v)=>n+v.targets,0),'interactive elements')
  if(issues.length)console.log('issues',JSON.stringify(issues.slice(0,24)))
  assert.equal(issues.length,0,'see checks/qa/layout.json')

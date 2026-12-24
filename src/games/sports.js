@@ -1,5 +1,6 @@
 import {sizes,jumpLift,matchFrame,trackFrame} from './scale.js'
 import {ringside} from './ringside.js'
+import {venuePaint} from './theme.js'
 import {flight} from './impact.js'
 import {contactBurst} from './contact.js'
 import {gameFloor} from './surfaces.js'
@@ -80,6 +81,7 @@ export function competition(scene,players,focus,cast){
   if(!['sprint','lap'].includes(kind)){
    if(!courts.has(kind)){
     const kit=ground(scene,kind,gameFloor,sizes)
+    venuePaint(kit.root)
     kit.flash.visible=false
     kit.burst=contactBurst(kit.root,kind==='boxer')
     if(kind!=='boxer'){

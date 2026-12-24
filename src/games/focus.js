@@ -1,4 +1,5 @@
 import {T,mesh} from '../kit.js'
+import {meadow} from './theme.js'
 
 // Keep the whole silhouettes (including horns, medals and moving fingers)
 // on the sharp pass. Only the far stands and gardens use this soft lens.
@@ -16,16 +17,17 @@ export function depthLens(scene,renderer,main,target){
  env.environment=scene.environment
  const tex=new T.WebGLRenderTarget(8,8,{colorSpace:T.SRGBColorSpace,
    generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,depthBuffer:true})
- const u={sky:{value:tex.texture},size:{value:new T.Vector2()}}
+ const u={sky:{value:tex.texture},size:{value:new T.Vector2()},uMeadow:meadow}
  const panel=mesh(scene,new T.PlaneGeometry(2,2),new T.ShaderMaterial({
   depthTest:false,depthWrite:false,toneMapped:false,uniforms:u,
   vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
-  fragmentShader:`varying vec2 st;uniform vec2 size;uniform sampler2D sky;
+  fragmentShader:`varying vec2 st;uniform vec2 size;uniform sampler2D sky;uniform float uMeadow;
   void main(){
-    vec3 sum=textureLod(sky,st,1.2).rgb*.20;
+    float lod=mix(1.2,.32,uMeadow);
+    vec3 sum=textureLod(sky,st,lod).rgb*.20;
     for(int i=0;i<8;i++){
      float a=float(i)*.785398;
-     sum+=textureLod(sky,st+vec2(cos(a),sin(a))*size,1.2).rgb*.10;
+     sum+=textureLod(sky,st+vec2(cos(a),sin(a))*size,lod).rgb*.10;
     }
     gl_FragColor=vec4(sum,1.);
     #include <colorspace_fragment>
@@ -46,9 +48,11 @@ export function depthLens(scene,renderer,main,target){
    env.fog.color.copy(scene.fog.color);env.environmentIntensity=scene.environmentIntensity
    const f=home?0:Math.min(18,camera.position.y)
    env.fog.near=home?12:8+f;env.fog.far=home?52:60+f
-   const w=innerWidth,h=innerHeight,k=Math.min(.51,870/Math.max(w,h))
+   if(meadow.value&&home){env.fog.near=14;env.fog.far=64}
+   const w=innerWidth,h=innerHeight,k=meadow.value?Math.min(.82,1240/Math.max(w,h)):Math.min(.51,870/Math.max(w,h))
    tex.setSize(Math.max(8,Math.round(w*k)),Math.max(8,Math.round(h*k)))
-   u.size.value.set((home?2.43:1.89)/tex.width,(home?2.43:1.89)/tex.height)
+   const radius=meadow.value?(home?.83:1.16):(home?2.43:1.89)
+   u.size.value.set(radius/tex.width,radius/tex.height)
    const update=renderer.shadowMap.autoUpdate,need=renderer.shadowMap.needsUpdate
    renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false
    backgroundLens.copy(camera)

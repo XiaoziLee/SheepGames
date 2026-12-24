@@ -43,7 +43,7 @@ const {output}= (await build({configFile:false,root,logLevel:'warn',plugins:[{na
 if(output.length!==1||!output[0].code)throw Error('需要打包为单文件')
 const license=await readFile(resolve(dirname(fileURLToPath(import.meta.resolve('three'))),'../LICENSE'),'utf8')
 const face='@font-face{font-family:Meadow;src:url(data:font/woff2;base64,'+(await readFile(resolve(src,'../Meadow.woff2'))).toString('base64')+') format("woff2");font-weight:100 900;font-display:swap}'
-const css=face+await get('../stadium.css')+'\n'+await get('style.css')
+const css=face+await get('../stadium.css')+'\n'+await get('style.css')+'\n'+await get('meadow.css')
 const logo=await readFile(resolve(root,'docs/brand/sheep-games.png'))
 const bank={}
 for(const f of ['stadium.mp3','contact.wav'])bank[f]=(await readFile(resolve(root,'assets/audio',f))).toString('base64')

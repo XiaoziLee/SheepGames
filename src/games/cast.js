@@ -2,6 +2,7 @@ import {athletes} from './athletes.js'
 import {boxingRig} from './ringside.js'
 import {sculptModel} from './forms.js'
 import {acting,attachMotion} from './acting.js'
+import {meadow} from './theme.js'
 import {sizes} from './scale.js'
 import {dress,cartoon} from './fabric.js'
 import {T,PI,V,group,blob,clamp} from '../kit.js'
@@ -90,9 +91,10 @@ export async function makeCast(scene,renderer,data,progress,twilight){
   lens.position.y=rawHeight*.683
   lens.zoom=2.94/rawHeight
   lens.updateProjectionMatrix()
-  const look=cartoon.value
-  const portraits=[0,1].map(value=>{
-   cartoon.value=value
+  const look=cartoon.value,theme=meadow.value
+  const portraits=[0,1,2].map(value=>{
+   cartoon.value=Number(value>0)
+   meadow.value=Number(value===2)
    renderer.setClearColor(0,0);renderer.setRenderTarget(rt);renderer.render(studio,lens)
    renderer.readRenderTargetPixels(rt,0,0,214,180,buf);renderer.setRenderTarget(null)
    const img=ctx.createImageData(214,180)
@@ -101,7 +103,7 @@ export async function makeCast(scene,renderer,data,progress,twilight){
    ctx.putImageData(img,0,0)
    return tile.toDataURL()
   })
-  cartoon.value=look
+  cartoon.value=look;meadow.value=theme
   scene.add(root);root.visible=false
   const profile=athletes[meta.key]
   model.scale.setScalar(sizes.model*profile.scale)
@@ -149,7 +151,7 @@ export async function makeCast(scene,renderer,data,progress,twilight){
    else if(t%9>6.87)sample('Bow',(t%9-6.87)/2.13,t)
    else play('Clap',t)
   }
-  cast.push({...meta,profile,id,root,model,info,get portrait(){return portraits[cartoon.value]},sample,play,pose,equip,ground,rig,
+  cast.push({...meta,profile,id,root,model,info,get portrait(){return portraits[cartoon.value?1+meadow.value:0]},sample,play,pose,equip,ground,rig,
    perform,get expression(){return frameState},get clip(){return current},
    contact(k){return offset[k].clone().multiplyScalar(model.scale.x).applyQuaternion(model.quaternion)},
    get frame(){return Math.round(actions[current].time*30)}

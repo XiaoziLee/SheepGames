@@ -21,6 +21,7 @@ npm test
 | `npm test` | 比赛判定、选手特长、表情切换、动作衔接、拳套接触和取景 |
 | `npm run test:boxing` | 键盘、多人触控、手柄移动、出拳和暂停恢复 |
 | `npm run test:ui` | 不同窗口尺寸下的控件、文字和角色显示 |
+| `npm run test:theme` | 远景与草地的实际渲染、风格切换、暂停与恢复、精简界面和经典布局 |
 | `npm run test:sound` | 离线音频输出、命中时机、静音和设置保存 |
 | `npm run test:games` | 单项、双人同屏与八项挑战赛 |
 | `node tests/release-check.mjs` | 核对发行入口、选手名单、标志和各项目入口 |
@@ -44,6 +45,7 @@ node tests/acting.mjs --models
 
 - [主循环与比赛流程](../src/games/main.js)协调场景、输入、计时与结算。[选手载入](../src/games/cast.js)管理模型和骨架。
 - [角色造型](../src/games/forms.js)在骨骼绑定姿势下调整脸型、发饰和躯干。[表情与动作衔接](../src/games/acting.js)从上一帧的实际姿势过渡到下一动作，并让出拳和触球在指定帧到位。
+- [原野场景](../src/games/meadow.js)生成山脊、风车、选手台和随风摆动的草叶。[外观设置](../src/games/theme.js)分别管理整体风格和比赛界面，[界面样式](../src/games/meadow.css)保留原有触控布局。
 - [田径、球类与拳击规则](../src/games/rules.js)计算移动、体力与命中。[拳击动作](../src/games/ringside.js)根据位置和步幅调整脚步、朝向和拳套接触。[跑步与球类动作](../src/games/sports.js)共用骨骼控制，处理起跑、弯道内倾、追球和落地缓冲。
 - [游泳、跳水与体操](../src/games/festival.js)共用节拍与评分逻辑。[动作控制](../src/games/routines.js)按同一时间轴更新关节。
 - [触球与击打事件](../src/games/impact.js)记录接触时刻，供[音频](../src/games/sound.js)和[场上特效](../src/games/contact.js)使用。
@@ -58,6 +60,7 @@ Rebuild after editing code or assets. The browser suites run against the built g
 npx playwright install --only-shell chromium
 npm run test:boxing
 npm run test:ui
+npm run test:theme
 npm run test:sound
 npm run test:games
 node tests/release-check.mjs

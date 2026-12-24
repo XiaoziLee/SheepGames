@@ -53,7 +53,11 @@ Either set of keys works in single player. Press <kbd>Space</kbd> to pause and s
 
 **Touch and controllers** · Drag the on-screen stick with one thumb and punch with the other. On a standard gamepad, use the left stick or D-pad to move in the ring. The left, bottom and right face buttons control jab, guard and heavy punch. Two players can use separate gamepads.
 
-**Sound and display** · Select the speaker icon to adjust music and effects separately, toggle camera shake or switch off controller vibration. Press <kbd>M</kbd> to mute or unmute and <kbd>V</kbd> to switch between cel shading and smooth lighting.
+**Scenery** · Choose your athletes on the hillside in the default Meadow theme (**原野**). Select the gear to return to the Classic stadium and menus (**经典**). Both themes support [daylight](https://xiaozilee.github.io/SheepGames/) and [sunset](https://xiaozilee.github.io/SheepGames/#dusk). Press <kbd>V</kbd> to toggle cel shading and smooth lighting.
+
+**Match display** · Press <kbd>I</kbd> or choose **精简** under **设置** in the pause menu. The compact display hides portraits and trims the panels while keeping scores, timing cues and controls visible. Press the key again to restore the full display.
+
+**Sound and vibration** · Select **设置** to adjust music and effects separately, toggle camera shake or switch off controller vibration. Press <kbd>M</kbd> to mute or unmute.
 
 ## Eight-event cup
 

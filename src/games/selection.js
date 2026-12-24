@@ -6,6 +6,7 @@ import {preview,greeting,practiceRows} from './routines.js'
 import {rhythmicBall} from './gym.js'
 const rows=data.concat(practiceRows)
 import {sound,unlock} from './lobby.js'
+import {meadow} from './theme.js'
 const $=id=>document.getElementById(id)
 const pressed=(b,a)=>b.setAttribute('aria-pressed',String(a))
 const make=(s,f)=>{const b=document.createElement('button');b.textContent=s;b.onclick=f;return b}
@@ -91,7 +92,7 @@ export function selection(cast,players,camera,controls,focus,select,onchange,ini
   const at=V(0,(training&&action.live?1.86:training&&tall?1.24:training?1.02:1.24)+rise*.5,11.45)
   controls.enableDamping=false;controls.update();controls.enableDamping=true
   camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*(.5-center),innerWidth,innerHeight)
-  focus(at.clone().add(V(0,training?1.38:1.01,dist)),at,2*Math.atan(height/(2*dist))*180/PI)
+  focus(at.clone().add(V(0,training?1.38:meadow.value?.55:1.01,dist)),at,2*Math.atan(height/(2*dist))*180/PI)
   if(training)controls.update()
  }
  function show(k){

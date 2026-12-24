@@ -1,6 +1,7 @@
 import {Reflector} from 'three/addons/objects/Reflector.js'
 import {T,V,PI,TAU,group,paint,rod,mesh,ring,box,line,tube,sheet,texture,batch,clamp,random} from '../kit.js'
 import {team,trims} from './pavilion.js'
+import {meadow} from './theme.js'
 
 const white='#f8feff',navy='#123e76',metal=paint('#b4d6ed','satin')
 const ripple=`
@@ -8,6 +9,7 @@ const ripple=`
  varying vec4 projected;uniform sampler2D tDiffuse;
  uniform float t;
  uniform float twilight;
+ uniform float uMeadow;
  uniform vec4 lane[2];
  uniform vec2 dim;
  // Interference between two bent wave fields. The tile pattern belongs
@@ -57,6 +59,11 @@ const ripple=`
    float sun=pow(max(dot(refl,normalize(vec3(-.42,.74,-.62))),0.),145.);
    float sun2=pow(max(dot(refl,normalize(vec3(-.8,.44,-.21))),0.),98.);
    float fresnel=pow(1.-view,2.45);
+   if(uMeadow>.5){
+    vec3 jade=vec3(.015,.119,.086)+base*vec3(.89,.81,.62);
+    float rippleEdge=smoothstep(.71,.77,caustic+.05*sin(uv.x*7.+t));
+    base=mix(base,jade,.81)+vec3(.151,.164,.111)*rippleEdge;
+   }
    base=mix(base,vec3(.63,.94,1.),.085+.74*fresnel);
    vec2 mirror=projected.xy/projected.w+n.xz*vec2(.106,.143);
    vec4 sheen=texture2D(tDiffuse,mirror);
@@ -88,6 +95,7 @@ function poolFloor(g,w,d,twilight){
  o.getRenderTarget().texture.type=T.UnsignedByteType
  Object.assign(o.material,{transparent:true,depthWrite:false,toneMapped:false})
  o.material.uniforms.twilight=twilight
+ o.material.uniforms.uMeadow=meadow
  o.renderOrder=2
  box(g,'#0784ad',0,-2.66,0,w,.15,d)
  return o.material.uniforms

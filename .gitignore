@@ -48,6 +48,7 @@
 /tests/*
 !/tests/body.mjs
 !/tests/acting.mjs
+!/tests/theme.mjs
 !/tests/agility.mjs
 !/tests/boxing.mjs
 !/tests/boxing-controls.mjs

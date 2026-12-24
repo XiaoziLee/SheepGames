@@ -1,5 +1,6 @@
 import {T,V,PI,group,clamp} from '../kit.js'
 import {pavilion} from './pavilion.js'
+import {venuePaint} from './theme.js'
 import {pool,spray} from './pool.js'
 import {mats,rhythmicBall,stars} from './gym.js'
 import {swimPose,divePose,gymPose} from './routines.js'
@@ -15,7 +16,7 @@ export function swimmingFrame(camera,at,aspect,stacked,i){
  },target,V(1,.38,1.46),h,34)
 }
 export function festivalStage(scene,env,players,camera,twilight,stadium,focus){
- const set=pavilion(scene,env),extra=group(scene)
+ const set=pavilion(scene,env,twilight),extra=group(scene)
  const stages={},splash=[spray(extra),spray(extra)],balls=[rhythmicBall(extra),rhythmicBall(extra,1)],sparks=[stars(extra),stars(extra)]
  extra.visible=false
  let active='',on=true,split=false
@@ -27,7 +28,10 @@ export function festivalStage(scene,env,players,camera,twilight,stadium,focus){
   if(key!==active){
    if(active)stages[active].root.visible=false
    if(key){
-    stages[key]??=key==='gym'?mats(scene):pool(scene,key==='dive',twilight)
+    if(!stages[key]){
+     stages[key]=key==='gym'?mats(scene):pool(scene,key==='dive',twilight)
+     venuePaint(stages[key].root)
+    }
     stages[key].root.visible=true
    }
    active=key;extra.visible=!!key;split=false

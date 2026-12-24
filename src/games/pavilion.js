@@ -1,4 +1,6 @@
 import {T,group,paint,ball,box,rod,line,tube,ring,batch,sheet,mesh,texture,random,V,PI,TAU,blob} from '../kit.js'
+import {meadowStage} from './meadow.js'
+import {meadow,venuePaint} from './theme.js'
 
 export const team=['#0988de','#ec4060'],trims=['#54f1ff','#ffb184']
 const white='#fffafa',navy='#143560',honey='#ffbe27',gold=paint('#ffb11e','satin')
@@ -153,7 +155,8 @@ function floating(g,x,y,z,col,k){
  f.userData.base=y
  return f
 }
-export function pavilion(scene,env){
+export function pavilion(scene,env,twilight){
+ const hillside=meadowStage(scene,env,twilight)
  const home=group(scene),garden=group(env),live=group(env)
  const stage=group(home),back=group(garden)
  frontGarden(back);batch(back)
@@ -177,9 +180,10 @@ export function pavilion(scene,env){
   o.position.set(Math.sin(j*61.27)*6,j%7,3+(j%9)*.6)
  }
  return {home,live,disks,update(t,active,front,training){
-  live.visible=active;garden.visible=home.visible=front
-  if(active&&!built){horizon(live);batch(live);built=true}
-  if(!front)return
+  hillside(t,front&&meadow.value===1,training)
+  live.visible=active;garden.visible=home.visible=front&&!meadow.value
+  if(active&&!built){horizon(live);batch(live);venuePaint(live);built=true}
+  if(!home.visible)return
   disks.visible=confetti.visible=!training
   floats.forEach((f,j)=>{f.position.y=f.userData.base+.21*Math.sin(t*.94+j);f.rotation.z=Math.cos(t*.68+j)*.17})
   confetti.children.forEach((f,i)=>{
