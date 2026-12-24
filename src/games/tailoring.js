@@ -5,19 +5,20 @@ import {village} from './village-details.js'
 import {teams} from './team-details.js'
 import {pack} from './wolf-details.js'
 import {guests} from './guest-details.js'
+import {prepare,drawExpression} from './expressions.js'
 
 // Color families sampled separately from the supplied artwork. Shared paint
 // names have different meanings on different athletes (a horn or a vest).
 const pigments={
  pleasant:{栗棕:0x845a3e,晴空蓝:0x1781bd,鞋面:0x167bb9,铃铛:0xffc250},
  strong:{麦色:0xb98456,眉峰:0x331d15,运动绑带:0x145bc1,栗棕:0x875c40},
- wolf:{烟灰:0x7b797e,南瓜橙:0xf47742,麦黄:0xffda79,炭灰:0x473842,耳内:0xf5a3a4},
- mech:{沙杏:0xe7bc93,镜片:0x553f66,能量石:0xc73340,棕角:0x795339},
+ wolf:{烟灰:0x7b797e,南瓜橙:0xf47742,麦黄:0xffda79,炭灰:0x473842,耳内:0x979097},
+ mech:{沙杏:0xe7bc93,镜片:0xd9676e,镜下:0xab4645,能量石:0xc73340,棕角:0x795339},
  mei:{'波点蝴蝶结 · 野莓色':0xee789c,糖果粉:0xf7a9bd,樱桃红:0xd64872},
  lazy:{围嘴:0xffcf43,栗棕:0x855c40,眉眼:0x53311e},
  warm:{心袋:0xf9a5c2,糖果粉:0xf787a6,樱桃红:0xd93566,栗棕:0x896041},
  elder:{栗棕:0x885733,黑圆眼镜:0x3b2924},
- swimmer:{碧草绿:0x21844e,角质:0xb08a60,泳镜:0x447aab,金冠:0xffc432},
+ swimmer:{碧草绿:0xe8bd49,角质:0xb08a60,泳镜:0xa1c7da,金冠:0xffc432},
  prince:{琥珀黄:0xffc637,角质:0x624339,金冠:0xffce4f},
  princess:{角质:0x755042,金冠:0xffcd69,缎面:0xa381dc},
  xiaodao:{紫檀:0x542a50,胭脂:0xde455e,角质:0x8e6743},
@@ -34,32 +35,32 @@ const pigments={
  plane:{靛蓝:0x293d9e,胭脂:0xe33939,琥珀黄:0xffb235},
  slim:{碧草绿:0x4a9456,角质:0x946849},
  dadi:{糖果粉:0xffa1bc,樱桃红:0xe34378,角质:0x9c704c},
- suo:{胭脂:0xcd555d,紫檀:0x592d56,角质:0x855b40},
- ying:{角质:0x976846,生长纹:0x744831},
+ suo:{胭脂:0xee858b,紫檀:0xc7accd,靛蓝:0xe89899,角质:0x855b40},
+ ying:{角质:0x86654d,生长纹:0x94703d},
  redwolf:{石榴红:0xc90836,王冠:0xffcc3f,侧毛:0x79777c,内耳:0xb8aeb4},
  littlewolf:{背带裤:0x176ba6,侧毛:0x8b8a8c,内耳:0xb1aeb8},
  banana:{侧毛:0x747478,胸腹绒:0x9a979c,靛蓝:0x45346a},
- night:{角质:0x945a36,侧毛:0x636372,铃口:0x382535},
+ night:{角质:0x945a36,侧毛:0x878388,靛蓝:0x62617c,铃口:0x382535},
  uncle:{琥珀黄:0xb47d46,精钢:0x535152,内耳:0xaaa2a6},
  boxwolf:{石榴红:0xdf4322,王冠:0xffc553,靛蓝:0x362536},
  whitewolf:{包头:0xf9f7f1,琥珀黄:0xd59117},
  wizard:{紫檀:0x633962,靛蓝:0x3e2648},
  knives:{侧毛:0x747479,镀银:0xb1b9be},
- fork:{胭脂:0x921e28,靛蓝:0x490c11},
+ fork:{胭脂:0x921e28,靛蓝:0x2c294e},
  elephant:{碧草绿:0x318350,青苹果绿:0xafd34b,角质:0x805734,生长纹:0x684633},
- duck:{云白:0xe1ba82,糖果粉:0xe76591,碧草绿:0x478260,王冠:0xffce49,琥珀黄:0xeb993a},
- rabbit:{墨绿:0x183b4a,精钢:0x94a5b6},
+ duck:{云白:0xf0c9a6,糖果粉:0xe76591,碧草绿:0x478260,王冠:0xffce49,琥珀黄:0xeb993a},
+ rabbit:{墨绿:0x295463,精钢:0x657597,暖杏:0xc7cbd3},
  egg:{王冠:0xffe52d,湖蓝:0x2ac1f5},
  toad:{浅腹:0xf0daa4,王冠:0xe4b416,角质:0x756035},
  tiger:{靛蓝:0x39344c,鼻头:0x35221b},
  bull:{吻部:0x434347,角质:0x716347,铃铛:0xecbd4b},
- boar:{吻部:0x875333,角质:0xa57454},
+ boar:{吻部:0x875333,角质:0xd89e72},
  hippo:{吻部:0xc4cfd0,胭脂:0xb4273b},
- rhino:{吻部:0xb0aeb2,白瓷:0xf6efde},
- frog:{蛙腹:0xdff8e7,斑纹:0x51ad9c,王冠:0xffdb69,唇珠:0xdf4866}
+ rhino:{吻部:0xb0aeb2,白瓷:0xf6efde,琥珀黄:0xffa905},
+ frog:{暖杏:0xb2d9ce,蛙腹:0xe4f3e5,斑纹:0x72b1a1,王冠:0xffdb69,唇珠:0xdf4866}
 }
 
-function tint(o,key){
+function tint(o,key,height){
  const m=o.material,n=m.name
  const swatch=pigments[key]?.[n]||pigments[key]?.[n.split(/[ ·•]/)[0]]
  if(swatch&&!/拳套|运动 ·|排球 ·|拍线/.test(n)){
@@ -78,18 +79,22 @@ function tint(o,key){
  }
  const rgb=new Color(proportions[key].at(-1)).toArray()
  const shift=rgb.map((v,j)=>v*65535-a.array[pivot+j])
- for(let i=0;i<a.array.length;i+=4)for(let j=0;j<3;j++)
-  a.array[i+j]=Math.max(0,Math.min(65535,Math.round(a.array[i+j]+shift[j])))
+ for(let i=0;i<a.array.length;i+=4){
+  const h=key==='wizard'?o.geometry.attributes.position.getY(i/4)/height:0
+  const shade=1-.945*Math.min(1,Math.max(0,(h-.52)/.143))
+  for(let j=0;j<3;j++)a.array[i+j]=Math.max(0,Math.min(65535,Math.round((a.array[i+j]+shift[j])*shade)))
+ }
  a.needsUpdate=true
 }
 
 export function embroider(model,key,height){
+ prepare(model,key,height)
  const pieces=[]
  model.traverse(o=>{
   if(!o.isSkinnedMesh)return
-  pieces.push(o);tint(o,key)
-  // The headband and both stars were grouped with the smiling mouth in
-  // this rig. Keep them visible through all three mouth poses.
+  pieces.push(o);tint(o,key,height)
+  // The headband was grouped with the smiling mouth in
+  // this rig. Keep it visible through all three mouth poses.
   if(key==='egg'){
    const names=o.skeleton.bones.map(b=>b.name)
    const {position:p,skinIndex:j}=o.geometry.attributes
@@ -102,5 +107,6 @@ export function embroider(model,key,height){
  const design=village[key]||teams[key]||pack[key]||guests[key]
  if(!design)throw Error('Missing fitting for '+key)
  design(tools)
+ drawExpression(tools,key)
  tools.finish()
 }

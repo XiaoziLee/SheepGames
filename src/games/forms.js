@@ -79,8 +79,13 @@ function contour(key,h){
 function sculptPrimitive(profile,bones,positions,normals,joints,name='',colors,second=false){
  const h=2.39*profile.height/100/(.86*profile.scale)
  const shell=profile.key==='sun'||profile.key==='dark'
- const map=second?portrait(profile.key,h):shell?shellContour(profile.key):contour(profile.key,h),q=new Float64Array(12),e=.00018
- const parts=bones.map(b=>heads.has(b)||shell&&/^(Body|Arm|Elbow|Hand|Thigh|Shin|Foot)/.test(b)?1:b==='Body'?(second?1:2):0)
+ const map=second?portrait(profile.key,h,name):shell?shellContour(profile.key):contour(profile.key,h),q=new Float64Array(12),e=.00018
+ const mitt=second&&profile.key==='boxwolf'&&/^(石榴红|缎带)/.test(name)
+ const parts=bones.map(b=>{
+  if(heads.has(b)||shell&&/^(Body|Arm|Elbow|Hand|Thigh|Shin|Foot)/.test(b))return 1
+  if(mitt&&/^Hand[LR]$/.test(b))return 1
+  return b==='Body'?(second?1:2):0
+ })
  if(shell)glaze(profile.key,name,colors,positions)
  let changed=0
  for(let j=0,i=0;j<positions.length;j+=3,i+=4){

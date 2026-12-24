@@ -29,6 +29,9 @@ const celShader=`
    // Warm lit planes, skylight in the shadows and a fine edge on the sun side.
    float lightBand=smoothstep(-.085-1.35*w,-.085+1.35*w,hemi);
    vec3 tint=mix(vec3(.536,.706,.793),vec3(1.09,1.043,.94),lightBand);
+   float faceWash=smoothstep(-.42,.22,hemi);
+   tint=mix(tint,mix(vec3(.82,.79,.84),vec3(1.055,1.032,.996),faceWash),uPeach*.87);
+   tint=mix(tint,mix(vec3(.72,.85,.97),vec3(1.04,1.055,1.11),faceWash),uVelour*.81);
    tint*=mix(vec3(1.),vec3(1.,.793,.738),uDusk);
    vec3 brushed=paintBase*tint*(1.-coverInk*.19);
    brushed+=vec3(.033,.051,.04)*uPeach+paintBase*vec3(.053,.049,.018)*band;
@@ -36,7 +39,7 @@ const celShader=`
    brushed+=vec3(.168,.135,.066)*edge*(.42+uVelour*.58);
    celPaint=mix(celPaint,brushed,.87);
    ink=mix(ink,paintBase*vec3(.152,.203,.239)+vec3(.016,.023,.031),.66);
-   line=1.-smoothstep(.081,.094+feather*1.13,angle);
+   line=1.-smoothstep(.106,.138+feather*1.08,angle);
   }
   celPaint+=uHard*vec3(.33,.31,.25)*smoothstep(.962,.979,gloss);
   outgoingLight=mix(outgoingLight,mix(celPaint,ink,line*.94),.967);
@@ -139,7 +142,9 @@ export function dress(mesh,contact,twilight){
  if(glass)m.roughness=.19
  if(metal)m.roughness=.26
  if(ao){
-  const bytes=Uint8Array.from(atob(ao),c=>c.charCodeAt(0))
+  let bytes=Uint8Array.from(atob(ao),c=>c.charCodeAt(0))
+  const old=mesh.geometry.userData.sourcePoints
+  if(old)bytes=Uint8Array.from(old,i=>bytes[i])
   if(bytes.length!==mesh.geometry.attributes.position.count)throw Error('遮蔽顶点数不一致 · '+name)
   mesh.geometry.setAttribute('cavity',new T.BufferAttribute(bytes,1,true))
  }

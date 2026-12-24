@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {athletes} from './athletes.js'
 import {sculptModel} from './forms.js'
-import {placeArms} from './shells.js'
+import {stylePoses} from './posture.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import manifest from '../../assets/athletes/manifest.json' with {type:'json'}
 const root=new URL('../../',import.meta.url)
@@ -42,12 +42,13 @@ async function modelBuffers(source,g,binary,key){
   if(bounds){aOut.min=bounds.min.toArray();aOut.max=bounds.max.toArray()}
   return g.accessors.push(aOut)-1
  }
- for(const {clip,bone,values} of (key==='sun'||key==='dark'?placeArms(animations,key):[])){
+ for(const {clip,bone,values,path='translation'} of stylePoses(animations,athletes[key])){
+  const itemSize=path==='rotation'?4:3
   const a=g.animations.find(a=>a.name===clip)
-  const channel=a.channels.find(c=>g.nodes[c.target.node].name===bone&&c.target.path==='translation')
+  const channel=a.channels.find(c=>g.nodes[c.target.node].name===bone&&c.target.path===path)
   const sampler=a.samplers[channel.sampler]
-  assert.equal(g.accessors[sampler.output].count,values.length/3)
-  sampler.output=store({array:values,itemSize:3,count:values.length/3},null,true)
+  assert.equal(g.accessors[sampler.output].count,values.length/itemSize)
+  sampler.output=store({array:values,itemSize,count:values.length/itemSize},null,true)
  }
  scene.traverse(o=>{
   if(!o.isSkinnedMesh)return

@@ -1,7 +1,7 @@
 import {athletes} from './athletes.js'
 import {boxingRig} from './ringside.js'
 import {sculptModel} from './forms.js'
-import {placeArms} from './shells.js'
+import {stylePoses} from './posture.js'
 import {acting,attachMotion} from './acting.js'
 import {meadow} from './theme.js'
 import {sizes} from './scale.js'
@@ -34,7 +34,7 @@ export async function makeCast(scene,renderer,data,progress,twilight){
   const glb=await new Response(blobStream).arrayBuffer()
   const {scene:model,animations}=await loader.parseAsync(glb,'')
   sculptModel(model,athletes[meta.key])
-  if(meta.key==='sun'||meta.key==='dark')placeArms(animations,meta.key)
+  stylePoses(animations,athletes[meta.key])
   const gloves=[]
   const root=group(studio);root.add(model);model.rotation.y=PI*.5
   root.name=meta.name

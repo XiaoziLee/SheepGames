@@ -6,7 +6,7 @@ import * as T from 'three'
 import {boxingRig} from '../src/games/ringside.js'
 import {sizes} from '../src/games/scale.js'
 import {sculptModel} from '../src/games/forms.js'
-import {placeArms} from '../src/games/shells.js'
+import {stylePoses} from '../src/games/posture.js'
 const v=(...a)=>new T.Vector3(...a)
 const rows=JSON.parse(fs.readFileSync(new URL('../src/village/motions.json',import.meta.url)))
 const models=JSON.parse(fs.readFileSync(new URL('../assets/athletes/manifest.json',import.meta.url)))
@@ -18,7 +18,7 @@ for(const [i,{key,name}] of Object.values(athletes).entries()){
  root.add(model);model.rotation.y=Math.PI*.5;const profile=Object.values(athletes)[i]
  assert.equal(profile.name,name)
  assert(sculptModel(model,profile)>0)
- if(key==='sun'||key==='dark')placeArms(animations,key)
+ stylePoses(animations,profile)
  model.scale.setScalar(sizes.model*profile.scale)
  const clips=Object.fromEntries(animations.map(c=>[c.name,mixer.clipAction(c)]))
  const rig=boxingRig(model)

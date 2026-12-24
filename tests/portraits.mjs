@@ -37,7 +37,7 @@ for(const actor of portraits){
   assert.equal(p.count,normal.count)
   for(let i=0;i<p.count;i++){
    const bone=names[j.getX(i)]
-   assert(/^(Head|Body|ArmL|ArmR|Eyes|Smile|Cane|Bell)$/.test(bone),name+' joint '+bone)
+   assert(/^(Head|Body|ArmL|ArmR|FootL|FootR|Eyes|Focus|Blink|Smile|Effort|Breath|Cane|Bell)$/.test(bone),name+' joint '+bone)
    assert.equal(skinWeight.getX(i),1)
    assert(Math.abs(point.fromBufferAttribute(normal,i).length()-1)<.00001,name+' normal')
    assert(point.fromBufferAttribute(p,i).length()<4.8,name+' position')
@@ -58,6 +58,9 @@ for(const actor of portraits){
  if(key==='egg')assert(band>0&&probes.has('Eyes')&&probes.has('Smile'))
  if(key==='redwolf')assert(probes.has('Eyes')&&probes.has('Smile'))
  if(key==='strong')assert(probes.has('ArmL')&&probes.has('ArmR'))
+ if(key==='mei')assert(probes.has('FootL')&&probes.has('FootR'))
+ if(['wizard','blackgoat','banana'].includes(key))
+  for(const layer of ['Focus','Blink','Effort','Breath'])assert(probes.has(layer),key+' '+layer)
  if(key==='elder')assert(probes.has('Cane'))
  if(key==='pleasant')assert(probes.has('Bell'))
  // A sample on every used attachment joint at the start, middle and end

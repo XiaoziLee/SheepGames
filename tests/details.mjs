@@ -101,7 +101,7 @@ try {
    const o=data[key]??={n:0,r:0,g:0,b:0,min:w,max:0,up:h,down:0,white:0}
    const x=i/4%w,y=h-1-Math.floor(i/4/w)
    if(!before){
-    if(differs(glance,i)){
+    if(differs(glance,i)&&(name!=='山羊'||key.startsWith('细节 · '))){
      if(/瞳孔|虹膜/.test(key))motion.iris++
      if(/眼神光/.test(key))motion.glint++
     }
@@ -137,7 +137,12 @@ try {
   assert(r.clearance>0&&r.count>100000,r.name+' '+r.light)
   if(before)continue
   assert(r.motion.iris>60&&r.motion.glint>20&&r.motion.torso>75,r.name+' '+JSON.stringify(r.motion))
-  const find=re=>Object.entries(r.data).find(([k])=>re.test(k))?.[1]
+  // A skin can reuse the old eye paint on other components. For the
+  // swimmer, require the new eyelid-clipped layers to pass on their own.
+  const find=re=>Object.entries(r.data).find(([k])=>{
+   if(r.name==='山羊'&&/瞳孔|虹膜|眼神光|眼白/.test(re.source)&&!k.startsWith('细节 · '))return false
+   return re.test(k)
+  })?.[1]
   for(const re of [/金冠/,/瞳孔/,/眼白/,/眼神光.*雪白/,/虹膜/,/短羊绒/,/杏桃/,r.name==='山羊'?/蓝水晶/:r.name==='羚羊王子'?/罗纹/:/香芋/]){
    assert(find(re)?.n>30,r.name+' '+r.light+' '+re)
   }

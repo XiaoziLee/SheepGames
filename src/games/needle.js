@@ -47,6 +47,14 @@ export function needle(pieces,height,key){
  const unit=height/100,batch=reliefBatch(pieces[0]),surfaces={}
  let bone='Head',kind='造型'
  const bind=(id,type='造型')=>{bone=id;kind=type}
+ // For moving features sample the bare face, without the nose, fringe or
+ // spectacles. Those pieces should occlude the face when seen in profile.
+ function skin(x,y){
+  surfaces.skin??=surface(pieces.filter(o=>/杏桃|麦色|沙杏|烟灰/.test(o.material.name)),unit,'Head')
+  const z=surfaces.skin(x,y)
+  if(!Number.isFinite(z))throw Error(key+' face outside skin at '+[x,y])
+  return z
+ }
  function depth(x,y){
   const j=/^(Smile|Eyes|Focus|Blink|Effort|Breath)$/.test(bone)?'Head':bone
   surfaces[j]??=surface(pieces,unit,j)
@@ -118,5 +126,5 @@ export function needle(pieces,height,key){
    return [x+(w+a)*cs,y+(h+a)*sn,z+r*sin(v*tau)+tilt*cs]
   })
  }
- return {bead,lock,line,oval,depth,ring,patch,bind,finish:batch.finish}
+ return {bead,lock,line,oval,depth,skin,ring,patch,bind,finish:batch.finish}
 }
