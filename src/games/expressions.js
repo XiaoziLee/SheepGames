@@ -17,12 +17,12 @@ const gaze={
  boxwolf:[10.49,67.64,6.51,5.74,2.73,0,-.11,.37,2.52],
  whitewolf:[11,67.86,6.18,6.57,2.68,0,-1.01],
  bull:[10.55,75.38,6.39,4.86,2.1,.4,.08,.22,1.86],
- boar:[10.67,72.26,6.82,4.66,2.35,.32,-.45,.24,1.53],
+ boar:[10.33,72.3,6.48,4.35,1.46,.13,-.96,.18,1.77],
  tiger:[10.52,74,6.43,6.69,3.74,.14,.18],
  rabbit:[11.2,64.57,5.52,5.31,2.29,.17,-.3,.18,2.1]
 }
 const closed=new Set(['daoyang','banana','suo','ying','hippo','blackgoat','wizard'])
-const mouths=new Set(['swimmer','princess','daoyang','coach','ramchief','mechlead','flower','angel','plane','slim','dadi','littlewolf','banana','night','uncle','boxwolf','whitewolf','wizard','knives','fork','rabbit','egg','hippo','boar'])
+const mouths=new Set(['swimmer','princess','daoyang','coach','ramchief','mechlead','flower','angel','plane','slim','dadi','littlewolf','banana','night','uncle','boxwolf','whitewolf','wizard','knives','fork','rabbit','egg','hippo','boar','toad','rhino','suo','ying'])
 const sides=[-1,1],ink=0x261b24,fur=0x513529,snow=0xfffdfa
 const squint=new Set(['wizard','banana','hippo','blackgoat'])
 // Closed, clenched and panting mouths are sized to each muzzle. The last
@@ -35,7 +35,7 @@ const exertion={
  boxwolf:[52.06,9.24,3.57,3.88],whitewolf:[52.81,8.86,2.92,1.32],
  wizard:[51.93,10.71,2.71,.82],fork:[51.48,7.47,2.25,.92],
  knives:[51.81,4.54,2.54,.28],rabbit:[43.01,8.84,1.56,.19],
- blackgoat:[51.79,9.44,2.14,1.4],toad:[57.62,13.48,3.27,3.78],
+ blackgoat:[51.79,9.44,2.14,1.4],toad:[57.86,13.94,3.27,3.36],
  redwolf:[45.93,3.82,1.33,.06],slim:[46.63,4.03,2.83,.11]
 }
 
@@ -48,7 +48,7 @@ export function prepare(model,key,height){
   const g=o.geometry,n=o.material.name,bones=o.skeleton.bones.map(b=>b.name)
   const j=g.attributes.skinIndex
   const keep=b=>{
-   if(b==='Eyes'&&(gaze[key]||closed.has(key)))return false
+   if(b==='Eyes'&&(gaze[key]||closed.has(key)||key==='egg'))return false
    if(b==='Focus'&&(gaze[key]||squint.has(key)))return false
    if(b==='Blink'&&squint.has(key))return false
    if((b==='Effort'||b==='Breath')&&exertion[key])return false
@@ -57,8 +57,12 @@ export function prepare(model,key,height){
     if(key==='egg'&&n.startsWith('湖蓝'))return true
     return false
    }
-   if(key==='banana'&&b==='Body'&&n.startsWith('靛蓝'))return false
+   if(key==='coach'&&b==='Body'&&n.startsWith('石榴红'))return false
+   if(key==='banana'&&b==='Body'&&/靛蓝|胸腹绒/.test(n))return false
+   if(key==='rhino'&&b==='Body'&&/眉睫|靛蓝/.test(n))return false
    if(b!=='Head')return true
+   if(key==='toad'&&n.startsWith('角质'))return false
+   if(key==='frog'&&n.startsWith('斑纹'))return false
    if(key==='egg'&&n.startsWith('王冠'))return false
    if(key==='duck'&&n.startsWith('云白'))return false
    if(key==='rabbit'&&/鼻头|眼神光|眼白/.test(n))return false
@@ -72,7 +76,10 @@ export function prepare(model,key,height){
   // The ear lining and the diagonal face stripe share a paint and a joint.
   // Keep whole triangles of the ears. The stripe belongs to other wolves.
   const split=key==='uncle'&&n.startsWith('内耳')
-  const include=i=>mask[j.getX(i)]&&(!split||bones[j.getX(i)]!=='Head'||g.attributes.position.getZ(i)<height*.045)
+  // The boar's mane shares a material with two obsolete nostrils.
+  const mane=key==='boar'&&n.startsWith('眉睫')
+  const include=i=>mask[j.getX(i)]&&(!(split||mane)||bones[j.getX(i)]!=='Head'||
+   (mane?g.attributes.position.getY(i)>height*.8:g.attributes.position.getZ(i)<height*.045))
   if(indices.every(include))continue
   const index=[],remap=new Map()
   for(let i=0;i<indices.length;i+=3){
@@ -143,6 +150,9 @@ function painter(t){
    }
    region(b,kind,color,X,Y,a,low,top,base+d,26,limit(-1),limit(1))
   }
+  if(key==='coach'){
+   region(b,'眼睑',0x8c5949,x,y-.53,w+1.62,k=>-h*1.22*arch(k),k=>.86*arch(k)+s*k*tilt,.19)
+  }
   disc('眼缘',key==='flower'||key==='dadi'?0x6c394e:0x503532,x,y,w+.25,h+.29,0)
   disc('眼白',snow,x,y,w,h,.09)
   disc('虹膜',key==='flower'?0x663453:0x443442,px,py,r,r*1.03,.26)
@@ -171,7 +181,8 @@ function brows(p,key,s,e='Eyes'){
  const {mark,dot}=p,b='眉睫'
  const brow=(x,y,w,thick,rise,tilt,paint=ink)=>mark(e,b,paint,s*x,y,w,k=>tilt*s*k+rise*(1-k*k),thick)
  switch(key){
-  case 'coach':brow(10.7,60.6,7.3,1.39,1.36,2.74);break
+  case 'coach':
+   mark(e,b,ink,s*10.5,58.68,6.37,k=>2.68*k*s+.88*arch(k),1.66,.54);break
   case 'ramchief':brow(8.4,69,4.67,1.55,-.63,1.24,snow);break
   case 'daoyang':
    brow(10.1,56.4,4.67,.62,1.36,.23,0x6c4733)
@@ -191,15 +202,24 @@ function brows(p,key,s,e='Eyes'){
    brow(9.33,68.41,5.51,1.34,.48,-.41)
    for(let i=0;i<3;i++)brow(13.55+i,54.5+i*.52,.45,.14,-.05,.61)
    break
-  case 'suo':brow(9.6,59,4.2,.46,1.32,.1,0x58333c);brow(9,66.6,3.36,.21,-.67,-1,0x99614d);break
-  case 'ying':brow(9.73,60.29,4.07,.49,1.42,-.08);brow(9.74,68.7,5.24,1.19,-.38,-.83,snow);break
+  case 'suo':
+   brow(9.97,59.45,2.97,.64,1.09,-.12,0x58333c)
+   brow(10,66.3,3.26,.24,-.63,-1.09,0x9d5f62)
+   dot(e,'贴面',0xfba695,s*15.3,56.46,2.99,1.32,.42)
+   dot(e,'贴面',0xffdcce,s*15.71-.75,56.91,.79,.37,.61);break
+  case 'ying':{
+   brow(9.49,60.07,2.72,.45,1.39,-.08)
+   const arch=k=>-1.23*s*k-.59*(1-k*k)
+   p.region(e,b,snow,s*9.52,67.45,5.19,k=>arch(k)-1.43,k=>arch(k)+1.39,.51)
+   break
+  }
   case 'wizard':
    mark(e,b,0x392d40,s*10.46,65.59,5.36,k=>1.71*s*k-.63*arch(k),1.26,.51)
    dot(e,b,0x190f1e,s*10.12,65.66,1.51,1.18,.68)
    break
   case 'banana':
-   dot(e,'瞳孔',ink,s*4.4,68.85,1.27,1.48,.45)
-   brow(4.85,70.65,4.38,.46,-.31,.49,0x40383f);break
+   dot(e,'瞳孔',0x120f12,s*4.28,68.29,1.01,1.1,.45)
+   brow(5.14,69.34,5.17,.22,-.21,.37,0x40383f);break
   case 'night':
    mark(e,b,ink,s*10.51,74.72,6.53,k=>s*k*2.76,1.87,.5);break
   case 'uncle':
@@ -207,8 +227,8 @@ function brows(p,key,s,e='Eyes'){
   case 'boxwolf':
    mark(e,b,ink,s*10.48,74.29,7.75,k=>3.21*k*s+.77*cos(k*PI*2),1.56,.5);break
   case 'tiger':brow(11.9,82.49,7.32,1.68,s>0?3:-1.89,-s*.2);break
-  case 'bull':case 'boar':
-   brow(10,key==='bull'?78.11:74.74,6.89,1.44,.27,2.42,0x3a2925);break
+  case 'boar':brow(10.45,73.83,6.98,.77,.14,2.11,0x36231e);break
+  case 'bull':brow(10,78.11,6.89,1.44,.27,2.42,0x3a2925);break
   case 'hippo':
    brow(10.3,81,6.63,.78,-1.27,1.31,0x59676c)
    brow(10.3,78.43,6.21,.28,-.8,1.14,0x859493);break
@@ -269,14 +289,31 @@ export function drawExpression(t,key){
  }
  switch(key){
   case 'egg':
-   dot('Head','贴面',0xffdf20,0,51.39,24.34,20.8,.22)
-   dot('Head','贴面',0xffeb32,0,52,24.26,20.17,.31)
+   dot('Head','贴面',0xffd52b,0,51.39,23.77,22.14,.22)
+   dot('Head','贴面',0xffeb32,0,52.6,23.69,20.99,.31)
    for(const s of sides)mark('Head','贴面',0x604933,s*15,71.35,2.89,k=>1.61*(1-k*k)-.33*s*k,.21,.63)
    break
   case 'swimmer':smile(44.1,9.45,.71,.27);break
   case 'princess':smile(40.02,3.35,.44,.32,0xbb5668);break
   case 'daoyang':laugh(43.48,5.78,3.93);break
-  case 'coach':smile(38.93,5.6,.09,.23);break
+  case 'coach':
+   smile(37.34,3.13,.16,.16,0x683d32)
+   for(const s of sides){
+    for(const [x,y] of [[8.23,38.71],[9.9,39.66],[11.39,38.88],[12.77,40.29],[7.02,37.44],[5.6,38.73],[3.5,36.6]])
+     dot('Head','贴面',0x824e36,s*x,y,.19,.21,.36)
+   }
+   mark('Head','贴面',0xab715e,15.61,48.37,6.14,k=>1.69*k+.98*k*k,1.29,.24)
+   break
+  case 'suo':
+   dot('Smile','唇线',0xe58b8f,0,46.37,3.4,.73,.34)
+   smile(46.57,5.29,.31,.16,0x8e5656);break
+  case 'ying':
+   mark('Smile','唇线',0x985b48,0,46,6.24,k=>k*.59+.53*k*k,.22)
+   dot('Smile','唇线',0xc88160,1,44.45,1.56,.27,.36);break
+  case 'toad':
+   smile(58.71,19.11,-.38,.36,0x372e1f)
+   for(const s of sides)mark('Smile','唇线',0x473d28,18.99*s,58.28,.64,k=>k*3.24*s,.35)
+   break
   case 'ramchief':smile(45,6.61,-.65,.33);break
   case 'mechlead':smile(46.33,5.33,-.12,.35);break
   case 'flower':laugh(48.38,10.13,6.94,1.03);break
@@ -286,8 +323,8 @@ export function drawExpression(t,key){
   case 'dadi':laugh(48.32,4.94,7.14,1.51);break
   case 'littlewolf':laugh(51.03,10.98,6.74);break
   case 'banana':
-   smile(51.09,11.68,1.28,.26,0x3b2d39)
-   for(const s of sides)region('Smile','牙齿',snow,10*s,52.07,1.19,k=>k*s*.22,k=>k*s*.22+2.76*(1-abs(k)),.72)
+   smile(50.62,14.62,1.68,.22,0x3b2d39)
+   for(const s of sides)region('Smile','牙齿',snow,11.96*s,51.75,1.07,k=>k*s*.22,k=>k*s*.22+3.42*(1-abs(k)),.72)
    break
   case 'night':laugh(52.71,3.53,4.37);break
   case 'uncle':

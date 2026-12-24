@@ -57,16 +57,22 @@ export const pack={
   }
  },
  banana(t){
-  const {bind,line,lock,oval}=t
+  const {bind,line,lock,patch,depth}=t
   for(const s of sides){
    bind('Head')
-   lock(grey,[[s*18,63,8,3.4],[s*23,60.67,10,3.91],[s*28.7,57,9.5,2.13],[s*32,56.4,7,.16]],.75)
+   lock(grey,[[s*18,66,4,4.04],[s*23,64.89,9.6,4.98],[s*27.95,61.5,8.51,2.67],[s*32.91,60.7,6,.12]],.88)
+   lock(grey,[[s*20,63,4,3.77],[s*24.11,59.41,9.73,3.43],[s*29.82,56.37,7,.17]],.72)
    bind('Head','贴面')
-   line(0x534653,[[s*13.6,64.6,.14],[s*17.2,63.16,.43],[s*20.22,64.1,.09]])
-   oval(0xad7975,s*16.9,61.5,2.81,.91,s*.29)
-   bind('Body','贴面')
-   line(0xada5a8,[[s*11.6,35,.12],[s*14.3,29,.61],[s*14.6,24,.11]],.46)
+   for(let i=0;i<3;i++)line(0x524c52,[[s*(19.47+i),80.44-i*.69,.06],[s*(20.55+i),79.28-i*.78,.24],[s*(20.77+i),78.36-i*.69,.07]],.42)
   }
+  bind('Body','贴面')
+  // Project the belly onto the torso to avoid an intersection between
+  // two almost concentric ellipsoids during the breathing cycle.
+  patch(0x9e9da0,40,24,(u,v)=>{
+   const a=(u-.5)*Math.PI
+   const x=16.91*Math.sin(a),y=27.68+18.43*(2*v-1)*Math.cos(a)
+   return [x,y,depth(x,y)+.4]
+  })
  },
  night({bind,lock,line}){
   const slate=0x85818a
