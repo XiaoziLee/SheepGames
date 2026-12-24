@@ -10,8 +10,9 @@ import {meadow} from './theme.js'
 const $=id=>document.getElementById(id)
 const pressed=(b,a)=>b.setAttribute('aria-pressed',String(a))
 const make=(s,f)=>{const b=document.createElement('button');b.textContent=s;b.onclick=f;return b}
+export const startingPair=initial=>[initial,initial===8?9:initial===2?0:2]
 export function selection(cast,players,camera,controls,focus,select,onchange,initial){
- const ids=[initial,initial===8?9:initial===2?0:2]
+ const ids=startingPair(initial)
  let duo=false,view='home',side=0,elapsed=0,action=rows[7],fraction=0,playing=true,speed=1
  let pointer=0,hero=cast[initial],gap=1.42
  let rehearsal=null

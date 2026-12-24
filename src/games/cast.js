@@ -23,7 +23,10 @@ export async function makeCast(scene,renderer,data,progress,twilight){
  lens.position.set(0,1.84,6)
  const rt=new T.WebGLRenderTarget(214,180,{samples:4})
  rt.texture.colorSpace=T.SRGBColorSpace
- const buf=new Uint8Array(214*180*4)
+ const buffers=Array.from({length:3},()=>new Uint8Array(214*180*4))
+ // A model can take longer than one frame to parse, dress and pose. Leave
+ // the browser a chance to present the camera between these CPU phases.
+ const yieldFrame=()=>new Promise(done=>setTimeout(done,0))
  const tile=document.createElement('canvas');tile.width=214;tile.height=180
  const ctx=tile.getContext('2d')
  for(const [id,meta] of data.entries()){
@@ -33,6 +36,7 @@ export async function makeCast(scene,renderer,data,progress,twilight){
   const blobStream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
   const glb=await new Response(blobStream).arrayBuffer()
   const {scene:model,animations}=await loader.parseAsync(glb,'')
+  await yieldFrame()
   sculptModel(model,athletes[meta.key])
   stylePoses(animations,athletes[meta.key])
   const gloves=[]
@@ -93,19 +97,27 @@ export async function makeCast(scene,renderer,data,progress,twilight){
   lens.position.y=rawHeight*.683
   lens.zoom=2.94/rawHeight
   lens.updateProjectionMatrix()
+  if(id===0)await renderer.compileAsync(studio,lens)
+  else await yieldFrame()
   const look=cartoon.value,theme=meadow.value
-  const portraits=[0,1,2].map(value=>{
+  // Queue the three readbacks before waiting. Keep the shared lighting
+  // restored while the GPU finishes so the orbit can paint in between.
+  const readbacks=buffers.map((buf,value)=>{
    cartoon.value=Number(value>0)
    meadow.value=Number(value===2)
    renderer.setClearColor(0,0);renderer.setRenderTarget(rt);renderer.render(studio,lens)
-   renderer.readRenderTargetPixels(rt,0,0,214,180,buf);renderer.setRenderTarget(null)
+   return renderer.readRenderTargetPixelsAsync(rt,0,0,214,180,buf)
+  })
+  renderer.setRenderTarget(null)
+  cartoon.value=look;meadow.value=theme
+  await Promise.all(readbacks)
+  const portraits=buffers.map(buf=>{
    const img=ctx.createImageData(214,180)
    for(let y=0;y<180;y++)img.data.set(buf.subarray((179-y)*856,(180-y)*856),y*856)
    for(let j=0;j<img.data.length;j+=4)if(img.data[j+3]<135)img.data[j+3]=0
    ctx.putImageData(img,0,0)
    return tile.toDataURL()
   })
-  cartoon.value=look;meadow.value=theme
   scene.add(root);root.visible=false
   const profile=athletes[meta.key]
   model.scale.setScalar(sizes.model*profile.scale)
@@ -158,8 +170,7 @@ export async function makeCast(scene,renderer,data,progress,twilight){
    contact(k){return offset[k].clone().multiplyScalar(model.scale.x).applyQuaternion(model.quaternion)},
    get frame(){return Math.round(actions[current].time*30)}
   })
-  progress(id+1)
-  if(id%2===1)await new Promise(resolve=>setTimeout(resolve,0))
+  await progress(id+1,root)
  }
  rt.dispose()
  return cast

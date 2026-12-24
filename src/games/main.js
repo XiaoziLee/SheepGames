@@ -1,4 +1,5 @@
 import {depthLens} from './focus.js'
+import {stadiumOrbit} from './orbit.js'
 import {Festival,festivalEvents} from './festival.js'
 import {festivalStage,swimmingFrame} from './aquatics.js'
 import {athletics,timber,entranceGlass} from './surfaces.js'
@@ -10,7 +11,7 @@ import {arena} from '../arena.js'
 import {daylightRig} from './lighting.js'
 import {landmarks} from '../landmarks.js'
 import {makeCast} from './cast.js'
-import {selection} from './selection.js'
+import {selection,startingPair} from './selection.js'
 import {Track,Boxing,events,Rally} from './rules.js'
 import {dashboard} from './hud.js'
 import {bindInput} from './input.js'
@@ -30,8 +31,7 @@ import {followShot} from './follow.js'
 const $=id=>document.getElementById(id)
 const loading=$('loading'),loadingText=$('loadingText'),progress=$('loadProgress')
 async function boot(){
- loadingText.textContent='正在布置场馆'
-initSound()
+loadingText.textContent='正在布置场馆'
 appearance(key=>{
  if(key==='theme'){
   daylight(night)
@@ -80,21 +80,6 @@ const venue=arena(stadium,entranceGlass)
 venuePaint(scene)
 light.stadium()
 const params=new URLSearchParams(location.search)
-const data=JSON.parse($('models').textContent)
-$('models').remove()
-progress.max=data.length
-const cast=await makeCast(scene,renderer,data,i=>{
- progress.value=i
- loadingText.textContent=i===data.length?'即将开赛':'选手入场中　'+i+' / '+data.length
-},twilight)
-const players=[]
-let team,opponent
-const colors=['#087abc','#db4551']
-function change(a,b){
- team=a.name;opponent=b.name
- $('pair').textContent=(document.body.classList.contains('duo')?'蓝方 · '+team+'　　 红方 · ':'我方 · '+team+'　　 电脑 · ')+opponent
- $('p1').style.background=colors[0];$('p2').style.background=colors[1]
-}
 let night=false
 function daylight(dusk){
  night=dusk
@@ -104,10 +89,66 @@ function daylight(dusk){
 }
 $('timeOfDay').onclick=()=>daylight(!night)
 daylight(location.hash==='#dusk')
+const lens=depthLens(scene,renderer,camera,controls.target)
+const orbit=stadiumOrbit(loading)
+lens.env.add(stadium)
+mountains.visible=!!meadow.value
+clouds.visible=distantHills.visible=!meadow.value
+let clock=0
+function scenery(){
+ // The classic clouds sit inside the camera path at track height. Move
+ // them beyond the orbit, keeping the original positions for races.
+ const stretch=stadium.parent===lens.env?1.8:1
+ clouds.scale.set(stretch,1,stretch)
+ waterClock.value=clock
+ balloons.forEach((m,i)=>{m.position.y=m.userData.height+Math.sin(clock*.86+i*1.4)*.49})
+}
+// Start the live panorama as soon as the program arrives. The parser can
+// continue receiving the audio and character data while this camera runs.
+let opening,previous=-Infinity,cast
+const requestedPlayer=Number(params.get('player')??8)
+const openingPair=startingPair(requestedPlayer)
+function approach(){
+ const now=performance.now()
+ const resized=canvas.width!==innerWidth||canvas.height!==innerHeight
+ if(resized)renderer.setSize(innerWidth,innerHeight,false)
+ if(resized||previous===-Infinity||(orbit.moving&&now-previous>=31)){
+  orbit.update(now)
+  clock+=Number.isFinite(previous)?Math.min(.08,(now-previous)/1000):0
+  previous=now
+  scenery()
+  lens.draw(camera,true,true,orbit)
+  loading.dataset.live=''
+ }
+ opening=requestAnimationFrame(approach)
+}
+try{
+ approach()
+ if(document.readyState==='loading')await new Promise(done=>document.addEventListener('DOMContentLoaded',done,{once:true}))
+ initSound()
+ const data=JSON.parse($('models').textContent)
+ $('models').remove()
+ progress.max=data.length
+ cast=await makeCast(scene,renderer,data,async(i,root)=>{
+  // Compile the home lighting during cast preparation, before the camera lifts.
+  if(openingPair.includes(i-1))await renderer.compileAsync(root,camera,scene)
+  progress.value=i
+  loadingText.textContent=i===data.length?'即将开赛':'选手入场中　'+i+' / '+data.length
+ },twilight)
+}finally{
+ cancelAnimationFrame(opening)
+}
+const players=[]
+let team,opponent
+const colors=['#087abc','#db4551']
+function change(a,b){
+ team=a.name;opponent=b.name
+ $('pair').textContent=(document.body.classList.contains('duo')?'蓝方 · '+team+'　　 红方 · ':'我方 · '+team+'　　 电脑 · ')+opponent
+ $('p1').style.background=colors[0];$('p2').style.background=colors[1]
+}
 const cams=[...document.querySelectorAll('[data-cam]')]
 let shot=0,aspect=1,mode='preview',race=new Track(),lastFrame=0,prev=0
-const lineup=selection(cast,players,camera,controls,focus,select,change,cast[Number(params.get('player')??8)]?.id??0)
-const lens=depthLens(scene,renderer,camera,controls.target)
+const lineup=selection(cast,players,camera,controls,focus,select,change,cast[requestedPlayer]?.id??0)
 const stage=festivalStage(scene,lens.env,players,camera,twilight,stadium,focus)
 const sports=competition(scene,players,focus,cast)
 sports.select('sprint')
@@ -163,7 +204,7 @@ $('look').onclick=toggleLook
 addEventListener('keydown',e=>{
  if(e.code==='KeyV'&&!e.repeat&&!e.metaKey&&!e.altKey&&!e.ctrlKey&&!$('skills').open)toggleLook()
 })
-let clock=0,kind='sprint',match=null
+let kind='sprint',match=null
 const game=()=>match||race
 function focus(position,target,fov){
  camera.fov=fov;camera.position.copy(position);camera.lookAt(target)
@@ -237,7 +278,7 @@ function render(){
    mat.elements[8]+=kick.dx;mat.elements[9]+=kick.dy
    camera.projectionMatrixInverse.copy(mat).invert()
   }
-  lens.draw(camera,!!match?.festival||closeup,closeup,lineup.view==='home')
+  lens.draw(camera,!!match?.festival||closeup,closeup,lineup.view==='home'?orbit:null)
   if(kick){camera.zoom=1;camera.updateProjectionMatrix()}
   return
  }
@@ -461,10 +502,11 @@ function draw(){
  controlsIn.poll()
  const now=performance.now(),dt=Math.min(.1,(now-lastFrame)/1000);lastFrame=now
  const idle=mode==='paused'||mode==='result'||$('choose').open||$('skills').open||dialog.open||$('mixer').open||$('routes').open
- if(idle&&idleFrame){requestAnimationFrame(draw);return}
+ if(idle&&idleFrame&&!orbit.entering){requestAnimationFrame(draw);return}
  idleFrame=idle
  if(mode!=='paused')clock+=dt
- waterClock.value=clock
+ if(lineup.view==='home')orbit.update(now)
+ else if(orbit.entering)orbit.finish()
  if(mode==='preview'){if(lineup.view==='arena')sports.warmup(clock);lineup.animate(dt,clock)}
  else if(mode==='roam')trail.update(dt)
  else if(mode==='running'){tick(now);dash.draw(game(),players);track()}
@@ -476,11 +518,11 @@ function boxingPositions(fight){
  return fight.people.map(({x,z,move,stride,blocking,dash})=>({x,z,move,stride,blocking,dash}))
 }
 function paintScene(){
- balloons.forEach((m,i)=>{m.position.y=m.userData.height+Math.sin(clock*.86+i*1.4)*.49})
  const festival=!!match?.festival
  const front=mode==='preview'&&['home','practice'].includes(lineup.view)
  const roaming=mode==='roam'
  stage.setup(festival?kind:'',front,lineup.view==='practice',clock,roaming,lineup.gap)
+ scenery()
  mountains.visible=stadium.visible&&!!meadow.value
  clouds.visible=distantHills.visible=stadium.visible&&!meadow.value
  let surface=mode==='preview'&&lineup.view==='practice'?-.213:mode==='preview'&&lineup.view==='home'?.035:sports.surface
@@ -506,7 +548,6 @@ function paintScene(){
  light.fit(mode,lineup.view,kind,players,camera.position)
  render()
  if(params.has('stats'))window.sceneCost={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,mode,kind,view:lineup.view,players:players.map(p=>[p.name,p.clip,p.frame]),phase:match?.phase,state:match?.state,duo:lineup.duo,side:match?.side,high:match?.high,power:match?.power,who:game().winner,time:game().time,beat:match?.festival?match.cue(0):undefined,pose:match?.sideState?.map(s=>[s.dist,s.earned,s.chain]),score:[...(match?.scores??race.distance)]}
- if(!loading.hidden)loading.hidden=true
  if(params.has('stats'))window.sceneCost.acting=players.map(p=>p.expression)
  if(params.has('stats')&&roaming)window.sceneCost.trail=trail.stats()
  if(params.has('stats')&&match?.kind==='boxer'){
@@ -519,18 +560,22 @@ function paintScene(){
   })
  }
 }
+const openingLogo=document.querySelector('header .logo').getBoundingClientRect()
 lineup.show('home')
 resize()
 if(params.get('explore')==='1')explore()
 else if(params.has('clip'))lineup.practice(params.get('clip'))
 else if(Object.hasOwn(events,params.get('event')))start(params.get('event'))
 else if(params.get('start')==='1')start()
+orbit.enter(openingLogo)
 draw()
 
 }
 boot().catch(e=>{
  console.error(e)
  loading.hidden=false
+ delete loading.dataset.live
+ delete document.body.dataset.arriving
  loading.dataset.error=loading.dataset.error||'boot'
  loadingText.textContent=loading.dataset.error==='webgl'?'运动场载入失败，请使用支持 WebGL 2 的浏览器并开启硬件加速。':'运动场载入失败，请刷新页面后重试。'
 })

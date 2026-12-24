@@ -124,6 +124,7 @@ export function daylightRig(scene,renderer,twilight){
  function toggle(dusk,clouds,lamps){
   span=0;evening=dusk;twilight.value=dusk?1:0
   sun.set(dusk?-.91:-.86,dusk?.57:1.20,dusk?-.55:.71).normalize()
+  key.position.copy(key.target.position).addScaledVector(sun,20)
   lightRight.crossVectors(up,sun).normalize();lightUp.crossVectors(sun,lightRight)
   key.color.set(dusk?'#ffab61':'#ffedcc')
   key.intensity=dusk?3.21:2.09

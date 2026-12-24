@@ -21,6 +21,17 @@ body[data-view=boot] header .logo{width:min(61vw,42vh,410px);max-width:none}
 @media(prefers-reduced-motion:reduce){#loadProgress:indeterminate{animation:none}}
 #loading[data-error] #loadStatus{padding:12px;background:#112e34ed;border-radius:6px}
 #loading[data-error] #loadProgress{display:none}
+#loading[data-live]{background:transparent}
+#loading[data-live] img{opacity:0;transition:opacity .34s ease-out}
+body[data-arriving] #loading::after{opacity:calc(1 - var(--arrival))}
+body[data-arriving] #loadStatus{opacity:calc(1 - 3 * var(--arrival));translate:0 calc(18px * var(--arrival))}
+body[data-arriving] header{z-index:7}
+body[data-arriving] header .logo{transform-origin:top left}
+body[data-arriving] header .extras{pointer-events:none}
+body[data-arriving] header>:not(.logo),body[data-arriving] #lineup{opacity:var(--selection)}
+body[data-arriving] #lineup{translate:0 calc(22px * (1 - var(--selection)))}
+body[data-arriving]::after{opacity:var(--arrival)}
+@media(prefers-reduced-motion:reduce){#loading[data-live] img{transition:none}}
 #lineup,#practice{position:fixed;bottom:max(3.4vh,env(safe-area-inset-bottom));z-index:3;left:50%;transform:translateX(-50%)}
 #lineup{width:min(94vw,984px,126vh);display:grid;gap:clamp(10px,1.95vh,22px);justify-items:center}
 #duel{display:flex;gap:18px;align-items:center}
