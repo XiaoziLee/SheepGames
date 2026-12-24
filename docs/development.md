@@ -40,7 +40,9 @@ npm run export:models
 node tests/acting.mjs --models
 ```
 
-输出目录为 `dist/SheepGames-Models/`。每份文件保留 33 段原始动画。另有 7 个游泳、跳水和体操动作由游戏实时计算。视线、表情变化和受力回弹随比赛状态变化，导出的文件只保留基础动作。请保留 `assets/athletes/` 里的源模型，避免重复应用轮廓调整。
+输出目录为 `dist/SheepGames-Models/`，每份文件包含 33 段骨骼动画。游戏实时计算另外 7 个游泳、跳水和体操动作，以及视线、表情、受力回弹和披风摆动。请保留 `assets/athletes/` 里的源模型，避免重复应用轮廓调整。
+
+潇洒哥和黑大帅共用[蛋壳曲面与肩部动作](../src/games/shells.js)。[面部与服饰](../src/games/egg-details.js)将五官和配件绑定到原有骨架。修改后运行 `node tests/shells.mjs`，检查曲面、五官间距和披风离地高度。
 
 ## 代码导览
 

@@ -4,7 +4,7 @@ import {pathToFileURL} from 'node:url'
 import fs from 'node:fs'
 const arg=process.argv[2],entry=arg?arg.startsWith('https://')?new URL(arg):pathToFileURL(arg):new URL('../dist/SheepGames/index.html',import.meta.url)
 entry.searchParams.set('stats','')
-const dir=new URL('../checks/roam/',import.meta.url)
+const dir=new URL('../checks/shells/',import.meta.url)
 fs.mkdirSync(dir,{recursive:true})
 const b=await chromium.launch({args:['--enable-gpu','--ignore-gpu-blocklist','--use-gl=angle','--use-angle=metal']})
 try{
@@ -77,7 +77,7 @@ try{
  await pick(38);await click('#cpu');await pick(39);await click('#human')
  for(let i=0;i<10;i++)await step(94)
  assert.deepEqual((await state()).players.map(x=>x[0]),['潇洒哥','黑大帅'])
- const front=await Promise.all([[0,'蛋壳浅斑'],[0,'眉睫'],[1,'黑曜石'],[1,'镀银'],[1,'紫檀']].map(async ([i,k])=>[k,await pixels(i,k)]))
+ const front=await Promise.all([[0,'颊红'],[0,'蛋壳 · 眉睫'],[0,'口腔'],[1,'高礼帽'],[1,'灰眉'],[1,'镜面'],[1,'黑曜石'],[1,'镀银'],[1,'牙齿'],[1,'紫檀披风']].map(async ([i,k])=>[k,await pixels(i,k)]))
  console.log('shell details',front)
  for(const [k,n] of front)assert(n>20,k+' '+n)
  await photo('shells')
@@ -88,7 +88,7 @@ try{
  await click('#toLineup');await pick(39);await click('#explore')
  await move('KeyW',5);await p.keyboard.down('Space');await step(90);await step(85)
  assert((await state()).trail.y>1)
- assert(await pixels(0,'紫檀')>1800,'cape')
+ assert(await pixels(0,'紫檀披风')>1800,'cape')
  await p.keyboard.up('Space');await click('#toLineup')
  await pick(38);await click('#sports');await click('[data-game="boxer"]')
  await step(2500)

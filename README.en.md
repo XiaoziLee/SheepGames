@@ -108,7 +108,7 @@ Open **属性** to compare speed, strength, stamina, technique and reflexes, and
 
 Watch the athletes track the ball, narrow their eyes before a punch and bend their knees to absorb a landing. To study a move up close, try the [Mountain Goat’s jab](https://xiaozilee.github.io/SheepGames/?player=8&clip=Jab). Select **出拳** to freeze the punch, then drag the timeline back and forth to see the athlete shift weight and return to guard.
 
-Choose an athlete below to open **动作练习**. Slow down the move or rotate the camera to see it from another angle.
+Drag to rotate the camera in **动作练习**. Face [潇洒哥](https://xiaozilee.github.io/SheepGames/?player=38&clip=Idle) to see his grin, or swing around behind [黑大帅](https://xiaozilee.github.io/SheepGames/?player=39&clip=Sprint) to watch his cape lift as he sprints. Select an athlete below to study a move in slow motion.
 
 <table>
   <tr>

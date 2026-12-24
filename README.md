@@ -108,7 +108,7 @@
 
 比赛时，选手会用眼神追球，出拳前收紧眉眼，空翻落地时屈膝缓冲。想看清动作细节，可以试试[山羊的刺拳](https://xiaozilee.github.io/SheepGames/?player=8&clip=Jab)。点「出拳」定格，再前后拖动进度条，观察从蓄力到收拳的重心变化。
 
-点击下方选手可直接进入「动作练习」，支持慢放和旋转视角。
+在「动作练习」中拖动画面，可以绕着选手观察。转到正面看[潇洒哥的笑脸](https://xiaozilee.github.io/SheepGames/?player=38&clip=Idle)，也可以从侧后方看[黑大帅冲刺](https://xiaozilee.github.io/SheepGames/?player=39&clip=Sprint)时披风如何摆动。点下方任一选手即可慢放对应动作。
 
 <table>
   <tr>

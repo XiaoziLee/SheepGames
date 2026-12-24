@@ -13,14 +13,26 @@ const meshes=model=>{
  model.traverse(o=>{if(o.isSkinnedMesh)list.push(o)})
  return list
 }
-async function checkExport(model,file){
+async function checkExport(model,file,clips){
  const bytes=fs.readFileSync(new URL('../dist/SheepGames-Models/'+file,import.meta.url))
  const {scene,animations}=await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
  assert.equal(animations.length,33,file)
+ for(const [i,clip] of animations.entries()){
+  assert.equal(clip.name,clips[i].name)
+  for(const [j,t] of clip.tracks.entries()){
+   const live=clips[i].tracks[j]
+   assert.equal(t.name,live.name)
+   assert.deepEqual(t.times,live.times)
+   assert.deepEqual(t.values,live.values,file+' '+clip.name+' '+t.name)
+  }
+ }
  const cooked=meshes(scene),live=meshes(model)
  assert.equal(cooked.length,live.length,file)
  for(const [index,mesh] of cooked.entries()){
   const original=live[index]
+  assert.equal(mesh.material.name,original.material.name,file+' material')
+  assert(mesh.material.color.equals(original.material.color),file+' colour')
+  assert.deepEqual(mesh.geometry.index.array,original.geometry.index.array,file+' triangles')
   assert.deepEqual(mesh.skeleton.bones.map(b=>b.name),original.skeleton.bones.map(b=>b.name))
   for(const k of ['position','normal','skinIndex','skinWeight','color']){
    if(!mesh.geometry.attributes[k]&&!original.geometry.attributes[k])continue
@@ -31,7 +43,7 @@ async function checkExport(model,file){
 }
 let blink=0,focus=0,contacts=0
 for(const [id,{model,profile,sample,rig,info}] of actors.entries()){
- if(modelCheck)await checkExport(model,manifest[profile.key])
+ if(modelCheck)await checkExport(model,manifest[profile.key],actors[id].animations)
  const p=acting(model,rig,profile)
  attachMotion(model,p)
  assert(meshes(model).some(o=>o.geometry.getAttribute('aMotion')?.normalized))

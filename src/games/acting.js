@@ -221,7 +221,7 @@ export function attachMotion(model,performer){
   const iris=/虹膜|瞳孔|眼神光|反射|倒影|星芒/.test(name)
   const lid=iris||/眼白|眼缘|眼线|眼睑/.test(name)
   const cloth=/羊绒|狼毛|罗纹|绒面|蝴蝶结|裙|缎面|围巾|缎带|围嘴/.test(name)
-  const brow=/眉睫|眉峰|眉 •/.test(name)
+  const brow=/眉睫|眉峰|眉 •|灰眉/.test(name)
   shapes.push({o,regions,iris,lid,cloth,brow})
   for(let n=0;n<position.count;n++){
    const tag=regions[skinIndex.getX(n)]
@@ -239,7 +239,6 @@ export function attachMotion(model,performer){
    const tag=regions[skinIndex.getX(n)]
    if(!tag)continue
    const x=position.getX(n),y=position.getY(n),z=position.getZ(n),s=n*4
-   if(tag==='head'&&brow&&performer.key==='dark')continue
    if((tag==='head'||tag==='eyes')&&brow){
     mask[s]=-64
     mask[s+1]=Math.round(clamp((Math.abs(x)-.27)*5,-1,1)*127)
@@ -252,6 +251,8 @@ export function attachMotion(model,performer){
      mask[s]=-127
      mask[s+1]=Math.round(127*clamp(Math.abs(x)*4)**2)
     }
+   }else if(tag==='body'&&o.material.name.includes('紫檀披风')){
+    mask[s+3]=-Math.round(127*clamp((1.46-y)/1.12)**2)
    }else if(tag==='body'){
     mask[s+3]=127
    }else if(tag==='head'&&cloth){
@@ -262,7 +263,9 @@ export function attachMotion(model,performer){
   if(!active)continue
   o.geometry.setAttribute('aMotion',new T.Int8BufferAttribute(mask,4,true))
   const m=o.material,compile=m.onBeforeCompile,cache=m.customProgramCacheKey()
-  m.customProgramCacheKey=()=>cache+'-acting1'
+  const cape=m.name.includes('紫檀披风')
+  const shell=performer.key==='sun'||performer.key==='dark'
+  m.customProgramCacheKey=()=>cache+'-acting2'+Number(cape)+Number(shell)
   m.onBeforeCompile=function(shader,renderer){
    compile.call(this,shader,renderer)
    shader.uniforms.uFace={value:performer.face}
@@ -280,13 +283,18 @@ export function attachMotion(model,performer){
      if(aMotion.x<-.75)lip+=.024*aMotion.y*uExpression.y;
      transformed.xy+=glance+vec2(0.,blink+lip+brow);
      transformed.z+=-.84*dot(glance,vec2(position.x,position.y-1.62))
-                   +.68*lip-.36*brow+.08*(abs(glance.x)+abs(glance.y));
+                   +${shell?'-.31*lip-1.04*brow':'.68*lip-.36*brow'}+.08*(abs(glance.x)+abs(glance.y));
      float pulse=max(0.,aMotion.w)*uBody.x;
      transformed.xz*=inversesqrt(1.-pulse);
      transformed.y-=(position.y-uHip)*pulse;
      float tuft=max(0.,-aMotion.w);
      transformed.x+=tuft*uBody.y*.028;
      transformed.y+=tuft*(.016*uBody.y+.009*uBody.z+.002*uBody.w);
+     ${cape?`
+     transformed.z-=tuft*(.151*abs(uBody.y)+.046*uBody.z+.032*uBody.w*sin(position.x*8.));
+     transformed.y+=tuft*(.087*abs(uBody.y)+.026*uBody.w);
+     transformed.x+=tuft*.056*uBody.y;
+     `:''}
     `)
   }
  }

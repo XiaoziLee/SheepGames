@@ -52,6 +52,7 @@
 !/tests/trail.mjs
 !/tests/explore.mjs
 !/tests/follow.mjs
+!/tests/shells.mjs
 !/tests/agility.mjs
 !/tests/boxing.mjs
 !/tests/boxing-controls.mjs

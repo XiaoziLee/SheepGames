@@ -143,7 +143,7 @@ export function dress(mesh,contact,twilight){
   if(bytes.length!==mesh.geometry.attributes.position.count)throw Error('遮蔽顶点数不一致 · '+name)
   mesh.geometry.setAttribute('cavity',new T.BufferAttribute(bytes,1,true))
  }
- if(!ao&&!type&&!glass&&!metal&&!ceramic&&!skin&&!/眼白|眼神光|瞳孔|虹膜|眼缘|眉睫|鼻头|眼线|口腔|舌尖|牙齿/.test(name))return
+ if(!ao&&!type&&!glass&&!metal&&!ceramic&&!skin&&!/眼白|眼神光|瞳孔|虹膜|眼缘|眉睫|鼻头|眼线|口腔|舌尖|牙齿|蛋壳/.test(name))return
  const map=type&&relief(type)
  const settings={fleece:[.63,.205,.00062],fur:[.84,.28,.00077],cloth:[1.35,.34,.0008],leather:[2.19,.32,.00092]}[type]
  const declarations=(ao?'varying float vCover;\n':'')+(type?'varying vec3 vRest, vAxes;\n':'')

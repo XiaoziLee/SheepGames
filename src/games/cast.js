@@ -1,6 +1,7 @@
 import {athletes} from './athletes.js'
 import {boxingRig} from './ringside.js'
 import {sculptModel} from './forms.js'
+import {placeArms} from './shells.js'
 import {acting,attachMotion} from './acting.js'
 import {meadow} from './theme.js'
 import {sizes} from './scale.js'
@@ -33,6 +34,7 @@ export async function makeCast(scene,renderer,data,progress,twilight){
   const glb=await new Response(blobStream).arrayBuffer()
   const {scene:model,animations}=await loader.parseAsync(glb,'')
   sculptModel(model,athletes[meta.key])
+  if(meta.key==='sun'||meta.key==='dark')placeArms(animations,meta.key)
   const gloves=[]
   const root=group(studio);root.add(model);model.rotation.y=PI*.5
   root.name=meta.name
@@ -42,7 +44,7 @@ export async function makeCast(scene,renderer,data,progress,twilight){
    o.layers.enable(2)
    o.frustumCulled=false
    if(o.material.name.includes('拳套'))gloves.push([o.material,o.material.color.clone(),new T.Color(o.material.name.includes('酒红')?0x073a82:0x1984e9)])
-   o.castShadow=o.receiveShadow=!/眼白|眼缘|眼神光|次级反光|鼻尖|瞳仁|眉睫|瞳孔|虹膜|口腔|笑弧|眼线|舌尖|牙齿/.test(o.material.name)
+   o.castShadow=o.receiveShadow=!/眼白|眼缘|眼神光|次级反光|鼻尖|瞳仁|眉睫|瞳孔|虹膜|口腔|笑弧|眼线|舌尖|牙齿|涡纹|镜面|颊红|柔光|灰眉|唇线/.test(o.material.name)
    dress(o,meta.contact,twilight)
   })
   delete meta.contact
