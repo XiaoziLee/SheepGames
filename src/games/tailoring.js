@@ -19,7 +19,7 @@ const pigments={
  lazy:{围嘴:0xffcf43,栗棕:0x855c40,眉眼:0x53311e},
  warm:{心袋:0xf9a5c2,糖果粉:0xf787a6,樱桃红:0xd93566,栗棕:0x896041},
  elder:{栗棕:0x885733,黑圆眼镜:0x3b2924},
- swimmer:{碧草绿:0xe8bd49,角质:0xa88258,泳镜:0xecf3ff,深水:0x284b9e,金冠:0xffc432,鼻头:0x21131a},
+ swimmer:{碧草绿:0xe8bd49,角质:0xa28268,泳镜:0xe7f1ff,深水:0x294dc5,金冠:0xffcb32,鼻头:0x100e12},
  prince:{琥珀黄:0xffc637,角质:0x624339,金冠:0xffce4f},
  princess:{角质:0x755042,金冠:0xffcd69,缎面:0xa381dc},
  xiaodao:{紫檀:0x542a50,胭脂:0xde455e,角质:0x8e6743},
@@ -35,7 +35,7 @@ const pigments={
  angel:{湖蓝:0x3c9fc3,王冠:0xffdb72},
  plane:{靛蓝:0x293d9e,胭脂:0xe33939,琥珀黄:0xffb235},
  slim:{碧草绿:0x4a9456,角质:0x946849},
- dadi:{糖果粉:0xffa1bc,樱桃红:0xe34378,角质:0x906849,鼻头:0x26151c},
+ dadi:{糖果粉:0xffb968,玫瑰莓果:0xe19854,角质:0x8d6857,生长纹:0x745340,鼻头:0x40222c},
  suo:{胭脂:0xcc6579,紫檀:0xa684bb,靛蓝:0xeca1ad,角质:0x815d4e,生长纹:0x906755,玫瑰莓果:0xb74b60,糖果粉:0xd67686},
  ying:{角质:0x806555,生长纹:0x685030},
  redwolf:{石榴红:0xc90836,王冠:0xffcc3f,侧毛:0x79777c,内耳:0xb8aeb4},
@@ -66,7 +66,7 @@ function tint(o,key,height){
  const goggles=key==='swimmer'&&n.startsWith('泳镜 ·')
  const swatch=pigments[key]?.[n]||pigments[key]?.[n.split(/[ ·•]/)[0]]
  if(swatch&&!/拳套|运动 ·|排球 ·|拍线/.test(n)){
-  const mixed=m.color.clone().lerp(new Color(swatch),key==='mech'||goggles?1:.72)
+  const mixed=m.color.clone().lerp(new Color(swatch),key==='mech'||key==='dadi'||goggles?1:.72)
   m.color.copy(mixed);m.userData.recolored=true
  }
  const a=o.geometry.attributes.color
@@ -82,11 +82,11 @@ function tint(o,key,height){
  // vertices. Preserve the falloff and place a parallel glint on each lens.
  if(goggles&&a){
   const p=o.geometry.attributes.position,unit=height/100
-  m.metalness=.08
+  m.metalness=.015
   for(let i=0;i<a.count;i++){
    const x=p.getX(i)/unit,y=p.getY(i)/unit
    const stripe=(x-10.5*Math.sign(x))*.71+y-76.7
-   const shade=Math.min(1,.47+.38*a.getY(i)+.41*Math.exp(-stripe*stripe/4))
+   const shade=Math.min(1,.55+.34*a.getY(i)+.44*Math.exp(-stripe*stripe/7))
    a.setXYZ(i,shade,shade,shade)
   }
   a.needsUpdate=true
@@ -102,10 +102,14 @@ function tint(o,key,height){
  }
  const rgb=new Color(proportions[key].at(-1)).toArray()
  const shift=rgb.map((v,j)=>v*65535-a.array[pivot+j])
+ const blush=key==='swimmer'?.33:1
  for(let i=0;i<a.array.length;i+=4){
   const h=key==='wizard'?o.geometry.attributes.position.getY(i/4)/height:0
   const shade=1-.945*Math.min(1,Math.max(0,(h-.52)/.143))
-  for(let j=0;j<3;j++)a.array[i+j]=Math.max(0,Math.min(65535,Math.round((a.array[i+j]+shift[j])*shade)))
+  for(let j=0;j<3;j++){
+   const value=a.array[i+j]+shift[j]
+   a.array[i+j]=Math.max(0,Math.min(65535,Math.round((value*blush+rgb[j]*65535*(1-blush))*shade)))
+  }
  }
  a.needsUpdate=true
  if(key==='boar')paintJaw(o.geometry,height)

@@ -135,6 +135,23 @@ export function sculptModel(model,profile){
  if(proportions[profile.key]){
   embroider(model,profile.key,2.39*profile.height/100/(.86*profile.scale))
   pass(true)
+  if(profile.key==='dadi'){
+   // Both shapes now follow the final cheek contour. Keep one skinned
+   // surface so no lip is visible through the other during applause.
+   const smile=model.getObjectByName('细节 · 笑弧 · dadi')
+   const cheer=model.getObjectByName('细节 · 欢呼 · dadi')
+   const g=smile.geometry
+   g.morphTargetsRelative=true
+   for(const attr of ['position','normal']){
+    const change=cheer.geometry.attributes[attr],rest=g.attributes[attr]
+    if(change.count!==rest.count)throw Error('Mismatched smile topology')
+    for(let i=0;i<change.array.length;i++)change.array[i]-=rest.array[i]
+    change.name='Cheer'
+    g.morphAttributes[attr]=[change]
+   }
+   smile.updateMorphTargets()
+   cheer.removeFromParent()
+  }
  }
  if(profile.key==='sun'||profile.key==='dark')tailor(model,profile.key)
  return count

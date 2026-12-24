@@ -112,7 +112,7 @@
 
 <table>
   <tr>
-    <td align="center" width="33%"><a href="https://xiaozilee.github.io/SheepGames/?player=8&amp;clip=Crawl"><img src="docs/screens/swimmer.png" alt="戴蓝色泳镜的山羊"><br><strong>山羊 · 交替划水</strong></a></td>
+    <td align="center" width="33%"><a href="https://xiaozilee.github.io/SheepGames/?player=8&amp;clip=Crawl"><img src="docs/screens/swimmer.png" alt="戴蓝色泳帽和金框泳镜的山羊"><br><strong>山羊 · 交替划水</strong></a></td>
     <td align="center" width="34%"><a href="https://xiaozilee.github.io/SheepGames/?player=9&amp;clip=Somersault"><img src="docs/screens/prince.png" alt="戴金冠和黄围巾的羚羊王子"><br><strong>羚羊王子 · 空翻落地</strong></a></td>
     <td align="center" width="33%"><a href="https://xiaozilee.github.io/SheepGames/?player=10&amp;clip=Arabesque"><img src="docs/screens/princess.png" alt="穿紫色舞鞋的羚羊公主"><br><strong>羚羊公主 · 燕式平衡</strong></a></td>
   </tr>

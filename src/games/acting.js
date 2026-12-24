@@ -144,6 +144,7 @@ function openLayer(nodes,names,wanted,rig){
 
 export function acting(model,rig,meta){
  const nodes=Object.fromEntries(['Head',...faces].map(n=>[n,model.getObjectByName(n)]))
+ const smile=meta.key==='dadi'&&model.getObjectByName('细节 · 笑弧 · dadi')
  const bridge=poseBridge(model,rig)
  const face=new T.Vector4(),body=new T.Vector4()
  const aim=V(),look=V(),stretch=V(),expression=new T.Vector2()
@@ -165,6 +166,7 @@ export function acting(model,rig,meta){
   const head=nodes.Head
   const eye=openLayer(nodes,eyes,exact?'':c.eye,rig)
   const mouth=openLayer(nodes,mouths,exact?'':c.mouth,rig)
+  if(smile)smile.morphTargetInfluences[0]=mouth==='Smile'?c.joy:0
   if(exact){
    face.set(0,0,0,0);body.set(0,0,0,0);expression.set(0,0);previous=NaN
    return {eye,mouth,mix,squeeze:0}

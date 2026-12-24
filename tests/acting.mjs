@@ -31,6 +31,13 @@ async function checkExport(model,file,clips){
  for(const [index,mesh] of cooked.entries()){
   const original=live[index]
   assert.equal(mesh.material.name,original.material.name,file+' material')
+  const targets=original.geometry.morphAttributes
+  assert.deepEqual(Object.keys(mesh.geometry.morphAttributes).sort(),Object.keys(targets).sort())
+  for(const key of Object.keys(targets)){
+   assert(mesh.geometry.morphTargetsRelative)
+   assert.deepEqual(mesh.geometry.morphAttributes[key][0].array,targets[key][0].array)
+   assert.equal(mesh.morphTargetDictionary.Cheer,0)
+  }
   assert(mesh.material.color.equals(original.material.color),file+' colour')
   assert.deepEqual(mesh.geometry.index.array,original.geometry.index.array,file+' triangles')
   assert.deepEqual(mesh.skeleton.bones.map(b=>b.name),original.skeleton.bones.map(b=>b.name))
@@ -62,6 +69,18 @@ for(const [id,{model,profile,sample,rig,info}] of actors.entries()){
   const {x,y,z}=head.scale
   assert(Math.abs(x*y*z-1)<.0001,profile.key+' head volume')
   return state
+ }
+ if(profile.key==='dadi'){
+  const smile=bone('细节 · 笑弧 · dadi'),g=smile.geometry
+  for(const attr of ['position','normal']){
+   const target=g.morphAttributes[attr][0]
+   assert.equal(target.count,g.attributes[attr].count)
+   assert(target.array.every(Number.isFinite))
+  }
+  const openness=()=>smile.morphTargetInfluences[0]
+  pose('Victory',.5,0,true);assert.equal(openness(),1)
+  pose('Clap',.25,0,true);assert(openness()>0&&openness()<1)
+  pose('Idle',.5,0,true);assert.equal(openness(),0)
  }
  pose('Guard',.1,0)
  const initial=arm.quaternion.clone()

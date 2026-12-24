@@ -22,14 +22,14 @@ const restingEyes={
 }
 const gaze={
  // half-spacing, eye line, white radii, pupil radius, gaze x/y, upper lid, inclination
- swimmer:[9.35,59.96,6.55,4.67,1.39,1.53,.58,.36,.22],
+ swimmer:[9.25,60.97,6.06,4.74,1.2,1.03,.55,.51,.27],
  coach:[11.49,55.49,5.02,4.21,1.06,0,-1.39,.041,.46],
  ramchief:[8.41,60.55,4.17,3.12,1.38,-.12,.31,.69,.36],
  flower:[10.23,60.48,7.65,7.79,5.42,.17,-.31],
  angel:[8.74,56.8,5.83,5.92,2.01,-1.71,-1.2],
  plane:[10.79,56.83,6.29,6.47,1.11,-1.34,.16],
  slim:[9.51,59.31,6.94,6.89,3.06,.36,-1.88],
- dadi:[10.21,60.33,7.79,7.65,2.36,-.35,.41],
+ dadi:[10.06,60.05,6.77,7.17,4.74,-.44,-.97],
  knives:[10.48,66.09,6.46,6.38,1.55,.04,-.07],
  fork:[10.58,66.06,6.62,5.93,1.68,.11,.27,.37,1.99],
  night:[10.37,66.02,6.56,6.09,1.91,0,-.71,.95,.39],
@@ -59,10 +59,9 @@ const exertion={
  redwolf:[45.93,3.82,1.33,.06],slim:[46.63,4.03,2.83,.11]
 }
 
-// On these two rigs the old beard and pigtails share both paint and
-// joint with the main fleece. Follow complete connected pieces from their
-// low tips so no open edges or second set of tufts remain in side views.
-function lowerTufts(g,head,height){
+// Small pieces can share paint and a joint with a larger part. Remove
+// whole components to avoid leaving open cuts in the visible geometry.
+function headParts(g,head,height,select){
  const {skinIndex:j,position:p}=g.attributes,idx=g.index.array
  const parent=Uint32Array.from({length:p.count},(_,i)=>i)
  function root(i){
@@ -76,7 +75,9 @@ function lowerTufts(g,head,height){
   parent[root(idx[i+2])]=r
  }
  const tips=new Set()
- for(let i=0;i<p.count;i++)if(j.getX(i)===head&&p.getY(i)<height*.38)tips.add(root(i))
+ for(let i=0;i<p.count;i++){
+  if(j.getX(i)===head&&select(Math.abs(p.getX(i))/height,p.getY(i)/height))tips.add(root(i))
+ }
  return i=>tips.has(root(i))
 }
 
@@ -99,7 +100,6 @@ export function prepare(model,key,height){
    if(b==='Blink'&&(squint.has(key)||key==='boar'))return false
    if((b==='Effort'||b==='Breath')&&(exertion[key]||key==='boar'))return false
    if(b==='Smile'&&mouths.has(key)){
-    if(key==='swimmer'&&/碧草绿|角质/.test(n))return true
     if(key==='egg'&&n.startsWith('湖蓝'))return true
     return false
    }
@@ -110,6 +110,7 @@ export function prepare(model,key,height){
    if(key==='rhino'&&b==='Body'&&/眉睫|靛蓝/.test(n))return false
    if(b!=='Head')return true
    if(key==='dadi'&&/^(糖果粉|樱桃红)/.test(n))return false
+   if(key==='swimmer'&&n.startsWith('泳帽 · 冰蓝'))return false
    if(key==='coach'&&n.startsWith('铃铛'))return false
    if(key==='ying'&&/角质|生长纹/.test(n))return false
    if((key==='toad'||key==='frog')&&/^(王冠|铃铛|石榴红|角质|斑纹|暖杏|趾垫|眉睫)/.test(n))return false
@@ -128,8 +129,13 @@ export function prepare(model,key,height){
   // The ear lining and the diagonal face stripe share a paint and a joint.
   // Keep whole triangles of the ears. The stripe belongs to other wolves.
   const split=(key==='uncle'||key==='knives'||key==='fork')&&n.startsWith('内耳')
-  const tufts=(key==='dadi'||key==='swimmer')&&n.startsWith('云白')&&lowerTufts(g,bones.indexOf('Head'),height)
-  const include=i=>mask[j.getX(i)]&&!(tufts&&tufts(i))&&
+  let remove
+  if((key==='dadi'||key==='swimmer')&&n.startsWith('云白'))remove=(x,y)=>y<.38
+  if(key==='dadi'&&n.startsWith('杏桃'))remove=x=>x>.32
+  if(key==='swimmer'&&n.startsWith('角质'))remove=(x,y)=>y<.6
+  if(key==='swimmer'&&/^(金冠 · 琥珀金|深水 · 泳镜带)/.test(n))remove=(x,y)=>x>.217&&y>.7
+  const hidden=remove&&headParts(g,bones.indexOf('Head'),height,remove)
+  const include=i=>mask[j.getX(i)]&&!(hidden&&hidden(i))&&
    (!split||bones[j.getX(i)]!=='Head'||g.attributes.position.getZ(i)<height*.045)
   if(indices.every(include))continue
   const index=[],remap=new Map()
@@ -206,16 +212,18 @@ function painter(t){
   }
   disc('眼缘',key==='flower'||key==='dadi'?0x6c394e:0x503532,x,y,w+.25,h+.29,0)
   disc('眼白',snow,x,y,w,h,.09)
-  disc('虹膜',key==='flower'?0x663453:0x443442,px,py,r,r*1.03,.26)
-  disc('瞳孔',key==='flower'?0x29132a:0x160f1b,px,py+.14*r,r*.84,r*.82,.37)
+  disc('虹膜',key==='flower'?0x663453:key==='dadi'?0x592532:0x443442,px,py,r,r*1.03,.26)
+  disc('瞳孔',key==='flower'?0x29132a:key==='dadi'?0x30101d:0x160f1b,px,py+.14*r,r*.84,r*.82,.37)
   if(key==='boar')dot(b,'眼神光 · 雪白',snow,px-.28,py+.32,.32,.37,base+.53)
   if(r>1.52||key==='swimmer'){
    // Keep the catchlight inside the swimmer's half-closed lid, including
    // the stroke above it. Its center must move with the pupil.
-   const top=lid(px-r*.4),swimmer=key==='swimmer'
-   const gy=swimmer?min(py+.08*r,top-1.18):min(py+r*.47,top-r*.26)
-   dot(b,'眼神光 · 雪白',snow,px-r*.4,gy,swimmer?.47:r*.277,swimmer?.46:r*.29,base+.55)
-   if(r>3.2)dot(b,'眼神光 · 雪白',0xf5f6fa,px+.39*r,py-.51*r,r*.112,r*.11,base+.56)
+   const swimmer=key==='swimmer',dadi=key==='dadi'
+   const dx=(dadi?.32:-.4)*r,top=lid(px+dx)
+   const gy=swimmer?min(py+.08*r,top-1.18):min(py+r*(dadi?.4:.47),top-r*(dadi?.35:.26))
+   const w=swimmer?.37:r*(dadi?.34:.277),h=swimmer?.36:r*(dadi?.36:.29)
+   dot(b,'眼神光 · 雪白',snow,px+dx,gy,w,h,base+.55)
+   if(r>3.2)dot(b,'眼神光 · 雪白',dadi?0x936073:0xf5f6fa,px+(dadi?-.34:.39)*r,py-.51*r,r*.112,r*.11,base+.56)
   }
   if(cap<1)mark(b,'眼线',ink,x,y+h*cap,w*1.07,k=>s*tilt*k*1.07,.41,base+.71)
  }
@@ -244,10 +252,15 @@ function brows(p,key,s,e='Eyes'){
   case 'ramchief':brow(8.1,65.56,5.15,1.77,-.28,1.28,snow);break
   case 'daoyang':
    brow(10.2,64.2,6.44,1.52,1.91,.17,snow);break
-  case 'flower':case 'dadi':{
-   if(key==='flower')brow(10.68,71.16,5.74,.46,1.83,.39,0x542c40)
-   else if(e==='Focus')brow(10.6,69.94,5.11,.59,1.02,1.42,0x4d2724)
-   else brow(10.8,71.58,5.48,.53,-1.32,-1.29,0x4d2724)
+  case 'dadi':{
+   const focused=e==='Focus'
+   const arc=k=>(focused?1.84:.91)*k*s+.56*(1-k*k)
+   p.region(e,b,0x602b25,10.14*s,focused?68.76:71.13,5.92,k=>arc(k)-1.38,k=>arc(k)+1.54,.5)
+   for(let i=0;i<3;i++)brow(14.67+i*1.23,66.23-1.44*i,1.02,.22,-.2,1.21,0x4d2332)
+   break
+  }
+  case 'flower':{
+   brow(10.68,71.16,5.74,.46,1.83,.39,0x542c40)
    for(let i=0;i<3;i++)brow(15.86+i*1.14,67.48-1.41*i,1.19,.34,-.3,1.37,0x4c2342)
    break
   }
@@ -423,7 +436,9 @@ export function drawExpression(t,key){
    laugh(36.94,3.7,3.41,0,0x974c41,.34)
    break
   case 'swimmer':
-   mark('Smile','唇线',ink,0,44.63,6.92,k=>1.06*k*k-1.09*k,.27)
+   for(const s of sides)for(const [x,y] of [[11.95,53.12],[15.19,53.84],[13.43,51.44]])
+    dot('Head','贴面',0x3b2423,s*x,y,.39,.43,.28)
+   mark('Smile','唇线',ink,3.1,44.42,7.48,k=>.64*k*k-.87*k+.72*max(0,k)**12,.203)
    break
   case 'ben':smile(42.71,6.44,.86,.31);break
   case 'ramplayer':smile(46.24,4.19,-.54,.34);break
@@ -470,8 +485,18 @@ export function drawExpression(t,key){
   case 'plane':smile(43.48,7.72,-1.88,.29,0x844835);break
   case 'slim':laugh(47.27,6.82,6.47,0,0xb34848);break
   case 'dadi':
-   for(const s of sides)dot('Head','贴面',0xffb3a5,s*15.38,52.92,3.12,1.04,.24)
-   laugh(47.64,4.56,6.51,1.42,0x762d39)
+   // Identical strips trace a quiet smile and an open cheer. Sample
+   // the cheek twice so the lower lip follows the chin as it recedes.
+   for(const open of [false,true]){
+    t.bind('Smile',open?'欢呼':'笑弧')
+    t.patch(0x792c34,32,12,(u,v)=>{
+     const k=sin(PI*(u-.5)),x=(open?5.67:5.43)*k
+     const y=open?47.18+.71*k*k+(.89-7.18*(1-v))*arch(k)
+                 :44.86+.94*k*k+.31*(2*v-1)*arch(k)
+     const tongue=v<.39-.54*(k-.12)**2
+     return [x,y,t.skin(x,y)+.46,tongue?0xdf746f:0x792c34]
+    })
+   }
    break
   case 'littlewolf':laugh(51.03,10.98,6.74);break
   case 'banana':

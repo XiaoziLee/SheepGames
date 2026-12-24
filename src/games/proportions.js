@@ -71,7 +71,7 @@ export function portrait(key,h,name){
  const horn=/角质|栗棕|棕角|生长纹/.test(name)
  const helmet=/镀银|精钢|生长纹|头盔/.test(name)
  const fleece=name.startsWith('云白')
- const noseScale=({suo:.752,ying:.979,pleasant:1.05,strong:1.21,wolf:1.11,warm:1.11,swimmer:1.22,princess:1.22,daoyang:1.53,coach:1.27,ben:1.39,huyou:1.54,ramchief:1.2,redwolf:.79,littlewolf:.92,banana:1.081,uncle:1.29,night:1.27,boxwolf:1.32,whitewolf:1.29,wizard:1.15,knives:1.2,fork:1.19,tiger:1.44})[key]||1
+ const noseScale=({suo:.752,ying:.979,pleasant:1.05,strong:1.21,wolf:1.11,warm:1.11,swimmer:1.36,princess:1.22,daoyang:1.53,coach:1.27,ben:1.39,huyou:1.54,ramchief:1.2,redwolf:.79,littlewolf:.92,banana:1.081,uncle:1.29,night:1.27,boxwolf:1.32,whitewolf:1.29,wizard:1.15,knives:1.2,fork:1.19,tiger:1.44})[key]||1
  return (out,k,X,Y,Z,bone)=>{
   const x=X/scale,y=Y/scale,z=Z/scale,r=abs(x)
   if(key==='boar'&&/^(Arm|Elbow|Hand|Thigh|Shin)/.test(bone)){
@@ -163,34 +163,39 @@ export function portrait(key,h,name){
     }
     break
    case 'swimmer':
-    // Taper below the nose. Move the lip, grass stem and beard together
-    // while leaving the crown, medallion and shoulder joints in place.
-    w+=.054*fringe-.141*low-.077*hill((y-50)/16)
-    dy+=.93*fringe-3.64*low*front-1.74*muzzle+.86*face
+    // Keep the head, eyes and lips on one surface as the jaw tapers.
+    w+=.054*fringe-.149*low-.087*hill((y-50)/16)
+    dy+=.93*fringe-5.23*low*front-1.68*muzzle+1.37*face
     dz+=1.03*fringe+.56*low*front
     if(horn&&y>68){
-     // Reorient cross sections around the original curved axis. The
-     // signed offset keeps the thickness and rings through the bend.
+     // Reuse the rings and cross sections of the two original horns.
+     // The straighter horn rises above the dome. The other bends out.
      const t=(y-74)/26,offset=r-(27-.025*(90-y)**2)
-     out[k]=sign(x)*(18.7+21.62*t)*scale
-     out[k+1]=(75+29*t-19.5*t*t-.94*offset)*scale
-     out[k+2]=(z*depth+2.1)*scale
+     const left=x<0,reach=left?6.8*t*t:7*t+12*t*t
+     out[k]=((left?-11:11)+reach+sign(x)*offset*.91)*scale
+     out[k+1]=(82.27+(left?17.65*t+.38*t*offset:18*t-8*t*t-.82*t*offset))*scale
+     out[k+2]=(z*depth+4.8)*scale
      return
     }
-    if(bone==='Head'&&/泳镜|金冠|眼神光/.test(name)){
-     const lens=ramp((y-63)/5)*ramp((z-11)/9)
-     sx-=sign(x)*(r-10.5)*.124*lens
-     dy+=((y-76)*.139-1.1)*lens
-     dz+=.78*lens
+    if(bone==='Head'&&/泳镜|金冠|眼神光|镜桥/.test(name)){
+     // Scale the two eyecups around their own centres and keep the
+     // buckle and bridge under the rims when the head turns.
+     const lens=ramp((y-64)/4)*ramp((z-12)/5)
+     sx-=sign(x)*((r-10.46)*.283+.82)*lens
+     dy-=((y-76)*.109+3.34)*lens
+     dz+=.48*lens
     }
-    // With the horns swept out, the dome sets the standing height.
-    if(name.startsWith('深水 · 泳帽')){
-     Y+=scale*8.45*ramp((y-67)/25)
-     w+=.064*hair
+    if(bone==='Head'&&/泳帽|深水 · 泳镜带/.test(name)){
+     const cap=name.startsWith('深水 · 泳帽')
+     const rim=1-ramp((y-66.72)/(cap?7:.55))
+     if(cap)Y-=scale*(2.05+.87*ramp((y-68)/25))
+     dy-=((cap?0:2.05)+1.31*edge)*rim
+     w+=.038*rim
+     dz+=1.37*rim*front
     }
-    if(nose&&bone==='Head'&&y<61){dy+=2.46;dz+=.56}
-    // The same brown paint marks the swimmer's freckles.
-    if(horn&&bone==='Head'&&y<55){dy+=5.86;dz+=2.29}
+    if(fleece)w-=.145*ramp((y-59)/6)
+    if(name.includes('下颌须'))dy+=1.67*ramp((40-y)/6)
+    if(nose&&bone==='Head'&&y<61){dy+=2.66+.24*(51-y);dz+=.56}
     break
    case 'prince':
     dy+=fringe*(.133*x-1.36)*hill(x/21);sx-=1.7*fringe
@@ -278,19 +283,17 @@ export function portrait(key,h,name){
     if(horn)w*=.972
     break
    case 'dadi':
-    sx-=1.68*fringe;dy-=1.93*fringe*hill((x+9)/14)
+    if(name.startsWith('眼神光')&&bone==='Head')sx+=3.36
+    if(nose&&bone==='Head')w*=.94
+    if(name.startsWith('鼻头'))dy+=(y-52)*.22
     if(horn){
-     w*=1.135
-     Y-=scale*.016*(r-16)**2
+     w*=1.063
+     Y+=scale*(.83-.003*(r-16)**2)
      dz+=1.22
     }
     if(fleece){
      w+=.021*edge
-     dy+=.95*fringe
-    }
-    if(name.startsWith('杏桃')){
-     const ear=ramp((r-25)/9)
-     sx+=sign(x)*3.1*ear;dy+=(1.53+.29*(y-63))*ear;dz+=8.2*ear
+     dy+=1.6*fringe
     }
     break
    case 'suo':

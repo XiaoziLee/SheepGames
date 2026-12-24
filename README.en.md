@@ -112,7 +112,7 @@ Drag to rotate the camera in **动作练习**. Face [潇洒哥](https://xiaozile
 
 <table>
   <tr>
-    <td width="33%" align="center"><a href="https://xiaozilee.github.io/SheepGames/?player=8&amp;clip=Crawl"><img src="docs/screens/swimmer.png" alt="Mountain Goat in blue goggles"><br><strong>Mountain Goat<br>Front crawl</strong></a></td>
+    <td width="33%" align="center"><a href="https://xiaozilee.github.io/SheepGames/?player=8&amp;clip=Crawl"><img src="docs/screens/swimmer.png" alt="Mountain Goat in a blue swim cap and gold-rimmed goggles"><br><strong>Mountain Goat<br>Front crawl</strong></a></td>
     <td width="34%" align="center"><a href="https://xiaozilee.github.io/SheepGames/?player=9&amp;clip=Somersault"><img src="docs/screens/prince.png" alt="Prince Antelope with a crown and yellow scarf"><br><strong>Prince Antelope<br>Somersault</strong></a></td>
     <td width="33%" align="center"><a href="https://xiaozilee.github.io/SheepGames/?player=10&amp;clip=Arabesque"><img src="docs/screens/princess.png" alt="Princess Antelope in purple slippers"><br><strong>Princess Antelope<br>Arabesque</strong></a></td>
   </tr>

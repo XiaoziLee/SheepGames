@@ -18,19 +18,16 @@ function ramRidges({bind,line},x,y,r,color,count,turn){
 }
 
 export const teams={
- swimmer({bind,oval,line,lock,ring,bead}){
-  bind('Head','贴面')
+ swimmer({bind,lock,ring,bead,skin}){
   for(const s of sides){
    bind('Head')
-   for(const [x,y,z] of [[21.39,60.22,12.46],[20.94,55.24,14.01],[20.13,50.21,14.44]])
-    bead(snow,x*s,y,z,3.91,4.49,3.71)
-   bind('Head','贴面')
-   const x=10.3*s
-   line(0xd29831,[[s*18.4,73.13,.45],[s*22.01,71.37,1.49],[s*24.3,69.2,.51]],.61)
-   for(let i=0;i<3;i++)oval(0x694321,s*(19.4+1.72*i),72.43-i*1.37,.49,.5,0,1.03)
-   // The lower rim catches the sky just inside the gold frame.
-   line(0xe1ebff,[[x-4,73,.05],[x-1.8,71.7,.39],[x+.9,71.6,.63],[x+4.1,73.4,.04]],.29)
-   oval(0xe9fdff,x+3.6,74.75,.84,.48,.74,.42)
+   for(const [x,y,z] of [[21.45,58.56,12.46],[22.33,54.48,13.81],[22.59,50.36,14.44]])
+    bead(snow,x*s,y,z,5.34,4.61,4.06)
+   // Follow the dome from the buckle to the side seam.
+   bind('Head','镜带')
+   lock(0xe59a29,[[s*15.1,72.35,21.7,1.28],[s*18.9,71.28,18.5,1.71],[s*22,68.71,14.8,1.71],[s*24.67,65.78,9.7,1.72],[s*25.64,64.34,3.8,1.52],[s*25.6,64,2,.31]],.62)
+   for(const [x,y,z] of [[19.44,70.93,18.91],[21.97,68.74,15.96],[24.26,66.21,11.73]])
+    bead(0x704116,s*x,y,z,.73,.74,.81)
   }
   bind('Head','镜桥')
   lock(0xb57924,[[-3.9,75,26,.69],[0,75.45,27.13,.89],[3.9,75,26,.69]])
@@ -38,13 +35,14 @@ export const teams={
   // Tuck the roots under the jaw. Only the tips overlap the ribbon.
   bind('Head','下颌须')
   for(const s of sides){
-   lock(0x93a8bd,[[4.3*s,40.2,10.6,1.86],[2.71*s,36.7,15.6,2.49],[s*2.6,35.1,17.1,1.62],[s*3.7,33.2,18.2,.08]],.75)
-   lock(snow,[[4.26*s,40.61,11.2,1.64],[2.3*s,37.41,16.6,2.42],[s*2.6,35.62,17.62,1.21],[s*3.64,33.74,18.28,.08]],.75)
+   lock(0xa1b5c3,[[s*4.64,40.3,10.73,1.94],[s*2.29+.67,36.7,14.99,2.37],[s*1.95+1.8,35.1,16.86,1.49],[s*2.4+3.2,33.08,17.94,.06]],.75)
   }
-  lock(snow,[[0,40.33,10.7,2.46],[0,36.6,16.81,2.56],[0,35.16,17.88,1.87],[.69,32.83,18.3,.08]],.81)
-  bind('Smile')
-  lock(0x77b637,[[-12.7,42.3,21.76,.14],[-15,43.8,21.99,.91],[-16.7,45.71,21.83,.03]],.72)
-  lock(0x9dd84c,[[-12.7,42.2,21.76,.13],[-14.7,41.6,21.95,.67],[-16.8,40.7,21.63,.02]],.64)
+  lock(snow,[[0,40.33,11.1,2.46],[.81,36.6,16.81,2.99],[1.91,35.16,17.89,2.02],[4.52,32.38,18.3,.08]],.81)
+  bind('Smile','草叶')
+  lock(0xc28e20,[[1.47,44.65,skin(1.47,44.65),.32],[-4.55,42.56,20.32,.39],[-10.46,40.22,22.14,.37]])
+  lock(0xc28e20,[[-5.68,42.15,20.67,.26],[-7.19,41.68,21.06,.32],[-8.56,41.25,21.19,.28]])
+  lock(0x76c324,[[-5.69,42.1,20.68,.12],[-6.97,43.73,21.3,1.07],[-8.06,45.76,21.33,.04]],.55)
+  lock(0x3c8423,[[-5.69,42.1,20.66,.13],[-6.96,43.73,21.87,.14],[-7.54,44.89,21.74,.03]])
   bind('Body')
   ring(0xf2ac30,0,25.74,17.47,4.51,4.52,.29)
   lock(sun,[[-3.6,26.53,17.9,.05],[-2.9,28.2,18,.39],[-1.38,29,17.9,.08]])
@@ -336,41 +334,57 @@ export const teams={
   bind('Body')
   lock(0x498749,[[2,36,10,1.52],[8,36.41,10,2.62],[12,32,8,2.61],[14.2,26,5,.09]],.47)
  },
- dadi({lock,bead,bind,line,patch}){
+ dadi({lock,bead,bind,patch}){
   bind('Head')
-  for(const [x,y,z,r] of [[-18.8,75.26,17.6,5.72],[-12.7,79.37,21.2,5.31],[-5.75,80.1,23.93,5.48],[1.68,81.19,24.58,6.12],[9.68,80.46,22.58,5.84],[16.86,77.89,19.13,5.65],[21.21,71.36,16.46,4.88]])
-   bead(0xf8f9ff,x,y,z,r,r,r*.74)
+  for(const [x,y,z,r] of [[-20.1,75.76,17.6,5.72],[-13,80.72,21.5,5.74],[-5.65,81.94,23.62,6.03],[5.65,81.94,23.62,6.03],[13,80.72,21.5,5.74],[20.1,75.76,17.6,5.72]])
+   bead(0xfbfdff,x,y+.29,z+.53,r*1.22,r*1.055,r*.82)
   for(const s of sides){
    bind('Head')
-   for(let j=0;j<4;j++)bead(snow,s*(27.16-j*.85),68-j*6.11,13.54+j*.91,5.33,5.17,4.71,s*.22)
-   // Sweep the two tied ends out and back so the palms stay visible.
+   for(let j=0;j<4;j++)bead(snow,s*(26.45-j*1.21),68-j*6.13,14.73+j*1.16,6.48,6.09,5.43,s*.22)
+   // A single closed fold from the rounded base to the upturned tip.
+   // The inner edge dips into the curl without cutting through the cheek.
+   patch(0xffc9a5,24,20,(u,v)=>{
+    const a=s*2*Math.PI*u,t=.5-.5*Math.cos(Math.PI*v)
+    const r=Math.sin(Math.PI*v)*(1.54-1.48*t)
+    const y=Math.sin(a)*r
+    return [s*(25.32+12.11*t),71.98-4.92*t+.81*t**6+4.86*y,
+     19.06+1.6*t-5.84*t*t+4.2*r*Math.cos(a),y<-.58?0xf19e86:0xffcda6]
+   })
    bead(0xf8f9ff,s*23.9,53.95,3.12,6.02,7.28,8.37,s*.42)
-   lock(snow,[[s*24,55,12,3.62],[s*26.9,52,10,4.24],[s*29,48,8,2.43]],.94)
+   // The folded ends flare behind the lower curls, clear of the arms.
    bind('Head','辫梢')
    for(let j=-1;j<=1;j++){
-    const x=s*(34+2.8*j)
-    lock(j===-1?0xecf0f8:snow,[[s*29,48.2,8,1.92],[x,45.3+j,7-j,2.63],[x+s*2,41.77+2*j,6-j,2.59],[x+s*3.3,39.8+2*j,5-j,.15]],.89)
+    const x=s*(34.12+2.42*j),y=42.58+1.72*j
+    lock(0xfffafb,[[s*(26+j),52+j,4,2.07],[x-s*1.5,y+2.86,4.6,2.71],[x,y,4.3,2.48],[x+s*.64,y-.92,4,.08]],.68)
+    if(j<1)lock(0xdb9ca9,[[x-s*.97,y+4.3,6.13,.04],[x+s*.26,y+2.2,6.33,.13],[x+s*1.53,y+.25,5.01,.1]])
    }
-   bead(0xee7196,s*29,48.7,8.7,3.93,1.2,3.91,s*.55)
-   bind('Head','贴面')
-   line(0xc5cfd8,[[s*10,84,.07],[s*10.77,79,.48],[s*11,74.3,.06]])
   }
   bind('Head','心形发卡')
-  // One closed shell. A darker rim follows the notch even in profile.
-  for(const dy of [-1.12,1.12])lock(0xe54783,[[-21,82+dy,21.9,.45],[-14,84.5+dy,24.36,.65],[-7.2,86.73+dy,26.22,.4]])
-  patch(0xffafcd,40,12,(u,v)=>{
+  // Keep both rails and the return loop on one curve around the temple.
+  lock(0xdd487f,[
+   [4.97,86.48,30.36,.54],[11,83.91,29.52,.71],[16,81.75,28.11,.71],
+   [18.81,80.58,26.95,.73],[20.23,81.35,26.41,.73],[20.47,82.93,26.25,.73],
+   [18.97,84.17,26.8,.71],[12,87.17,28.37,.68],[5.97,89.81,29.36,.56]
+  ],1,48)
+  patch(0xffafcd,44,14,(u,v)=>{
    const t=-2*Math.PI*u,a=Math.PI*(v-.5),r=Math.cos(a)
-   const x=r*6.5*Math.sin(t)**3
+   const x=r*6.64*Math.sin(t)**3
    const y=r*.4*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))
-   return [-15.16+.956*x-.292*y,84.69+.292*x+.956*y,25.3+.24*x+2.53*Math.sin(a),
-    v<.57?0xbb3e69:v<.7?0xf180a4:0xffbed9]
+   const dx=.9*x-.434*y
+   return [13.48+dx,84.28+.434*x+.9*y,29.66-.385*dx+2.73*Math.sin(a),
+    v<.57?0xb64673:v<.7?0xf588b5:0xffbedc]
   })
-  bead(0xffe6ef,-12.81,87.49,28.11,.93,.52,.26,-.51)
-  bind('Body','花边领')
-  // The shoes share the original collar's fabric. Give the neck its
-  // own scalloped band so both shoes keep their pink color.
-  bead(0xffb54c,0,37.58,.4,14.87,4.53,13.69)
-  for(let j=-2;j<=2;j++)bead(0xffbc58,5.08*j,35.35+.45*j*j,13.13-1.02*j*j,3.38,2.42,1.87,.19*j)
+  bead(0xffe6ef,16.78,88.55,30.07,1.27,.61,.48,-.93)
+  bind('Body','金珠项链')
+  // Continue the strand behind the neckline when the chin lifts.
+  const strand=[]
+  for(let j=-6;j<=6;j++){
+   const a=j*.25,x=8.84*Math.sin(a),y=38.96-8.11*Math.cos(a),z=7.53+6.32*Math.cos(a)
+   strand.push([x,y,z,.38])
+   bead(0xffda56,x,y,z,1.26)
+   bead(0xfff8c1,x-.41,y+.44,z+1.06,.44,.41,.23)
+  }
+  lock(0xe5b83b,strand)
  },
  suo({lock,bind,line,bead}){
   for(const [x,y,z,w] of [[-18.2,65.28,18.21,3.61],[-11.9,68.43,23.11,4.56],[-5.86,70.15,25.59,4.47],[5.32,70.4,24.75,4.67],[16.34,65.82,20.41,4.13]]){

@@ -6,6 +6,7 @@ import {athletes} from './athletes.js'
 import {sculptModel} from './forms.js'
 import {stylePoses} from './posture.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {Box3} from 'three'
 import manifest from '../../assets/athletes/manifest.json' with {type:'json'}
 const root=new URL('../../',import.meta.url)
 const output=new URL('dist/SheepGames-Models/',root)
@@ -62,7 +63,17 @@ async function modelBuffers(source,g,binary,key){
    baseColorFactor:[...m.color.toArray(),1],metallicFactor:m.metalness,roughnessFactor:m.roughness}}
   if(m.userData.recolored)mat.pbrMetallicRoughness.baseColorFactor=[...m.color.toArray(),1]
   const material=g.materials.push(mat)-1
-  const mesh=g.meshes.push({name,primitives:[{attributes,indices:store(geo.index),material}]})-1
+  const primitive={attributes,indices:store(geo.index),material}
+  const mesh=g.meshes.push({name,primitives:[primitive]})-1
+  const {position,normal}=geo.morphAttributes
+  if(position){
+   assert(geo.morphTargetsRelative&&position.length===normal.length)
+   primitive.targets=position.map((p,i)=>({
+    POSITION:store(p,new Box3().setFromBufferAttribute(p)),
+    NORMAL:store(normal[i])
+   }))
+   g.meshes[mesh].extras={targetNames:position.map(p=>p.name)}
+  }
   root.children.push(g.nodes.push({name,skin:0,mesh})-1)
   vertices+=geo.attributes.position.count
  })

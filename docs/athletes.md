@@ -25,7 +25,7 @@
 
 | 选手 | 造型细节 | 动作示范 | 造型参考 |
 | --- | --- | --- | --- |
-| [山羊](https://xiaozilee.github.io/SheepGames/?player=8&clip=Idle) | 向两侧弯出的角、金框圆泳镜、嘴边的草叶和下巴的白须 | [交替划水](https://xiaozilee.github.io/SheepGames/?player=8&clip=Crawl) | [《怕水运动员》封面](https://xyy.huijiwiki.com/wiki/文件:怕水运动员_封面.jpg) · [《怕水运动员》 01:15](https://www.youtube.com/watch?v=qcU_ttOZDU4&t=75s)（领奖台中央） · [领奖近景 01:23](https://www.youtube.com/watch?v=lfCPwG3iSjs&t=83s)（另一版本，中央） |
+| [山羊](https://xiaozilee.github.io/SheepGames/?player=8&clip=Idle) | 帽顶一高一低的双角、金框泳镜、脸颊两侧的雀斑和嘴边的草叶 | [交替划水](https://xiaozilee.github.io/SheepGames/?player=8&clip=Crawl) | [《怕水运动员》封面](https://xyy.huijiwiki.com/wiki/文件:怕水运动员_封面.jpg) · [《怕水运动员》 01:15](https://www.youtube.com/watch?v=qcU_ttOZDU4&t=75s)（领奖台中央） · [双角全貌 01:08](https://www.youtube.com/watch?v=lfCPwG3iSjs&t=68s) · [领奖近景 01:23](https://www.youtube.com/watch?v=lfCPwG3iSjs&t=83s)（中央） |
 | [羚羊王子](https://xiaozilee.github.io/SheepGames/?player=9&clip=Idle) | 斜盖左眼的卷发、金冠和黄围巾 | [空翻落地](https://xiaozilee.github.io/SheepGames/?player=9&clip=Somersault) | [羚羊王子配图](https://xyy.huijiwiki.com/wiki/文件:羚羊王子.png) · [《体操王子》 04:00](https://www.youtube.com/watch?v=TS2cmAS0riQ&t=240s) |
 | [羚羊公主](https://xiaozilee.github.io/SheepGames/?player=10&clip=Idle) | 额前的螺旋卷发、弯眉和两颊的卷毛 | [燕式平衡](https://xiaozilee.github.io/SheepGames/?player=10&clip=Arabesque) | [羚羊公主配图](https://xyy.huijiwiki.com/wiki/文件:羚羊公主.png) · [《体操王子》 01:49](https://www.youtube.com/watch?v=TS2cmAS0riQ&t=109s) |
 | [小刀羊](https://xiaozilee.github.io/SheepGames/?player=11&clip=Idle) | 三色编织头带、弧形浓眉和小雀斑 | [跳跃](https://xiaozilee.github.io/SheepGames/?player=11&clip=Jump) | [小刀羊配图](https://xyy.huijiwiki.com/wiki/文件:小刀羊.png) · [《众狼出击》 03:23](https://www.youtube.com/watch?v=P325fBfWvHc&t=203s) · [眼神 07:15](https://www.youtube.com/watch?v=TS2cmAS0riQ&t=435s) |
@@ -52,10 +52,10 @@
 | [羊族族长](https://xiaozilee.github.io/SheepGames/?player=21&clip=Idle) | 金色光环、分层的羽翼和蓝边腰扣 | [跳跃](https://xiaozilee.github.io/SheepGames/?player=21&clip=Jump) | [羊族族长配图](https://xyy.huijiwiki.com/wiki/文件:族长天神_新版.webp) · [《射击比赛》 03:55](https://www.youtube.com/watch?v=0d-Snd1ksUw&t=235s)（羽翼） |
 | [小飞机](https://xiaozilee.github.io/SheepGames/?player=22&clip=Idle) | 蓝白帽子、双叶螺旋桨和短刘海 | [冲刺](https://xiaozilee.github.io/SheepGames/?player=22&clip=Sprint) | [小飞机配图](https://xyy.huijiwiki.com/wiki/文件:小飞机_全新.png) · [《喜羊羊带伤夺冠》 09:32](https://www.youtube.com/watch?v=LXS_H_ca278&t=572s) · [帽檐 03:01](https://www.youtube.com/watch?v=OvSU4tajl1k&t=181s) |
 | [瘦羊羊](https://xiaozilee.github.io/SheepGames/?player=23&clip=Idle) | 歪戴的绿帽、平直粗眉和圆眼睛 | [弯道跑](https://xiaozilee.github.io/SheepGames/?player=23&clip=Bend) | [瘦羊羊配图](https://xyy.huijiwiki.com/wiki/文件:瘦羊羊_羊羊运动会.png) · [《功夫表哥》 07:48](https://www.youtube.com/watch?v=4zJTQ7AKs88&t=468s)（镜中） · [眉眼 03:50](https://www.youtube.com/watch?v=4zJTQ7AKs88&t=230s) |
-| [大迪羊](https://xiaozilee.github.io/SheepGames/?player=24&clip=Idle) | 粉色心形发卡、细弯眉、金黄花边领和向外翘的双辫 | [反手](https://xiaozilee.github.io/SheepGames/?player=24&clip=Backhand) | [大迪羊配图](https://xyy.huijiwiki.com/wiki/文件:大迪羊_羊运会.png) · [《危险重重》 03:01](https://www.youtube.com/watch?v=OvSU4tajl1k&t=181s)（小飞机左侧） · [《欢迎来到新狼堡》 07:25](https://www.youtube.com/watch?v=S5YM5NYi9k0&t=445s)（小飞机右侧） · [全身 07:53](https://www.youtube.com/watch?v=S5YM5NYi9k0&t=473s)（前排拿弓） |
+| [大迪羊](https://xiaozilee.github.io/SheepGames/?player=24&clip=Idle) | 粉色心形发卡、浓眉、金珠项链和扇形辫梢 | [反手](https://xiaozilee.github.io/SheepGames/?player=24&clip=Backhand) | [大迪羊配图](https://xyy.huijiwiki.com/wiki/文件:大迪羊_羊运会.png) · [《危险重重》 03:01](https://www.youtube.com/watch?v=OvSU4tajl1k&t=181s)（小飞机左侧） · [《欢迎来到新狼堡》 07:25](https://www.youtube.com/watch?v=S5YM5NYi9k0&t=445s)（小飞机右侧） · [全身 07:53](https://www.youtube.com/watch?v=S5YM5NYi9k0&t=473s)（前排拿弓） |
 | [锁姨](https://xiaozilee.github.io/SheepGames/?player=25&clip=Idle) | 向左扫的粉边额发、弯起的笑眼和紫色围巾 | [鼓掌](https://xiaozilee.github.io/SheepGames/?player=25&clip=Clap) | [锁姨配图](https://xyy.huijiwiki.com/wiki/文件:锁姨.jpg) · [《请你们告诉我真相吧》 12:01](https://www.youtube.com/watch?v=_fp1aj2RMYQ&t=721s) |
 
-游戏采用大迪羊在《羊羊运动会》观众席上的造型，细弯眉、花边领，心形发卡在画面左侧。《欢迎来到新狼堡》07:53 的镜头里，她戴着金色项链，发卡在画面右侧。
+大迪羊沿用《欢迎来到新狼堡》里的装扮。正面看，心形发卡别在画面右侧，颈间是一串金珠。她在《羊羊运动会》观众席上戴的是花边领，发卡在画面左侧。
 
 ## 狼堡一家
 

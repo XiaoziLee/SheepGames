@@ -173,12 +173,13 @@ for(const actor of portraits){
  if(key==='ramplayer')assert(probes.has('ElbowL')&&probes.has('ElbowR'),'both wristbands')
  if(key==='swimmer'){
   assert.equal(goggles,2,'paired goggle lenses')
-  for(const part of ['镜桥','下颌须'])assert.deepEqual(attachments.get(part),new Set(['Head']),part)
+  for(const part of ['镜带','镜桥','下颌须'])assert.deepEqual(attachments.get(part),new Set(['Head']),part)
+  assert.deepEqual(attachments.get('草叶'),new Set(['Smile']))
  }
  if(key==='dadi'){
   assert.deepEqual(shoes,new Set(['FootL','FootR']))
   for(const part of ['心形发卡','辫梢'])assert.deepEqual(attachments.get(part),new Set(['Head']),part)
-  assert.deepEqual(attachments.get('花边领'),new Set(['Body']))
+  assert.deepEqual(attachments.get('金珠项链'),new Set(['Body']))
  }
  if(key==='toad')assert(probes.has('FootR')&&probes.has('FootL'))
  if(key==='redwolf')assert(probes.has('Eyes')&&probes.has('Smile'))
